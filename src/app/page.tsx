@@ -134,7 +134,7 @@ export default async function HomePage() {
       {/* HERO */}
       <section className="ed-hero" aria-labelledby="ed-title">
         <div className="ed-hero-copy">
-          <p className="ed-eyebrow"><span className="ed-dot" aria-hidden="true" />Marketplace de carros usados</p>
+          <p className="ed-eyebrow"><span className="ed-dot" aria-hidden="true" />Carros usados no Brasil</p>
           <h1 id="ed-title">O carro certo, sem o ruído do mercado.</h1>
           <p className="ed-lead">
             Anúncio grátis, preço comparado à FIPE e busca por placa. Menos formulário,
