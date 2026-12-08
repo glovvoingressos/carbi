@@ -1,0 +1,124 @@
+/* Header editorial compartilhado — mesma linguagem da home */
+.navbar {
+  border-bottom: 1px solid rgba(17, 17, 16, 0.08);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: none;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.navbar:not(.navbar--hidden) {
+  box-shadow: none;
+}
+
+.navbar-inner {
+  max-width: 1400px;
+  gap: 32px;
+  padding: 14px max(24px, calc((100vw - 1400px) / 2 + 10px));
+}
+
+.navbar-logo svg {
+  height: 42px;
+  width: auto;
+}
+
+.navbar-links {
+  gap: 28px;
+}
+
+.navbar-link {
+  padding: 8px 0;
+  border-radius: 0;
+  color: #6b6b68;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.navbar-link:hover {
+  background: transparent;
+  color: #111110;
+}
+
+.navbar-link--active {
+  color: #111110;
+  font-weight: 400;
+}
+
+.navbar-login {
+  padding: 8px 0;
+  border-radius: 0;
+  color: #6b6b68;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.navbar-login:hover {
+  background: transparent;
+  color: #111110;
+}
+
+.navbar-cta {
+  min-height: 0;
+  padding: 0 0 4px;
+  border-bottom: 1px solid #111110;
+  border-radius: 0;
+  background: transparent;
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.navbar-cta:hover {
+  background: transparent;
+  transform: none;
+  border-color: #000000;
+}
+
+.navbar-icon-btn {
+  border-radius: 50%;
+}
+
+.navbar-icon-btn:hover {
+  background: #f2f2ef;
+}
+
+.navbar a:focus-visible,
+.navbar button:focus-visible,
+.navbar-mobile a:focus-visible {
+  outline: 3px solid #111110;
+  outline-offset: 3px;
+}
+
+.navbar-mobile-link {
+  border-radius: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.navbar-mobile-login {
+  border: 0;
+  border-bottom: 1px solid rgba(17, 17, 16, 0.18);
+  border-radius: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.navbar-mobile-cta {
+  background: transparent;
+  color: #111110;
+  border-bottom: 1px solid #111110;
+  border-radius: 0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.navbar-mobile-cta:hover {
+  background: transparent;
+  color: #111110;
+}

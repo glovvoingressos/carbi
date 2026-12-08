@@ -172,6 +172,7 @@ export default async function CarrosAVendaPage({
 
         {/* Minimalist Hero */}
         <section className="cbi-hero">
+          <p className="cbi-hero-eyebrow">carros à venda — {result.total} anúncios</p>
           <h1 className="cbi-hero-title">
             {query ? (
               <>Resultados para <em>&ldquo;{query}&rdquo;</em></>

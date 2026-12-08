@@ -6,18 +6,18 @@
    ═══════════════════════════════════════════════════════════════ */
 
 .lf-apple {
-  --lf-bg: #f5f5f7;
+  --lf-bg: #f7f7f4;
   --lf-surface: #ffffff;
-  --lf-surface-soft: #f5f5f7;
-  --lf-ink: #1d1d1f;
-  --lf-ink-2: #424245;
-  --lf-muted: #6e6e73;
+  --lf-surface-soft: #f7f7f4;
+  --lf-ink: #111110;
+  --lf-ink-2: #3f3f3c;
+  --lf-muted: #6b6b68;
   --lf-line: rgba(0, 0, 0, 0.08);
   --lf-line-strong: rgba(0, 0, 0, 0.16);
-  --lf-accent: #0071e3;
-  --lf-accent-strong: #0077ed;
+  --lf-accent: #111110;
+  --lf-accent-strong: #000000;
   --lf-accent-ink: #ffffff;
-  --lf-iris: #0071e3;
+  --lf-iris: #111110;
   --lf-lavender: #e8e8ed;
   --lf-mint: #30d158;
   --lf-coral: #ff9f0a;
@@ -45,7 +45,7 @@
 }
 
 .lf-apple :focus-visible {
-  outline: 3px solid rgba(0, 113, 227, 0.35);
+  outline: 3px solid rgba(17, 17, 16, 0.35);
   outline-offset: 2px;
 }
 
@@ -56,9 +56,9 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(58% 46% at 8% -6%, rgba(0, 113, 227, 0.16), transparent 62%),
+    radial-gradient(58% 46% at 8% -6%, rgba(17, 17, 16, 0.16), transparent 62%),
     radial-gradient(42% 38% at 92% 0%, rgba(255, 159, 10, 0.08), transparent 68%),
-    radial-gradient(54% 44% at 52% 108%, rgba(0, 113, 227, 0.06), transparent 72%),
+    radial-gradient(54% 44% at 52% 108%, rgba(17, 17, 16, 0.06), transparent 72%),
     linear-gradient(180deg, #f7f7f9 0%, #f1f1f4 100%);
 }
 
@@ -386,7 +386,7 @@
 .lf-apple .listing-stepper-button.is-active .listing-stepper-marker {
   background: var(--lf-accent);
   color: var(--lf-accent-ink);
-  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.16);
+  box-shadow: 0 0 0 4px rgba(17, 17, 16, 0.16);
 }
 
 .lf-apple .listing-stepper-button.is-complete .listing-stepper-marker {
@@ -479,7 +479,7 @@
   outline: none;
   border-color: var(--lf-accent);
   background: #fff;
-  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.16);
+  box-shadow: 0 0 0 4px rgba(17, 17, 16, 0.16);
 }
 
 .lf-apple .fingen-flow-input:active,
@@ -661,8 +661,8 @@
   align-items: center;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(0, 113, 227, 0.1);
-  color: #0071e3;
+  background: rgba(17, 17, 16, 0.1);
+  color: #111110;
   font-size: 11px;
   font-weight: 750;
 }
@@ -682,7 +682,7 @@
 .lf-apple .fingen-flow-upload-area {
   border: 1.5px dashed rgba(17, 17, 16, 0.2);
   border-radius: var(--lf-radius-lg);
-  background: #f5f5f7;
+  background: #f7f7f4;
   transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
 
@@ -697,7 +697,7 @@
 
 .lf-apple .fingen-flow-upload-area.is-dragging {
   border-color: var(--lf-ink);
-  background: rgba(0, 113, 227, 0.08);
+  background: rgba(17, 17, 16, 0.08);
   transform: scale(1.006);
 }
 
@@ -708,7 +708,7 @@
   height: 58px;
   border-radius: 18px;
   background: #e8f0fe;
-  color: #0071e3;
+  color: #111110;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
@@ -768,7 +768,7 @@
   padding: clamp(20px, 3vw, 28px);
   border-radius: var(--lf-radius-lg);
   background:
-    radial-gradient(120% 90% at 100% 0%, rgba(0, 113, 227, 0.2), transparent 55%),
+    radial-gradient(120% 90% at 100% 0%, rgba(17, 17, 16, 0.2), transparent 55%),
     #1c1c1e;
   color: #fff;
   box-shadow: 0 24px 54px -30px rgba(17, 17, 16, 0.6);
@@ -1064,7 +1064,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #0071e3, #0a84ff);
+  background: linear-gradient(90deg, #111110, #0a84ff);
 }
 
 .lf-apple .lf-score-label {
@@ -1160,8 +1160,8 @@
   margin-top: 14px;
   padding: 14px 16px;
   border-radius: var(--lf-radius-md);
-  background: #f5f5f7;
-  color: #424245;
+  background: #f7f7f4;
+  color: #3f3f3c;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.5;
@@ -1255,7 +1255,7 @@
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background:
-    radial-gradient(80% 70% at 50% 20%, rgba(0, 113, 227, 0.14), transparent 70%),
+    radial-gradient(80% 70% at 50% 20%, rgba(17, 17, 16, 0.14), transparent 70%),
     linear-gradient(135deg, #e9e9ee, #f7f7f9);
 }
 
@@ -1435,7 +1435,7 @@
 }
 
 .lf-apple .plate-input > div:first-child > div:first-child {
-  background: rgba(0, 113, 227, 0.1);
+  background: rgba(17, 17, 16, 0.1);
 }
 
 .lf-apple .plate-input > div:first-child svg {
@@ -1463,7 +1463,7 @@
 .lf-apple .plate-input #listing-plate:focus {
   border-color: var(--lf-accent);
   background: #fff;
-  box-shadow: 0 0 0 4px rgba(0, 113, 227, 0.16);
+  box-shadow: 0 0 0 4px rgba(17, 17, 16, 0.16);
 }
 
 .lf-apple .plate-input button[type="button"] {
@@ -1477,7 +1477,7 @@
 }
 
 .lf-apple .plate-input button[type="button"]:hover {
-  background: #0077ed;
+  background: #000000;
 }
 
 .lf-apple .plate-input button[type="button"]:active {
@@ -1485,23 +1485,23 @@
 }
 
 .lf-apple .plate-input button[type="button"]:disabled {
-  background: #f5f5f7;
+  background: #f7f7f4;
   color: #8e8e93;
 }
 
 .lf-apple .plate-input .bg-amber-50 {
   border-color: #e5e5ea;
-  background: #f5f5f7;
-  color: #424245;
+  background: #f7f7f4;
+  color: #3f3f3c;
 }
 
 .lf-apple .plate-input .bg-amber-50 p,
 .lf-apple .plate-input .bg-amber-50 strong {
-  color: #424245;
+  color: #3f3f3c;
 }
 
 .lf-apple .plate-input .bg-amber-50 svg {
-  color: #6e6e73;
+  color: #6b6b68;
 }
 
 .lf-apple .plate-input .bg-emerald-50 {
@@ -2401,4 +2401,217 @@
   .lf-apple .lf-back:active {
     transform: none;
   }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   Sistema editorial da home aplicado ao fluxo de anúncio
+   ═══════════════════════════════════════════════════════════════ */
+
+.lf-apple {
+  --lf-bg: #ffffff;
+  --lf-surface: #ffffff;
+  --lf-surface-soft: #f7f7f4;
+  --lf-ink: #111110;
+  --lf-ink-2: #3f3f3c;
+  --lf-muted: #6b6b68;
+  --lf-line: rgba(17, 17, 16, 0.09);
+  --lf-line-strong: rgba(17, 17, 16, 0.18);
+  --lf-accent: #111110;
+  --lf-accent-strong: #000000;
+  --lf-accent-ink: #ffffff;
+  --lf-iris: #111110;
+  --lf-lavender: #f2f2ef;
+  --lf-mint: #111110;
+  --lf-coral: #111110;
+  --lf-danger: #b42318;
+  --lf-radius-xl: 22px;
+  --lf-radius-lg: 18px;
+  --lf-radius-md: 14px;
+  --lf-radius-sm: 10px;
+  --lf-font: var(--font-sans), system-ui, sans-serif;
+  --lf-shadow-card: 0 1px 0 rgba(17, 17, 16, 0.04), 0 24px 70px -52px rgba(17, 17, 16, 0.35);
+  --lf-shadow-float: 0 2px 8px rgba(17, 17, 16, 0.04), 0 18px 40px -30px rgba(17, 17, 16, 0.3);
+  background: #ffffff;
+  color: var(--lf-ink);
+  font-family: var(--lf-font);
+}
+
+.lf-ambient {
+  background: #ffffff;
+}
+
+.lf-ambient::after {
+  opacity: 0.02;
+}
+
+.lf-topbar {
+  border-bottom: 1px solid var(--lf-line);
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.lf-topbar-inner {
+  width: min(100% - 48px, 1400px);
+}
+
+.lf-back {
+  border: 0;
+  border-bottom: 1px solid var(--lf-line-strong);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--lf-font);
+  font-weight: 400;
+}
+
+.lf-back:hover {
+  border-color: var(--lf-ink);
+  background: transparent;
+}
+
+.lf-back-icon {
+  background: #f2f2ef;
+}
+
+.lf-brand-mark {
+  border-radius: 0;
+  background: transparent;
+  color: var(--lf-ink);
+  box-shadow: none;
+  font-family: var(--lf-font);
+}
+
+.lf-brand-name {
+  font-family: var(--lf-font);
+  font-weight: 400;
+}
+
+.lf-apple :focus-visible {
+  outline: 3px solid #111110;
+  outline-offset: 3px;
+}
+
+/* Home editorial — hero claro e formulário em bloco suave */
+.lf-apple .lf-hero {
+  padding: clamp(28px, 4vw, 48px) 0;
+  margin-bottom: 24px;
+  border: 0;
+  border-bottom: 1px solid var(--lf-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--lf-ink);
+  box-shadow: none;
+}
+
+.lf-apple .lf-hero-context {
+  color: var(--lf-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple .lf-hero h1 {
+  margin: 10px 0 0;
+  color: var(--lf-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2.8rem, 5vw, 5.2rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.lf-apple .lf-hero-sub {
+  max-width: 52ch;
+  color: var(--lf-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.lf-apple .lf-hero-divider {
+  background: var(--lf-line);
+}
+
+.lf-apple .lf-hero-actions .lf-pill {
+  min-height: 0;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--lf-line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--lf-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.lf-apple .lf-hero-actions .lf-pill:hover {
+  border-color: var(--lf-ink);
+  background: transparent;
+}
+
+.lf-apple .lf-hero-chips .lf-pill {
+  min-height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: #f2f2ef;
+  color: #6b6b68;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple .lf-form-card {
+  border: 0;
+  border-radius: 0;
+  background: #f7f7f4;
+  box-shadow: none;
+}
+
+.lf-apple .lf-form-card::before {
+  display: none;
+}
+
+.lf-apple .lf-step-head .tfp-section-title {
+  color: var(--lf-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.lf-apple .lf-step-head .tfp-section-sub {
+  color: var(--lf-muted);
+}
+
+.lf-apple .listing-stepper-pill {
+  padding: 0 0 12px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 1px solid var(--lf-line);
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-button {
+  border-radius: 999px;
+}
+
+.lf-apple .lf-card-caption {
+  color: var(--lf-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple .lf-preview-eyebrow,
+.lf-apple .lf-review-eyebrow {
+  color: var(--lf-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
 }
