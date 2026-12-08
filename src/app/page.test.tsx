@@ -39,7 +39,7 @@ describe('HomePage editorial', () => {
     const page = await HomePage()
     render(page)
 
-    expect(screen.getByRole('heading', { name: 'O carro certo, sem o ruído do mercado.' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'O carro certo, sem a complicação do mercado.' })).toBeTruthy()
     expect(screen.getAllByRole('link', { name: /Explorar carros/ }).some((link) => link.getAttribute('href') === '/carros-a-venda')).toBe(true)
     expect(screen.getAllByRole('link', { name: /Anunciar grátis/ }).some((link) => link.getAttribute('href') === '/anunciar-carro')).toBe(true)
     expect(screen.getByRole('heading', { name: 'Um marketplace, três jeitos de entrar.' })).toBeTruthy()

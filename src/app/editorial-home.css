@@ -403,8 +403,15 @@ body:has(#editorial-home) .page-shell {
   font-size: 0.8125rem;
 }
 
-.e-browser-price {
+.e-browser-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: 18px;
+}
+
+.e-browser-price {
   font-size: clamp(1.5rem, 2.6vw, 2rem);
   font-weight: 500;
   letter-spacing: -0.04em;
@@ -414,7 +421,6 @@ body:has(#editorial-home) .page-shell {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 10px;
   color: var(--e-ink);
   font-size: 0.8125rem;
   text-decoration: none;
@@ -741,6 +747,12 @@ body:has(#editorial-home) .page-shell {
   padding: 28px 0;
 }
 
+.e-inventory-note {
+  margin-top: 16px;
+  color: var(--e-muted);
+  font-size: 0.8125rem;
+}
+
 /* ── Placa ──────────────────────────────────────────────────── */
 .e-plate {
   display: grid;
@@ -1055,7 +1067,7 @@ body:has(#editorial-home) .page-shell {
 }
 
 #editorial-home .e-cta h2 .e-muted {
-  color: rgba(255, 255, 255, 0.48);
+  color: #c2c2bd;
 }
 
 .e-cta .e-actions {

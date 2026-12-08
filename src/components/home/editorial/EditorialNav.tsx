@@ -18,7 +18,7 @@ export default function EditorialNav() {
   return (
     <header className="e-nav">
       <Link href="/" className="e-nav-brand" aria-label="Carbi">
-        <Logo height={22} />
+        <Logo height={40} />
       </Link>
 
       <nav className="e-nav-links" aria-label="Principal">

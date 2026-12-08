@@ -45,7 +45,7 @@ export default function Footer() {
       <div className="s-footer-top">
         <div className="s-footer-brand">
           <Link href="/" className="s-footer-logo" aria-label="Carbi">
-            <Logo height={24} />
+            <Logo height={64} />
           </Link>
           <p>Comprar e vender carros usados com preço comparado à FIPE e conversa dentro da plataforma.</p>
         </div>

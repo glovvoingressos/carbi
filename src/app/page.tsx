@@ -70,7 +70,7 @@ export default async function HomePage() {
           <div className="e-hero-copy">
             <h1 id="e-title">
               <span>O carro certo,</span>{' '}
-              <span className="e-muted">sem o ruído do mercado.</span>
+              <span className="e-muted">sem a complicação do mercado.</span>
             </h1>
             <p className="e-lead">
               Anúncio grátis, preço comparado à FIPE e busca por placa. Menos formulário,
@@ -118,11 +118,13 @@ export default async function HomePage() {
                       ) : null}
                       {heroListing.transmission ? <div><dt>Câmbio</dt><dd>{Array.isArray(heroListing.transmission) ? heroListing.transmission.join(' / ') : heroListing.transmission}</dd></div> : null}
                     </dl>
-                    <strong className="e-browser-price">{formatBRL(Number(heroListing.price))}</strong>
-                    <Link href={`/anuncios/${heroListing.slug}`} className="e-browser-cta">
-                      Ver anúncio
-                      <ArrowUpRight size={15} aria-hidden="true" />
-                    </Link>
+                    <div className="e-browser-foot">
+                      <strong className="e-browser-price">{formatBRL(Number(heroListing.price))}</strong>
+                      <Link href={`/anuncios/${heroListing.slug}`} className="e-browser-cta">
+                        Ver anúncio
+                        <ArrowUpRight size={15} aria-hidden="true" />
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -208,7 +210,7 @@ export default async function HomePage() {
         <section className="e-section" data-reveal aria-labelledby="e-inventory-title">
           <div className="e-meta"><span>(04)</span><span>À venda agora</span></div>
           <div className="e-section-head">
-            <h2 id="e-inventory-title" className="e-h2">Carros que chegaram esta semana.</h2>
+            <h2 id="e-inventory-title" className="e-h2">Anúncios que chegaram esta semana.</h2>
             <Link href="/carros-a-venda" className="e-link">
               Ver todos os carros
               <ArrowRight size={16} aria-hidden="true" />
@@ -218,7 +220,12 @@ export default async function HomePage() {
           {fetchError ? (
             <p className="e-empty">Não foi possível carregar os anúncios agora.</p>
           ) : (
-            <InventoryPreview listings={carListings.slice(0, 7)} />
+            <>
+              <InventoryPreview listings={listings.slice(0, 12)} />
+              <p className="e-inventory-note">
+                Mostrando {Math.min(12, listings.length)} de {listings.length} anúncios.
+              </p>
+            </>
           )}
         </section>
 
