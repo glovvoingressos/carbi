@@ -1,7 +1,8 @@
 /* Rodapé editorial — TASA, branco/cinza claro, assinatura grande */
 .s-footer {
   padding: 72px clamp(16px, 4vw, 48px) 24px;
-  background: #f9f9f9;
+  border-top: 1px solid rgba(17, 17, 16, 0.08);
+  background: #ffffff;
   color: #111110;
   font-family: var(--font-sans), system-ui, sans-serif;
 }
@@ -42,10 +43,11 @@
 .s-footer-col-title {
   margin: 0 0 14px;
   color: #8a8a86;
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
 }
 
 .s-footer-col a {
@@ -76,7 +78,8 @@
   padding-top: 20px;
   border-top: 1px solid rgba(17, 17, 16, 0.08);
   color: #8a8a86;
-  font-size: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
 }
 
 .s-footer-social {
@@ -91,7 +94,7 @@
   height: 34px;
   place-items: center;
   border-radius: 50%;
-  background: rgba(17, 17, 16, 0.05);
+  background: #f2f2ef;
   color: #4b4b48;
   font-size: 0.6875rem;
   text-decoration: none;

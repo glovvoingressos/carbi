@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
 import { ArrowRight, ArrowUpRight, ShieldCheck } from 'lucide-react'
 
 import { getLatestPublicListings } from '@/lib/marketplace-server'
@@ -12,8 +13,6 @@ import EditorialMotion from '@/components/home/editorial/EditorialMotion'
 import EditorialPlate from '@/components/home/editorial/EditorialPlate'
 import PathsFocus from '@/components/home/editorial/PathsFocus'
 import AdCard from '@/components/home/editorial/AdCard'
-import ScrambledText from '@/components/home/editorial/ScrambledText'
-import HeroTitle from '@/components/home/editorial/HeroTitle'
 import './editorial-home.css'
 
 export const dynamic = 'force-dynamic'
@@ -68,33 +67,41 @@ export default async function HomePage() {
       <div className="e-main">
         {/* HERO */}
         <section className="e-hero" aria-labelledby="e-title">
-          <div className="e-hero-copy">
-            <HeroTitle />
-            <ScrambledText
-              className="e-lead"
-              radius={120}
-              strength={1}
-              trail={0.6}
-              duration={1.2}
-              speed={0.5}
-              scrambleChars=".:"
-              clickBurst
-              intro
-            >
-              Anúncio grátis, preço comparado à FIPE e busca por placa. Menos formulário, menos telefone exposto, mais clareza para decidir.
-            </ScrambledText>
-            <div className="e-actions">
-              <Link href="/carros-a-venda" className="e-btn e-btn--accent">
-                Explorar carros
-                <ArrowUpRight size={17} aria-hidden="true" />
+          <p className="e-eyebrow">seminovos selecionados — 2026</p>
+
+          <h1 id="e-title" className="e-display">
+            <span className="e-display-line"><span>O carro certo</span></span>
+            <span className="e-display-line"><span>sem complicação</span></span>
+          </h1>
+
+          <p className="e-hero-lead">
+            Uma curadoria de carros usados com preço claro, referência FIPE e conversa
+            direta com quem vende.
+          </p>
+
+          <div className="e-hero-row">
+            <div className="e-hero-actions">
+              <Link href="/carros-a-venda" className="e-underline-link">
+                Ver carros
+                <ArrowUpRight size={16} aria-hidden="true" />
               </Link>
-              <Link href="/anunciar-carro" className="e-link">
+              <Link href="/anunciar-carro" className="e-underline-link e-underline-link--muted">
                 Anunciar grátis
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
+            <span className="e-hero-note">anúncio grátis em todo o brasil</span>
           </div>
 
+          <div className="e-hero-image">
+            <Image
+              src="/images/hero-editorial-range-rover.jpg"
+              alt="Range Rover branco em estúdio claro"
+              fill
+              priority
+              sizes="(max-width: 1400px) 100vw, 1400px"
+            />
+          </div>
         </section>
 
         {/* PLACA */}
@@ -126,7 +133,6 @@ export default async function HomePage() {
                   sizes="(max-width: 900px) 100vw, 62vw"
                   
                 />
-                <span className="e-featured-badge">Destaque</span>
               </div>
 
               <div className="e-featured-copy">
