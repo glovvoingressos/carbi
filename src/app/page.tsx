@@ -79,9 +79,9 @@ export default async function HomePage() {
             <span className="e-noise" aria-hidden="true" />
           </div>
           <div className="e-hero-copy">
+            <span className="e-pill">Marketplace de seminovos</span>
             <h1 id="e-title">
-              <span>O carro certo,</span>{' '}
-              <span className="e-muted">sem a complicação do mercado.</span>
+              O carro certo, <span className="e-lime">sem a complicação</span> do mercado.
             </h1>
             <ScrambledText
               className="e-lead"
@@ -97,7 +97,7 @@ export default async function HomePage() {
               Anúncio grátis, preço comparado à FIPE e busca por placa. Menos formulário, menos telefone exposto, mais clareza para decidir.
             </ScrambledText>
             <div className="e-actions">
-              <Link href="/carros-a-venda" className="e-btn">
+              <Link href="/carros-a-venda" className="e-btn e-btn--accent">
                 Explorar carros
                 <ArrowUpRight size={17} aria-hidden="true" />
               </Link>
@@ -118,8 +118,19 @@ export default async function HomePage() {
 
         {/* CAMINHOS */}
         <section className="e-section" data-reveal aria-labelledby="e-paths-title">
-          <div className="e-meta"><span>(03)</span><span>Três caminhos</span></div>
-          <h2 id="e-paths-title" className="e-h2">Um marketplace, <span className="e-muted">três jeitos de entrar.</span></h2>
+          <div className="e-meta"><span>(03)</span><span>O jeito Carbi</span></div>
+          <h2 id="e-paths-title" className="e-h2">Menos intermediário. <span className="e-muted">Mais clareza.</span></h2>
+
+          <div className="e-problem">
+            <div className="e-problem-card e-problem-card--light">
+              <span className="e-pill">O problema</span>
+              <p>Anúncio espalhado, telefone exposto e preço sem referência.</p>
+            </div>
+            <div className="e-problem-card e-problem-card--solution">
+              <span className="e-pill">A solução</span>
+              <p>Anúncio grátis, referência FIPE e conversa dentro da Carbi.</p>
+            </div>
+          </div>
 
           <PathsFocus />
 
@@ -194,6 +205,13 @@ export default async function HomePage() {
             </Link>
           </div>
 
+          <div className="e-chips" aria-label="Filtrar anúncios">
+            <Link href="/carros-a-venda" className="e-chip is-active">Todos</Link>
+            <Link href="/carros/suv" className="e-chip">SUVs</Link>
+            <Link href="/carros/automaticos" className="e-chip">Automáticos</Link>
+            <Link href="/caminhoes" className="e-chip">Caminhões</Link>
+          </div>
+
           {fetchError ? (
             <p className="e-empty">Não foi possível carregar os anúncios agora.</p>
           ) : listings.length === 0 ? (
@@ -214,7 +232,7 @@ export default async function HomePage() {
 
         {/* CAMINHÕES */}
         {truckListings.length > 0 ? (
-          <section className="e-section" data-reveal aria-labelledby="e-trucks-title">
+          <section className="e-section e-trucks-band" data-reveal aria-labelledby="e-trucks-title">
             <div className="e-meta"><span>(06)</span><span>Peso pesado</span></div>
             <div className="e-section-head">
               <h2 id="e-trucks-title" className="e-h2">Caminhões à venda.</h2>
@@ -288,13 +306,14 @@ export default async function HomePage() {
 
         {/* CTA */}
         <section className="e-cta" data-reveal>
-          <h2>O próximo carro <span className="e-muted">começa com uma boa conversa.</span></h2>
+          <span className="e-pill">Comece agora</span>
+          <h2>O próximo carro <span className="e-lime">começa com uma boa conversa.</span></h2>
           <div className="e-actions">
             <Link href="/anunciar-carro" className="e-btn e-btn--accent">
               Anunciar meu carro
               <ArrowUpRight size={17} aria-hidden="true" />
             </Link>
-            <Link href="/carros-a-venda" className="e-link e-link--light">
+            <Link href="/carros-a-venda" className="e-link">
               Encontrar um carro
               <ArrowRight size={16} aria-hidden="true" />
             </Link>

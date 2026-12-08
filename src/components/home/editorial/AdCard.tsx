@@ -24,6 +24,9 @@ export default function AdCard({ listing }: { listing: ListingPublic }) {
           alt={`${listing.brand} ${listing.model} ${listing.year_model}`}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
         />
+        <span className={`e-ad-badge ${fipe !== null && fipe <= 0 ? 'e-ad-badge--good' : ''}`}>
+          {fipe !== null && fipe <= 0 ? `${Math.abs(fipe)}% abaixo da FIPE` : listing.year_model}
+        </span>
       </div>
       <div className="e-ad-body">
         <span className="e-ad-brand">{listing.brand}</span>

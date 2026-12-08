@@ -84,7 +84,7 @@ export default function PathsFocus() {
             <span className="e-path-label">{path.label}</span>
             <h3>{path.title}</h3>
             <p>{path.copy}</p>
-            <Link href={path.href} className={`e-btn ${focused ? 'e-btn--accent' : ''}`}>
+            <Link href={path.href} className="e-btn">
               {path.cta}
               <ArrowUpRight size={17} aria-hidden="true" />
             </Link>
