@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'motion/react'
 import type { RankingModelItem } from '@/lib/rankings-data'
 import { ArrowRight, Search, Sparkles, ChevronRight } from 'lucide-react'
 import { getSeptemberFirstHalfShare } from '@/data/rankings-september-2026'
+import { serializeJsonLd } from '@/lib/jsonld'
 
 interface Props {
   initialNewRankings: RankingModelItem[]
@@ -58,7 +59,7 @@ export default function RankingsHubView({
 
   return (
     <main className="cb-page">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListSchema) }} />
       <section className="cb-hero">
         <div className="cb-wrap">
           <div className="cb-hero-copy" style={{ maxWidth: 800, margin: '0 auto', textAlign: 'center' }}>

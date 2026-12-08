@@ -6,6 +6,7 @@ import { normalizeBodyType, normalizeFuel } from '@/lib/vehicle-filter-normaliza
 type CategoryIntentListing = Pick<
   ListingPublic,
   'price' | 'mileage' | 'fuel' | 'engine' | 'body_type' | 'doors' | 'optional_items' | 'horsepower'
+  | 'title' | 'model' | 'version'
 >
 
 export type IntentData = {
@@ -14,6 +15,7 @@ export type IntentData = {
   h1: string
   filter: (listing: CategoryIntentListing) => boolean
   query?: ListingsPageInput
+  indexable?: boolean
 }
 
 export const INTENTS: Record<string, IntentData> = {
@@ -28,13 +30,15 @@ export const INTENTS: Record<string, IntentData> = {
     title: 'Melhores Carros até 100 mil | Custo Benefício',
     desc: 'Encontre carros até 100 mil reais na Carbi. Compare SUVs, sedans e hatches com valor atualizado de mercado.',
     h1: 'Melhores Carros até 100 mil reais',
-    query: { vehicle_type: 'car', priceMax: 100000, priceMin: 50000, sort: 'price_asc' },
-    filter: (listing) => listing.price <= 100000 && listing.price > 50000,
+    query: { vehicle_type: 'car', priceMax: 100000, sort: 'price_asc' },
+    filter: (listing) => listing.price <= 100000,
   },
   economicos: {
     title: 'Carros Mais Econômicos | Baixo Consumo de Combustível',
     desc: 'Descubra anúncios reais com foco em baixo consumo, manutenção acessível e melhor custo por uso.',
     h1: 'Carros Mais Econômicos do Brasil',
+    // Marketplace listings do not carry verified fuel-consumption data yet.
+    indexable: false,
     query: { vehicle_type: 'car', sort: 'mileage_asc' },
     filter: (listing) => {
       const fuel = `${listing.fuel} ${listing.engine || ''}`.toLowerCase()
@@ -52,8 +56,12 @@ export const INTENTS: Record<string, IntentData> = {
     title: 'Carros de 7 Lugares | Melhores Opções para Grupos Grandes',
     desc: 'Precisa de mais espaço? Confira uma seleção de anúncios reais mais adequados para famílias grandes e viagens.',
     h1: 'Melhores Carros de 7 Lugares',
+    // Seat count is not a structured field on marketplace listings yet.
+    indexable: false,
     query: { vehicle_type: 'car', bodyType: ['suv', 'pickup'], sort: 'recent' },
-    filter: (listing) => /suv|pickup|van/.test((listing.body_type || '').toLowerCase()) || (listing.doors || 0) >= 4,
+    filter: (listing) => /(?:\b7\s*(?:lugares|assentos)\b|\bsete\s*(?:lugares|assentos)\b)/i.test(
+      [listing.title, listing.model, listing.version, listing.engine, ...listing.optional_items].filter(Boolean).join(' '),
+    ),
   },
   hibridos: {
     title: 'Carros Híbridos e Sustentáveis | Tecnologia e Economia',
@@ -64,10 +72,12 @@ export const INTENTS: Record<string, IntentData> = {
   },
   'off-road': {
     title: 'Melhores Carros Off-Road | Tração 4x4 e Aventura',
-    desc: 'Para quem não tem medo de estrada ruim. Veja anúncios reais com foco em robustez e aventura.',
+    desc: 'Veja anúncios de SUVs e picapes que informam tração 4x4, 4WD ou AWD nos dados do veículo.',
     h1: 'Carros Selecionados para Off-Road',
     query: { vehicle_type: 'car', bodyType: ['pickup', 'suv'], sort: 'recent' },
-    filter: (listing) => /pickup|suv|awd|4x4|4wd/.test(`${listing.body_type} ${listing.engine} ${listing.optional_items.join(' ')}`.toLowerCase()),
+    filter: (listing) => /(?:\b4\s*x\s*4\b|\b4wd\b|\bawd\b|tração integral)/i.test(
+      [listing.title, listing.model, listing.version, listing.engine, ...listing.optional_items].filter(Boolean).join(' '),
+    ),
   },
   esportivos: {
     title: 'Carros Esportivos de Alta Performance | Velocidade e Design',
@@ -86,7 +96,7 @@ export function resolveCategoryIntent(slug: string): IntentData | null {
 
 export function hasCategoryIntentInventory(slug: string, inventory: PublicSitemapListing[]): boolean {
   const intent = resolveCategoryIntent(slug)
-  if (!intent) return false
+  if (!intent || intent.indexable === false) return false
 
   const matchingQuery = inventory.filter((listing) =>
     matchesMarketplaceSeoQuery(listing, intent.query || { vehicle_type: 'car' }),
@@ -110,6 +120,9 @@ export function hasCategoryIntentInventory(slug: string, inventory: PublicSitema
       fuel: normalizeFuel(listing.fuel),
       engine: listing.engine || null,
       body_type: normalizeBodyType(listing.body_type),
+      title: listing.title || '',
+      model: listing.model || '',
+      version: listing.version || '',
       doors: listing.doors ?? null,
       optional_items: listing.optional_items || [],
       horsepower: listing.horsepower ?? null,

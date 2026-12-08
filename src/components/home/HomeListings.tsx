@@ -76,9 +76,10 @@ function fipePercent(listing: ListingPublic) {
 type HomeListingsProps = {
   listings: ListingPublic[]
   fetchError?: boolean
+  emptyMessage?: string
 }
 
-export default function HomeListings({ listings, fetchError = false }: HomeListingsProps) {
+export default function HomeListings({ listings, fetchError = false, emptyMessage }: HomeListingsProps) {
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -137,7 +138,7 @@ export default function HomeListings({ listings, fetchError = false }: HomeListi
       </div>
     ) : (
       <div className="cb-listing-empty">
-        Ainda não há anúncios públicos disponíveis.
+        {emptyMessage ?? 'Ainda não há anúncios públicos disponíveis.'}
       </div>
     )
   }

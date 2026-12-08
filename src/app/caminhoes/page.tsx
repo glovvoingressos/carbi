@@ -93,7 +93,7 @@ export default async function TruckHomePage() {
         <section className="tk-hero">
           <div className="tk-hero-grid">
             <div className="tk-hero-text">
-              <h1 className="tk-hero-title">A Carbi agora tem área de caminhões.</h1>
+              <h1 className="tk-hero-title">Caminhões à venda na Carbi</h1>
 
               <div className="tk-hero-row">
                 <p className="tk-hero-sub">

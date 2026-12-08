@@ -1,4 +1,4 @@
-'use client'
+import { serializeJsonLd } from '@/lib/jsonld'
 
 interface JSONLDProps {
   data: any
@@ -14,7 +14,7 @@ export default function JSONLD({ data }: JSONLDProps) {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
     />
   )
 }
@@ -34,6 +34,8 @@ export function VehicleSchema({ vehicle }: { vehicle: any }) {
   // Handle both ListingPublic (with price) and CarSpec (catalog)
   const isListing = 'price' in vehicle;
   const isTruck = vehicle.vehicle_type === 'truck'
+  const offerPrice = Number(vehicle.price)
+  const hasOffer = isListing && Number.isFinite(offerPrice) && offerPrice > 0
   const listingUrl = isTruck
     ? `/caminhoes/anuncio/${vehicle.slug}`
     : `/anuncios/${vehicle.slug}`
@@ -41,12 +43,16 @@ export function VehicleSchema({ vehicle }: { vehicle: any }) {
     .filter(Boolean)
     .join(' ')
   const imageUrls = Array.isArray(vehicle.images)
-    ? vehicle.images.map((image: { url?: string }) => image?.url).filter(Boolean)
+    ? vehicle.images
+      .map((image: { url?: string }) => image?.url && toAbsoluteHttpUrl(image.url))
+      .filter((imageUrl: unknown): imageUrl is string => typeof imageUrl === 'string' && imageUrl.length > 0)
     : []
 
   const schema: any = {
     '@context': 'https://schema.org',
-    '@type': isTruck ? 'Vehicle' : 'Car',
+    '@type': hasOffer
+      ? ['Product', isTruck ? 'Vehicle' : 'Car']
+      : isTruck ? 'Vehicle' : 'Car',
     'name': vehicleName,
     ...(typeof vehicle.description === 'string' && vehicle.description.trim()
       ? { description: vehicle.description.trim() }
@@ -62,12 +68,13 @@ export function VehicleSchema({ vehicle }: { vehicle: any }) {
 
   if (imageUrls.length > 0) schema.image = imageUrls
   else if (typeof vehicle.image === 'string' && vehicle.image.trim()) {
-    schema.image = [absoluteUrl(vehicle.image.trim())]
+    const imageUrl = toAbsoluteHttpUrl(vehicle.image.trim())
+    if (imageUrl) schema.image = [imageUrl]
   }
   if (vehicle.version) schema.vehicleConfiguration = vehicle.version
   if (isListing) {
     schema.url = absoluteUrl(listingUrl)
-    schema.itemCondition = 'https://schema.org/UsedCondition'
+    if (vehicle.id) schema.sku = String(vehicle.id)
   }
 
   if (isTruck && vehicle.axles != null) schema.numberOfAxles = vehicle.axles
@@ -87,17 +94,27 @@ export function VehicleSchema({ vehicle }: { vehicle: any }) {
     }
   }
 
-  if (isListing && vehicle.price != null) {
+  if (hasOffer) {
     schema.offers = {
       '@type': 'Offer',
-      'price': vehicle.price,
+      'price': offerPrice,
       'priceCurrency': 'BRL',
       'availability': vehicle.status === 'active' ? 'https://schema.org/InStock' : 'https://schema.org/SoldOut',
+      'itemCondition': 'https://schema.org/UsedCondition',
       'url': absoluteUrl(listingUrl)
     }
   }
 
   return <JSONLD data={schema} />
+}
+
+function toAbsoluteHttpUrl(value: string): string | null {
+  try {
+    const url = new URL(value.trim(), SITE_URL)
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : null
+  } catch {
+    return null
+  }
 }
 
 export function WebSiteSchema() {

@@ -8,9 +8,9 @@ import { getLatestPublicListings, searchPublicListings } from '@/lib/marketplace
 import { cars } from '@/data/cars'
 import ModelComparison from '@/components/home/ModelComparison'
 import RankingsBanner from '@/components/home/RankingsBanner'
-import HomeCounters from '@/components/home/HomeCounters'
 import PlateBannerLookup from '@/components/marketplace/PlateBannerLookup'
 import HomeListings from '@/components/home/HomeListings'
+import HomeTrucksCarousel from '@/components/home/HomeTrucksCarousel'
 import HomeFeaturedListing, { type HomeFeaturedListingData } from '@/components/home/HomeFeaturedListing'
 import HomeHero from '@/components/home/HomeHero'
 import { heroFont } from '@/components/home/home-font'
@@ -67,8 +67,9 @@ export default async function HomePage() {
     featuredCandidates = featuredResult.value
   }
 
-  const recentListings = listings
-  const publishedPeugeot2008Gt = [...recentListings, ...featuredCandidates].find(isPeugeot2008Gt)
+  const carListings = listings.filter((listing) => listing.vehicle_type !== 'truck')
+  const truckListings = listings.filter((listing) => listing.vehicle_type === 'truck')
+  const publishedPeugeot2008Gt = [...carListings, ...featuredCandidates].find(isPeugeot2008Gt)
   const featuredListing: HomeFeaturedListingData | null = publishedPeugeot2008Gt
     ? {
         brand: publishedPeugeot2008Gt.brand,
@@ -110,15 +111,7 @@ export default async function HomePage() {
   return (
     <div className="cb-page">
       {/* ═══ HERO ═══ */}
-      <HomeHero
-        listingCount={listings.length}
-        cityCount={new Set(listings.map((l) => l.city).filter(Boolean)).size}
-        brandCount={new Set(listings.map((l) => l.brand).filter(Boolean)).size}
-      />
-
-      <div className="cb-wrap">
-        <HomeCounters cityCount={new Set(listings.map((listing) => listing.city.trim().toLocaleLowerCase('pt-BR')).filter(Boolean)).size} />
-      </div>
+      <HomeHero />
 
       {/* ═══ PLATE LOOKUP ═══ */}
       <section id="pesquise-placa" className={`cb-section-pad cb-promo-before-listings ${heroFont.variable}`}>
@@ -130,12 +123,15 @@ export default async function HomePage() {
       {/* ═══ FEATURED LISTING ═══ */}
       <HomeFeaturedListing listing={featuredListing} />
 
-      {/* ═══ LISTINGS TABLE ═══ */}
+      {/* ═══ CARROSSEL: ÚLTIMOS CAMINHÕES ═══ */}
+      <HomeTrucksCarousel listings={truckListings} />
+
+      {/* ═══ LISTINGS: CARROS ═══ */}
       <section className={`cb-section-pad ${heroFont.variable}`}>
         <div className="cb-wrap">
           <div className="cb-head">
             <div>
-              <h2>Os anúncios mais procurados desta semana</h2>
+              <h2>Carros à venda</h2>
             </div>
             <Link href="/carros-a-venda" className="cb-head-link">
               Ver todos os carros
@@ -143,7 +139,24 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <HomeListings listings={recentListings} fetchError={fetchError} />
+          <HomeListings listings={carListings} fetchError={fetchError} emptyMessage="Ainda não há anúncios de carros disponíveis." />
+        </div>
+      </section>
+
+      {/* ═══ LISTINGS: CAMINHÕES ═══ */}
+      <section className={`cb-section-pad ${heroFont.variable}`}>
+        <div className="cb-wrap">
+          <div className="cb-head">
+            <div>
+              <h2>Caminhões à venda</h2>
+            </div>
+            <Link href="/caminhoes" className="cb-head-link">
+              Ver todos os caminhões
+              <ChevronRight size={16} />
+            </Link>
+          </div>
+
+          <HomeListings listings={truckListings} fetchError={fetchError} emptyMessage="Ainda não há anúncios de caminhões disponíveis." />
         </div>
       </section>
 
@@ -169,9 +182,16 @@ export default async function HomePage() {
           </h2>
 
           <div className="cb-showcase-stage">
-            <div className="cb-showcase-note cb-showcase-note--left">
-              <span className="cb-showcase-note-title">Sem intermediários</span>
-              <span className="cb-showcase-note-text">Fale direto com o vendedor, do primeiro contato ao test drive.</span>
+            <div className="cb-showcase-notes">
+              <div className="cb-showcase-note cb-showcase-note--left">
+                <span className="cb-showcase-note-title">Sem intermediários</span>
+                <span className="cb-showcase-note-text">Fale direto com o vendedor, do primeiro contato ao test drive.</span>
+              </div>
+
+              <div className="cb-showcase-note cb-showcase-note--right">
+                <span className="cb-showcase-note-title">Sem expor seu telefone</span>
+                <span className="cb-showcase-note-text">A conversa fica dentro da Carbi. Combine tudo com segurança.</span>
+              </div>
             </div>
 
             <div className="cb-showcase-phone">
@@ -183,11 +203,6 @@ export default async function HomePage() {
                 sizes="(max-width: 900px) 78vw, 380px"
                 loading="lazy"
               />
-            </div>
-
-            <div className="cb-showcase-note cb-showcase-note--right">
-              <span className="cb-showcase-note-title">Sem expor seu telefone</span>
-              <span className="cb-showcase-note-text">A conversa fica dentro da Carbi. Combine tudo com segurança.</span>
             </div>
           </div>
 

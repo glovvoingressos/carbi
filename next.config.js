@@ -17,7 +17,12 @@ const supabaseImagePattern = (() => {
 })()
 
 const nextConfig = {
+  ...(process.env.CARBI_DEV_DIST_DIR ? { distDir: process.env.CARBI_DEV_DIST_DIR } : {}),
   images: {
+    // O otimizador de imagens da Vercel passou a responder 402
+    // (OPTIMIZED_IMAGE_REQUEST_PAYMENT_REQUIRED). Servir a origem diretamente
+    // mantém as fotos visíveis; formatos/TTL continuam válidos para um futuro loader.
+    unoptimized: true,
     formats: ['image/avif', 'image/webp'],
     minimumCacheTTL: 86400,
     remotePatterns: [

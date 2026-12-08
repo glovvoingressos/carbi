@@ -19,7 +19,10 @@ vi.mock('@/components/marketplace/MarketplaceListingImage', () => ({
     <img src={imageUrls?.[0] ?? ''} alt={alt} />
   ),
 }))
-vi.mock('next/font/google', () => ({ Barlow_Condensed: () => ({ variable: '--hh-font' }) }))
+vi.mock('next/font/google', () => ({
+  Anton: () => ({ variable: '--hh-anton-font' }),
+  TASA_Orbiter: () => ({ variable: '--hh-font' }),
+}))
 vi.mock('next/image', () => ({ default: ({ alt, src }: { alt: string; src: string }) => <img src={src} alt={alt} /> }))
 vi.mock('@/components/home/ModelComparison', () => ({ default: () => null }))
 vi.mock('@/components/home/RankingsBanner', () => ({ default: () => null }))
@@ -66,7 +69,7 @@ describe('HomePage featured seller card', () => {
 
     expect(screen.queryByTestId('home-featured-listing')).toBeNull()
     expect(screen.queryByText('Referência do catálogo')).toBeNull()
-    expect(screen.getByRole('heading', { name: 'Os anúncios mais procurados desta semana' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Carros à venda' })).toBeTruthy()
   })
 
   it('uses the real Peugeot 2008 GT marketplace listing data', async () => {

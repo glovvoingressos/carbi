@@ -611,24 +611,26 @@ export function truckListingMetadata(path = '/caminhoes'): Metadata {
 
 type TruckCollectionListing = { slug: string; brand: string; model: string; price?: number | null }
 
-export function serializeJsonLd(value: unknown) {
-  return JSON.stringify(value).replace(/</g, '\\u003c')
-}
+export { serializeJsonLd } from '@/lib/jsonld'
 
 export function truckCollectionJsonLd({ url, name, listings }: { url: string; name: string; listings: TruckCollectionListing[] }) {
+  const collectionUrl = new URL(url, SITE_URL)
+
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name,
-    url,
+    url: collectionUrl.toString(),
     mainEntity: {
       '@type': 'ItemList',
       itemListElement: listings.map((listing, index) => ({
         '@type': 'ListItem',
         position: index + 1,
-        url: `/caminhoes/anuncio/${listing.slug}`,
-        name: `${listing.brand} ${listing.model}`,
-        item: { '@type': 'Product', name: `${listing.brand} ${listing.model}`, offers: listing.price ? { '@type': 'Offer', price: listing.price, priceCurrency: 'BRL' } : undefined },
+        item: {
+          '@type': 'Thing',
+          '@id': new URL(`/caminhoes/anuncio/${encodeURIComponent(listing.slug)}`, SITE_URL).toString(),
+          name: `${listing.brand} ${listing.model}`,
+        },
       })),
     },
   }

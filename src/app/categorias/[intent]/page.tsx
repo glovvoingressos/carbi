@@ -8,6 +8,7 @@ import { BreadcrumbSchema } from '@/components/seo/JSONLD'
 import { fetchPublicListingsPage } from '@/lib/marketplace-server'
 import type { ListingPublic } from '@/lib/marketplace'
 import { CATEGORY_INTENT_SLUGS, resolveCategoryIntent, type IntentData } from '@/lib/category-intents'
+import { MIN_INDEXABLE_INVENTORY } from '@/lib/marketplace-seo'
 
 export async function generateStaticParams() {
   return CATEGORY_INTENT_SLUGS.map((intent) => ({ intent }))
@@ -17,7 +18,8 @@ export async function generateMetadata({ params }: { params: Promise<{ intent: s
   const resolved = await params
   const data = resolveCategoryIntent(resolved.intent)
   if (!data) return { title: 'Não Encontrado' }
-  const hasInventory = (await getCategoryListings(resolved.intent)).length > 0
+  const hasInventory = data.indexable !== false
+    && (await getCategoryListings(resolved.intent)).length >= MIN_INDEXABLE_INVENTORY
 
   return {
     title: `${data.title}`,

@@ -19,35 +19,55 @@ export async function generateMetadata({
     transmission?: string | string[]
     color?: string | string[]
     body_type?: string | string[]
+    model?: string | string[]
+    optional?: string | string[]
+    city?: string | string[]
+    state?: string
+    truck_type?: string | string[]
+    truck_body_type?: string | string[]
+    axles?: string | string[]
     price_min?: string
     price_max?: string
     year_min?: string
     year_max?: string
     mileage_min?: string
     mileage_max?: string
+    load_capacity_min?: string
+    load_capacity_max?: string
   }>
 }): Promise<Metadata> {
   const sp = await searchParams
   const query = (sp.q || '').trim()
-  const hasFilters = Boolean(
-    query ||
-    sp.ordem ||
-    sp.pagina ||
-    sp.brand ||
-    sp.fuel ||
-    sp.transmission ||
-    sp.color ||
-    sp.body_type ||
-    sp.price_min ||
-    sp.price_max ||
-    sp.year_min ||
-    sp.year_max ||
-    sp.mileage_min ||
+  const hasValue = (value?: string | string[]) =>
+    Array.isArray(value) ? value.some((item) => item.trim().length > 0) : Boolean(value?.trim())
+  const hasFilters = [
+    sp.q,
+    sp.ordem,
+    sp.pagina,
+    sp.brand,
+    sp.model,
+    sp.fuel,
+    sp.transmission,
+    sp.color,
+    sp.body_type,
+    sp.optional,
+    sp.city,
+    sp.state,
+    sp.truck_type,
+    sp.truck_body_type,
+    sp.axles,
+    sp.price_min,
+    sp.price_max,
+    sp.year_min,
+    sp.year_max,
+    sp.mileage_min,
     sp.mileage_max,
-  )
+    sp.load_capacity_min,
+    sp.load_capacity_max,
+  ].some(hasValue)
   return {
     title: query ? `Carros à venda: ${query}` : 'Carros à venda, seminovos e usados',
-    description: 'Encontre carros à venda, seminovos e usados com preços reais, comparação FIPE e chat interno seguro na Carbi.',
+    description: 'Encontre carros usados e seminovos com preço anunciado, comparação FIPE quando disponível e chat interno na Carbi.',
     keywords: ['carros à venda', 'seminovos à venda', 'carros usados', 'comprar carro', 'carro seminovo', 'anunciar carro grátis'],
     alternates: { canonical: '/carros-a-venda' },
     robots: hasFilters
@@ -55,7 +75,7 @@ export async function generateMetadata({
       : { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
     openGraph: {
       title: 'Carros à venda, seminovos e usados | Carbi',
-      description: 'Encontre carros à venda, seminovos e usados com preços reais, comparação FIPE e chat interno seguro na Carbi.',
+      description: 'Encontre carros usados e seminovos com preço anunciado, comparação FIPE quando disponível e chat interno na Carbi.',
       type: 'website',
       url: '/carros-a-venda',
     },

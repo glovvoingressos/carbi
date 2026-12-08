@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // O template do layout já adiciona "| Carbi"; OG/Twitter não passam por ele.
   const listingSocialTitle = `${listingTitle} | Carbi`
   const listingDescription = truncateDescription(
-    `${listingName} por ${price} em ${listing.city}/${listing.state}. Veja preço, ${listing.mileage.toLocaleString('pt-BR')} km, ${listing.transmission}, ${listing.fuel} e comparação com a Tabela FIPE na Carbi.`,
+    `${listingName} por ${price} em ${listing.city}/${listing.state}. Veja preço, ${listing.mileage.toLocaleString('pt-BR')} km, ${listing.transmission}, ${listing.fuel} e comparação com a FIPE quando disponível na Carbi.`,
   )
   const imageUrl = listing.images?.[0]?.url
 

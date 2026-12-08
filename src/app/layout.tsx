@@ -1,29 +1,21 @@
 import type { Metadata } from 'next'
-import { Poppins } from 'next/font/google'
+import { Anton, TASA_Orbiter } from 'next/font/google'
 import './globals.css'
 import ClientShell from '@/components/layout/ClientShell'
 import { OrganizationSchema, WebSiteSchema } from '@/components/seo/JSONLD'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { cn } from "@/lib/utils";
 
-const fontSans = Poppins({
+const fontSans = TASA_Orbiter({
   subsets: ['latin'],
-  weight: ['300', '500', '700'],
   variable: '--font-sans',
   display: 'swap',
 })
 
-const fontHeading = Poppins({
+const fontHeading = Anton({
   subsets: ['latin'],
-  weight: ['300', '500', '700'],
-  variable: '--font-heading',
-  display: 'swap',
-})
-
-const fontMono = Poppins({
-  subsets: ['latin'],
-  weight: ['300', '500', '700'],
-  variable: '--font-mono',
+  weight: '400',
+  variable: '--font-display-anton',
   display: 'swap',
 })
 
@@ -69,7 +61,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="pt-BR" className={cn(fontHeading.variable, fontMono.variable, fontSans.variable, "font-sans")}>
+    <html lang="pt-BR" className={cn(fontHeading.variable, fontSans.variable, "font-sans")}>
       <body className={fontSans.className}>
         <GoogleAnalytics />
         <WebSiteSchema />

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { getModelRankingDetail } from '@/lib/rankings-data'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { buildRankingStructuredData } from '@/lib/rankings-seo'
+import { serializeJsonLd } from '@/lib/jsonld'
 import { getSeptemberFirstHalfShare } from '@/data/rankings-september-2026'
 
 export const dynamic = 'force-dynamic'
@@ -53,7 +54,7 @@ export default async function ModelRankingDetailPage({
     <div className="cb-page">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(rankingSchema) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(rankingSchema) }}
       />
 
       <section className="cb-hero">
