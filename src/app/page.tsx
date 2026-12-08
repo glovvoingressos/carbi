@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
 import { ArrowRight, ArrowUpRight, ShieldCheck } from 'lucide-react'
 
 import { getLatestPublicListings } from '@/lib/marketplace-server'
@@ -12,6 +13,7 @@ import EditorialMotion from '@/components/home/editorial/EditorialMotion'
 import EditorialPlate from '@/components/home/editorial/EditorialPlate'
 import PathsFocus from '@/components/home/editorial/PathsFocus'
 import AdCard from '@/components/home/editorial/AdCard'
+import ScrambledText from '@/components/home/editorial/ScrambledText'
 import './editorial-home.css'
 
 export const dynamic = 'force-dynamic'
@@ -63,7 +65,7 @@ export default async function HomePage() {
       <EditorialNav />
       <EditorialMotion />
 
-      <main className="e-main">
+      <div className="e-main">
         {/* HERO */}
         <section className="e-hero" aria-labelledby="e-title">
           <div className="e-hero-copy">
@@ -71,10 +73,19 @@ export default async function HomePage() {
               <span>O carro certo,</span>{' '}
               <span className="e-muted">sem a complicação do mercado.</span>
             </h1>
-            <p className="e-lead">
-              Anúncio grátis, preço comparado à FIPE e busca por placa. Menos formulário,
-              menos telefone exposto, mais clareza para decidir.
-            </p>
+            <ScrambledText
+              className="e-lead"
+              radius={120}
+              strength={1}
+              trail={0.6}
+              duration={1.2}
+              speed={0.5}
+              scrambleChars=".:"
+              clickBurst
+              intro
+            >
+              Anúncio grátis, preço comparado à FIPE e busca por placa. Menos formulário, menos telefone exposto, mais clareza para decidir.
+            </ScrambledText>
             <div className="e-actions">
               <Link href="/carros-a-venda" className="e-btn">
                 Explorar carros
@@ -87,6 +98,16 @@ export default async function HomePage() {
             </div>
           </div>
 
+          <div className="e-hero-visual">
+            <Image
+              src="/images/hero-editorial.jpg"
+              alt="Range Rover branco em fundo claro"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 46vw"
+            />
+            <span className="e-noise" aria-hidden="true" />
+          </div>
         </section>
 
         {/* CAMINHOS */}
@@ -125,7 +146,7 @@ export default async function HomePage() {
                   imageUrls={heroImageUrls}
                   alt={`${heroListing.brand} ${heroListing.model} ${heroListing.year_model}`}
                   sizes="(max-width: 900px) 100vw, 62vw"
-                  priority
+                  
                 />
                 <span className="e-featured-badge">Destaque</span>
               </div>
@@ -186,11 +207,9 @@ export default async function HomePage() {
         </section>
 
         {/* PLACA */}
-        <section className="e-section" data-reveal aria-labelledby="e-plate-title">
+        <section className="e-section" data-reveal aria-label="Faça seu anúncio">
           <div className="e-meta"><span>(05)</span><span>Faça seu anúncio</span></div>
-          <div id="e-plate-title">
-            <EditorialPlate />
-          </div>
+          <EditorialPlate />
         </section>
 
         {/* CHAT */}
@@ -266,7 +285,7 @@ export default async function HomePage() {
             Placa privada, FIPE quando ano e versão batem
           </span>
         </section>
-      </main>
+      </div>
     </div>
   )
 }

@@ -7,7 +7,7 @@ export default function EditorialMotion() {
     const root = document.getElementById('editorial-home')
     if (!root) return
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
     const reveals = Array.from(root.querySelectorAll<HTMLElement>('[data-reveal]'))
 
     if (reduce) {
@@ -34,7 +34,7 @@ export default function EditorialMotion() {
     )
     reveals.forEach((element) => observer.observe(element))
 
-    const heroCard = root.querySelector<HTMLElement>('.e-mock')
+    const heroCard = root.querySelector<HTMLElement>('.e-hero-visual')
     let frame = 0
 
     const onScroll = () => {

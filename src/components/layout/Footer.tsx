@@ -53,7 +53,7 @@ export default function Footer() {
         <div className="s-footer-cols">
           {columns.map((column) => (
             <div className="s-footer-col" key={column.title}>
-              <h5>{column.title}</h5>
+              <p className="s-footer-col-title">{column.title}</p>
               {column.links.map((link) => (
                 <Link key={link.href + link.label} href={link.href}>{link.label}</Link>
               ))}

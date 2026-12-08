@@ -76,18 +76,20 @@ export default function EditorialPlate() {
             <span className="e-plate-band">Brasil</span>
             <input
               id="e-plate-input"
+              name="plate"
               value={plate}
               onChange={(event) => handlePlate(event.target.value)}
               placeholder="ABC1D23"
               inputMode="text"
               autoComplete="off"
+              spellCheck={false}
               maxLength={7}
               aria-describedby={error ? 'e-plate-error' : undefined}
             />
           </div>
           <button type="button" onClick={handleLookup} disabled={loading}>
             {loading ? <Loader2 size={17} className="e-spin" aria-hidden="true" /> : <Check size={17} aria-hidden="true" />}
-            {loading ? 'Buscando' : 'Buscar e continuar'}
+            {loading ? 'Buscando…' : 'Buscar e continuar'}
           </button>
         </div>
 

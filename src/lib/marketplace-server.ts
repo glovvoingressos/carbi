@@ -640,7 +640,8 @@ export async function fetchPublicListingsPage(input: ListingsPageInput = {}) {
   }
 
   const listingIds = data.map(r => r.id)
-  const { data: imagesData } = listingIds.length > 0 ? await supabase
+  const imageClient = getSupabaseAdminClient() ?? supabase
+  const { data: imagesData } = listingIds.length > 0 ? await imageClient
     .from('vehicle_listing_images')
     .select('listing_id, id, public_url, sort_order, is_primary')
     .in('listing_id', listingIds)

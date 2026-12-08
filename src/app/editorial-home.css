@@ -9,7 +9,7 @@
   --e-soft: #ffffff;
   --e-ink: #111110;
   --e-muted: #6b6b68;
-  --e-faint: #9a9a96;
+  --e-faint: #6f6f6a;
   --e-line: rgba(17, 17, 16, 0.09);
   --e-line-strong: rgba(17, 17, 16, 0.2);
   --e-accent: #b9c5f2;
@@ -24,6 +24,10 @@
 
 body:has(#editorial-home) {
   background: #ffffff;
+}
+
+html:has(#editorial-home) {
+  scroll-padding-top: 100px;
 }
 
 body:has(#editorial-home) .navbar {
@@ -71,7 +75,7 @@ body:has(#editorial-home) .page-shell {
 .e-nav {
   position: fixed;
   z-index: 100;
-  top: 16px;
+  top: max(16px, env(safe-area-inset-top));
   left: 50%;
   display: flex;
   width: min(1200px, calc(100% - 32px));
@@ -198,32 +202,69 @@ body:has(#editorial-home) .page-shell {
 
 /* ── Hero ───────────────────────────────────────────────────── */
 .e-hero {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   align-items: center;
-  padding: clamp(48px, 7vw, 96px) 0 0;
-  text-align: center;
+  gap: clamp(24px, 3.5vw, 48px);
+  padding: clamp(40px, 6vw, 80px) 0 0;
+  text-align: left;
 }
 
 .e-hero h1 {
-  max-width: 15ch;
-  font-size: clamp(3rem, 6.2vw, 5.75rem);
-  letter-spacing: -0.055em;
+  max-width: 100%;
+  font-size: clamp(2.25rem, 3.6vw, 3.25rem);
+  letter-spacing: -0.045em;
 }
 
 .e-lead {
-  max-width: 46ch;
+  max-width: 48ch;
   margin: 24px 0 0;
   font-size: clamp(1rem, 1.3vw, 1.125rem);
+  text-wrap: pretty;
+}
+
+.scrambled-word,
+.scrambled-char {
+  display: inline-block;
+}
+
+.e-hero-visual {
+  position: relative;
+  width: min(340px, 100%);
+  aspect-ratio: 1 / 1;
+  max-height: 380px;
+  justify-self: end;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #fff;
+}
+
+.e-hero-visual img {
+  object-fit: cover;
+  object-position: center 64%;
+}
+
+.e-noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--noise-image);
+  background-size: 170px 170px;
+  opacity: 0.22;
+  mix-blend-mode: multiply;
 }
 
 .e-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: center;
-  gap: 22px;
+  justify-content: flex-start;
+  gap: 16px;
   margin-top: 30px;
+}
+
+.e-actions .e-link {
+  white-space: nowrap;
 }
 
 .e-btn {
@@ -566,6 +607,7 @@ body:has(#editorial-home) .page-shell {
 }
 
 .e-featured-foot strong {
+  font-variant-numeric: tabular-nums;
   font-size: clamp(1.75rem, 3vw, 2.5rem);
   font-weight: 500;
   letter-spacing: -0.04em;
@@ -593,6 +635,7 @@ body:has(#editorial-home) .page-shell {
 .e-h2 {
   max-width: 18ch;
   font-size: clamp(2rem, 3.8vw, 3.5rem);
+  text-wrap: balance;
 }
 
 .e-section-head {
@@ -887,6 +930,7 @@ body:has(#editorial-home) .page-shell {
 }
 
 .e-ad-foot strong {
+  font-variant-numeric: tabular-nums;
   font-size: 1.125rem;
   font-weight: 500;
   letter-spacing: -0.02em;
@@ -967,11 +1011,15 @@ body:has(#editorial-home) .page-shell {
   text-transform: uppercase;
 }
 
+.e-plate-field:focus-within {
+  outline: 3px solid var(--e-ink);
+  outline-offset: 3px;
+}
+
 .e-plate-field input {
   height: 48px;
   padding: 0 14px;
   border: 0;
-  outline: 0;
   background: transparent;
   color: var(--e-ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1198,6 +1246,7 @@ body:has(#editorial-home) .page-shell {
 
 .e-rank-units {
   color: var(--e-muted);
+  font-variant-numeric: tabular-nums;
   font-size: 0.8125rem;
 }
 
@@ -1249,7 +1298,7 @@ body:has(#editorial-home) .page-shell {
     transform: none;
   }
 
-  .e-hero-card {
+  .e-hero-visual {
     transform: translate3d(0, var(--e-parallax, 0px), 0);
   }
 
@@ -1322,6 +1371,18 @@ body:has(#editorial-home) .page-shell {
   }
 }
 
+@media (max-width: 1024px) {
+  .e-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .e-hero-visual {
+    width: min(340px, 100%);
+    max-height: 380px;
+    justify-self: start;
+  }
+}
+
 @media (max-width: 640px) {
   #editorial-home {
     padding-top: 88px;
@@ -1342,7 +1403,7 @@ body:has(#editorial-home) .page-shell {
   }
 
   .e-hero h1 {
-    font-size: clamp(2.5rem, 10.5vw, 3.5rem);
+    font-size: clamp(2rem, 8.5vw, 2.5rem);
   }
 
   .e-browser-media {
@@ -1386,6 +1447,8 @@ body:has(#editorial-home) .page-shell {
   .e-link,
   .e-nav-cta,
   .e-inventory-preview img,
+  .e-ad-media img,
+  .e-path,
   .e-spin {
     transition: none;
     animation: none;

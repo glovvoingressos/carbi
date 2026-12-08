@@ -203,10 +203,10 @@ export default function QualCarroPage() {
           </div>
 
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            <button onClick={reset} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '14px', fontWeight: 500, color: 'var(--color-text-secondary)', padding: '10px 20px', borderRadius: 'var(--radius-full)', background: 'var(--color-bg-elevated)', border: '1px solid var(--color-border)', cursor: 'pointer', transition: 'all 0.15s ease' }}>
+            <button onClick={reset} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '14px', fontWeight: 500, color: 'var(--color-text-secondary)', padding: '10px 20px', borderRadius: 'var(--radius-full)', background: 'var(--color-bg-elevated)', border: '1px solid var(--color-border)', cursor: 'pointer', transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease' }}>
               <RotateCcw style={{ width: '16px', height: '16px' }} /> Refazer teste
             </button>
-            <Link href="/carros-a-venda" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '14px', fontWeight: 600, color: 'var(--color-text-primary)', padding: '10px 20px', borderRadius: 'var(--radius-full)', background: 'var(--color-bg-inverse)', textDecoration: 'none', transition: 'all 0.15s ease' }}>
+            <Link href="/carros-a-venda" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '14px', fontWeight: 600, color: '#FFFFFF', padding: '10px 20px', borderRadius: 'var(--radius-full)', background: '#111110', textDecoration: 'none', transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease' }}>
               Ver mais anúncios <ArrowRight style={{ width: '16px', height: '16px' }} />
             </Link>
           </div>
@@ -265,7 +265,7 @@ export default function QualCarroPage() {
                       background: answers.orcamento?.label === o.label ? 'var(--color-accent-soft)' : 'var(--color-bg-elevated)',
                       color: answers.orcamento?.label === o.label ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
                       cursor: 'pointer',
-                      transition: 'all 0.15s ease',
+                      transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
                     }}
                   >
                     {o.label}
@@ -294,7 +294,7 @@ export default function QualCarroPage() {
                       background: answers.usos.includes(uso) ? 'var(--color-accent-soft)' : 'var(--color-bg-elevated)',
                       color: answers.usos.includes(uso) ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
                       cursor: 'pointer',
-                      transition: 'all 0.15s ease',
+                      transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
                     }}
                   >
                     {uso}
@@ -323,7 +323,7 @@ export default function QualCarroPage() {
                       background: answers.passageiros === p ? 'var(--color-accent-soft)' : 'var(--color-bg-elevated)',
                       color: answers.passageiros === p ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
                       cursor: 'pointer',
-                      transition: 'all 0.15s ease',
+                      transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
                     }}
                   >
                     {p}
@@ -352,7 +352,7 @@ export default function QualCarroPage() {
                       background: answers.prioridade === prioridade.id ? 'var(--color-accent-soft)' : 'var(--color-bg-elevated)',
                       color: answers.prioridade === prioridade.id ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
                       cursor: 'pointer',
-                      transition: 'all 0.15s ease',
+                      transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
                     }}
                   >
                     {prioridade.label}
@@ -381,7 +381,7 @@ export default function QualCarroPage() {
                       background: answers.tipo === tipo ? 'var(--color-accent-soft)' : 'var(--color-bg-elevated)',
                       color: answers.tipo === tipo ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
                       cursor: 'pointer',
-                      transition: 'all 0.15s ease',
+                      transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
                     }}
                   >
                     {tipo}
@@ -429,7 +429,7 @@ export default function QualCarroPage() {
                 fontWeight: 600,
                 border: 'none',
                 cursor: 'pointer',
-                transition: 'all 0.15s ease',
+                transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
               }}
             >
               {step === steps.length - 1 ? 'Ver recomendações' : 'Continuar'}

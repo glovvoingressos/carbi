@@ -40,9 +40,9 @@
   max-width: 760px;
 }
 
-.s-footer-col h5 {
+.s-footer-col-title {
   margin: 0 0 14px;
-  color: #9a9a96;
+  color: #6f6f6a;
   font-size: 0.625rem;
   font-weight: 500;
   letter-spacing: 0.16em;
@@ -71,7 +71,7 @@
   margin: 0 auto;
   padding-top: 20px;
   border-top: 1px solid rgba(17, 17, 16, 0.08);
-  color: #9a9a96;
+  color: #6f6f6a;
   font-size: 0.75rem;
 }
 

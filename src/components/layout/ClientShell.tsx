@@ -4,7 +4,6 @@ import { useEffect, useCallback } from 'react'
 import { usePathname } from 'next/navigation'
 import Navbar from './Navbar'
 import Footer from './Footer'
-import SupportWidget from '@/components/support/SupportWidget'
 
 export default function ClientShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -49,10 +48,10 @@ export default function ClientShell({ children }: { children: React.ReactNode })
 
   return (
     <>
+      <a href="#conteudo-principal" className="skip-link">Pular para o conteúdo</a>
       <Navbar />
-      <main className="page-shell" style={{ minHeight: '100vh' }}>{children}</main>
+      <main id="conteudo-principal" className="page-shell" style={{ minHeight: '100vh' }}>{children}</main>
       <Footer />
-      <SupportWidget />
     </>
   )
 }
