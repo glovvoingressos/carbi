@@ -212,9 +212,28 @@ export default async function HomePage() {
           )}
         </section>
 
+        {/* CAMINHÕES */}
+        {truckListings.length > 0 ? (
+          <section className="e-section" data-reveal aria-labelledby="e-trucks-title">
+            <div className="e-meta"><span>(06)</span><span>Peso pesado</span></div>
+            <div className="e-section-head">
+              <h2 id="e-trucks-title" className="e-h2">Caminhões à venda.</h2>
+              <Link href="/caminhoes" className="e-link">
+                Ver todos os caminhões
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="e-ad-grid">
+              {truckListings.slice(0, 8).map((listing) => (
+                <AdCard key={listing.id} listing={listing} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         {/* CHAT */}
         <section className="e-section e-chat" data-reveal aria-labelledby="e-chat-title">
-          <div className="e-meta"><span>(06)</span><span>Negociação</span></div>
+          <div className="e-meta"><span>(07)</span><span>Negociação</span></div>
           <div className="e-chat-grid">
             <div>
               <h2 id="e-chat-title" className="e-h2">
@@ -247,7 +266,7 @@ export default async function HomePage() {
         {/* RANKING */}
         {ranking.length > 0 ? (
           <section className="e-section" data-reveal aria-labelledby="e-ranking-title">
-            <div className="e-meta"><span>(07)</span><span>Setembro de 2026</span></div>
+            <div className="e-meta"><span>(08)</span><span>Setembro de 2026</span></div>
             <div className="e-section-head">
               <h2 id="e-ranking-title" className="e-h2">Os mais emplacados.</h2>
               <Link href="/carros-mais-vendidos-brasil/setembro-2026" className="e-link">

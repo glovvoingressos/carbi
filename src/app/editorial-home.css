@@ -1269,8 +1269,12 @@ body:has(#editorial-home) .page-shell {
   font-size: clamp(2.25rem, 5vw, 4.5rem);
 }
 
+#editorial-home .e-cta h2 {
+  color: #ffffff;
+}
+
 #editorial-home .e-cta h2 .e-muted {
-  color: #c2c2bd;
+  color: #e8e8e3;
 }
 
 .e-cta .e-actions {
