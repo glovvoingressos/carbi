@@ -87,57 +87,6 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {heroListing ? (
-            <div className="e-mock">
-              <div className="e-browser">
-                <div className="e-browser-bar" aria-hidden="true">
-                  <span /><span /><span />
-                  <em>carbi.com.br</em>
-                </div>
-                <div className="e-browser-grid">
-                  <div className="e-browser-media">
-                    <MarketplaceListingImage
-                      brand={heroListing.brand}
-                      model={heroListing.model}
-                      year={heroListing.year_model}
-                      imageUrls={heroImageUrls}
-                      alt={`${heroListing.brand} ${heroListing.model} ${heroListing.year_model}`}
-                      sizes="(max-width: 900px) 100vw, 52vw"
-                      priority
-                    />
-                  </div>
-                  <div className="e-browser-copy">
-                    <span className="e-browser-brand">{heroListing.brand}</span>
-                    <h2>{heroListing.model}</h2>
-                    {heroListing.version ? <p>{heroListing.version}</p> : null}
-                    <dl>
-                      <div><dt>Ano</dt><dd>{heroListing.year_model}</dd></div>
-                      {heroListing.mileage ? (
-                        <div><dt>Km</dt><dd>{(heroListing.mileage / 1000).toFixed(heroListing.mileage % 1000 === 0 ? 0 : 1)} mil</dd></div>
-                      ) : null}
-                      {heroListing.transmission ? <div><dt>Câmbio</dt><dd>{Array.isArray(heroListing.transmission) ? heroListing.transmission.join(' / ') : heroListing.transmission}</dd></div> : null}
-                    </dl>
-                    <div className="e-browser-foot">
-                      <strong className="e-browser-price">{formatBRL(Number(heroListing.price))}</strong>
-                      <Link href={`/anuncios/${heroListing.slug}`} className="e-browser-cta">
-                        Ver anúncio
-                        <ArrowUpRight size={15} aria-hidden="true" />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="e-float e-float--plate">
-                <span className="e-dot" aria-hidden="true" />
-                <div><strong>Consulta pela placa</strong><small>ABC1D23</small></div>
-              </div>
-              <div className="e-float e-float--chat">
-                <span className="e-dot" aria-hidden="true" />
-                <div><strong>Chat interno</strong><small>Sem expor seu telefone</small></div>
-              </div>
-            </div>
-          ) : null}
         </section>
 
         {/* CAMINHOS */}
@@ -155,20 +104,57 @@ export default async function HomePage() {
           ) : null}
         </section>
 
-        {/* NÚMEROS */}
-        <section className="e-section e-why" data-reveal aria-labelledby="e-why-title">
-          <div className="e-meta"><span>(03)</span><span>Por que Carbi</span></div>
-          <div className="e-why-grid">
-            <h2 id="e-why-title" className="e-h2">
-              Preço claro, <span className="e-muted">conversa dentro da plataforma.</span>
-            </h2>
-            <p>
-              A Carbi mostra o que dá para saber antes de perguntar: referência FIPE,
-              dados do veículo e um chat que não expõe seu número.
-            </p>
-          </div>
+        {/* DESTAQUE */}
+        {heroListing ? (
+          <section className="e-section" data-reveal aria-labelledby="e-featured-title">
+            <div className="e-meta"><span>(03)</span><span>Em destaque</span></div>
+            <div className="e-section-head">
+              <h2 id="e-featured-title" className="e-h2">O anúncio em destaque.</h2>
+              <Link href="/carros-a-venda" className="e-link">
+                Ver todos os anúncios
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
 
-        </section>
+            <div className="e-featured">
+              <div className="e-featured-media">
+                <MarketplaceListingImage
+                  brand={heroListing.brand}
+                  model={heroListing.model}
+                  year={heroListing.year_model}
+                  imageUrls={heroImageUrls}
+                  alt={`${heroListing.brand} ${heroListing.model} ${heroListing.year_model}`}
+                  sizes="(max-width: 900px) 100vw, 62vw"
+                  priority
+                />
+                <span className="e-featured-badge">Destaque</span>
+              </div>
+
+              <div className="e-featured-copy">
+                <span className="e-featured-brand">{heroListing.brand}</span>
+                <h3>{heroListing.model}</h3>
+                {heroListing.version ? <p>{heroListing.version}</p> : null}
+                <dl>
+                  <div><dt>Ano</dt><dd>{heroListing.year_model}</dd></div>
+                  {heroListing.mileage ? (
+                    <div><dt>Km</dt><dd>{(heroListing.mileage / 1000).toFixed(heroListing.mileage % 1000 === 0 ? 0 : 1)} mil</dd></div>
+                  ) : null}
+                  {heroListing.transmission ? (
+                    <div><dt>Câmbio</dt><dd>{Array.isArray(heroListing.transmission) ? heroListing.transmission.join(' / ') : heroListing.transmission}</dd></div>
+                  ) : null}
+                  {heroListing.city ? <div><dt>Cidade</dt><dd>{heroListing.city}{heroListing.state ? `, ${heroListing.state}` : ''}</dd></div> : null}
+                </dl>
+                <div className="e-featured-foot">
+                  <strong>{formatBRL(Number(heroListing.price))}</strong>
+                  <Link href={`/anuncios/${heroListing.slug}`} className="e-btn">
+                    Ver anúncio
+                    <ArrowUpRight size={17} aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+        ) : null}
 
         {/* INVENTÁRIO */}
         <section className="e-section" data-reveal aria-labelledby="e-inventory-title">
@@ -201,7 +187,7 @@ export default async function HomePage() {
 
         {/* PLACA */}
         <section className="e-section" data-reveal aria-labelledby="e-plate-title">
-          <div className="e-meta"><span>(05)</span><span>Consulta pela placa</span></div>
+          <div className="e-meta"><span>(05)</span><span>Faça seu anúncio</span></div>
           <div id="e-plate-title">
             <EditorialPlate />
           </div>

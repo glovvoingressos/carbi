@@ -470,6 +470,107 @@ body:has(#editorial-home) .page-shell {
   background: #b7d96b;
 }
 
+
+/* ── Anúncio em destaque ────────────────────────────────────── */
+.e-featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  overflow: hidden;
+  border: 1px solid var(--e-line);
+  border-radius: var(--e-r);
+  background: #fff;
+}
+
+.e-featured-media {
+  position: relative;
+  min-height: 520px;
+  background: var(--e-soft);
+}
+
+.e-featured-media > div:first-child {
+  position: absolute;
+  inset: 0;
+}
+
+.e-featured-badge {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--e-ink);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.e-featured-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(24px, 4vw, 56px);
+}
+
+.e-featured-brand {
+  color: var(--e-faint);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.e-featured-copy h3 {
+  margin-top: 6px;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+}
+
+.e-featured-copy > p {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+}
+
+.e-featured-copy dl {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 24px 0 0;
+  border-top: 1px solid var(--e-line);
+}
+
+.e-featured-copy dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--e-line);
+}
+
+.e-featured-copy dt {
+  color: var(--e-muted);
+  font-size: 0.8125rem;
+}
+
+.e-featured-copy dd {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.e-featured-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.e-featured-foot strong {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
 /* ── Seções ─────────────────────────────────────────────────── */
 .e-section {
   padding-top: clamp(72px, 9vw, 120px);
@@ -1204,6 +1305,14 @@ body:has(#editorial-home) .page-shell {
   .e-inventory-preview {
     max-width: 680px;
   }
+
+  .e-featured {
+    grid-template-columns: 1fr;
+  }
+
+  .e-featured-media {
+    min-height: 360px;
+  }
 }
 
 @media (max-width: 700px) {
@@ -1238,6 +1347,10 @@ body:has(#editorial-home) .page-shell {
 
   .e-browser-media {
     min-height: 220px;
+  }
+
+  .e-featured-media {
+    min-height: 300px;
   }
 
   .e-inventory-list a {

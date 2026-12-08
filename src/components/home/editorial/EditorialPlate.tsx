@@ -49,6 +49,9 @@ export default function EditorialPlate() {
         yearModel: data.anoModelo,
         fipePrice: data.fipe_price,
       })
+      window.setTimeout(() => {
+        router.push('/anunciar-carro/fluxo')
+      }, 1100)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Não foi possível consultar a placa agora.')
     } finally {
@@ -59,10 +62,10 @@ export default function EditorialPlate() {
   return (
     <div className="e-plate">
       <div className="e-plate-copy">
-        <h2>O preço, <span className="e-muted">antes da conversa.</span></h2>
+        <h2>Faça seu anúncio. <span className="e-muted">Comece pela placa.</span></h2>
         <p>
-          A placa revela marca, modelo, ano e a referência FIPE quando ela existe.
-          Você só completa o resto.
+          Digite a placa e a gente busca marca, modelo, ano e a referência FIPE.
+          Em seguida você já entra no fluxo do anúncio com tudo preenchido.
         </p>
       </div>
 
@@ -84,7 +87,7 @@ export default function EditorialPlate() {
           </div>
           <button type="button" onClick={handleLookup} disabled={loading}>
             {loading ? <Loader2 size={17} className="e-spin" aria-hidden="true" /> : <Check size={17} aria-hidden="true" />}
-            {loading ? 'Consultando' : 'Consultar'}
+            {loading ? 'Buscando' : 'Buscar e continuar'}
           </button>
         </div>
 
@@ -93,7 +96,7 @@ export default function EditorialPlate() {
         {found ? (
           <div className="e-plate-result">
             <div>
-              <span className="e-result-label">Veículo identificado</span>
+              <span className="e-result-label">Veículo encontrado · abrindo o anúncio</span>
               <strong>{found.brand} {found.model}</strong>
               <span>{found.version || found.color} · {found.yearModel || found.year}</span>
             </div>
@@ -104,7 +107,7 @@ export default function EditorialPlate() {
               </div>
             ) : null}
             <button type="button" className="e-result-cta" onClick={() => router.push('/anunciar-carro/fluxo')}>
-              Anunciar este carro
+              Continuar anúncio agora
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>
