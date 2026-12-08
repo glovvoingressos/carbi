@@ -79,7 +79,6 @@ export default async function HomePage() {
             <span className="e-noise" aria-hidden="true" />
           </div>
           <div className="e-hero-copy">
-            <span className="e-pill">Marketplace de seminovos</span>
             <h1 id="e-title">
               O carro certo, <span className="e-lime">sem a complicação</span> do mercado.
             </h1>

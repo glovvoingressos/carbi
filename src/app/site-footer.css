@@ -1,7 +1,6 @@
 /* Rodapé editorial — TASA, branco/cinza claro, assinatura grande */
 .s-footer {
   padding: 72px clamp(16px, 4vw, 48px) 24px;
-  border-top: 1px solid rgba(17, 17, 16, 0.08);
   background: #f9f9f9;
   color: #111110;
   font-family: var(--font-sans), system-ui, sans-serif;

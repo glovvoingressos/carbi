@@ -30,19 +30,6 @@ export default function EditorialNav() {
   return (
     <header className="e-nav">
       <Link href="/" className="e-nav-brand" aria-label="Carbi">
-        <span className="e-nav-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" focusable="false">
-            <rect width="32" height="32" rx="9" fill="#d4f576" />
-            <path
-              d="M22.1 10.9a8 8 0 1 0 0 10.2"
-              fill="none"
-              stroke="#111110"
-              strokeWidth="4.4"
-              strokeLinecap="round"
-            />
-            <circle cx="16.2" cy="16" r="2.9" fill="#111110" />
-          </svg>
-        </span>
         <Logo height={52} />
       </Link>
 

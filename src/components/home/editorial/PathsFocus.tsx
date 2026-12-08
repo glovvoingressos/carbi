@@ -1,6 +1,3 @@
-'use client'
-
-import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 
@@ -29,68 +26,19 @@ const paths = [
 ]
 
 export default function PathsFocus() {
-  const [active, setActive] = useState(0)
-  const refs = useRef<Array<HTMLElement | null>>([])
-
-  useEffect(() => {
-    let frame = 0
-
-    const update = () => {
-      frame = 0
-      const middle = window.innerHeight * 0.5
-      let best = 0
-      let bestDistance = Number.POSITIVE_INFINITY
-
-      refs.current.forEach((element, index) => {
-        if (!element) return
-        const rect = element.getBoundingClientRect()
-        const distance = Math.abs(rect.top + rect.height / 2 - middle)
-        if (distance < bestDistance) {
-          bestDistance = distance
-          best = index
-        }
-      })
-
-      setActive(best)
-    }
-
-    const onScroll = () => {
-      if (frame) return
-      frame = window.requestAnimationFrame(update)
-    }
-
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      if (frame) window.cancelAnimationFrame(frame)
-    }
-  }, [])
-
   return (
     <div className="e-paths">
-      {paths.map((path, index) => {
-        const focused = active === index
-
-        return (
-          <article
-            key={path.href}
-            ref={(element) => { refs.current[index] = element }}
-            className={`e-path ${focused ? 'is-focused' : ''}`}
-          >
-            <span className="e-path-label">{path.label}</span>
-            <h3>{path.title}</h3>
-            <p>{path.copy}</p>
-            <Link href={path.href} className="e-btn">
-              {path.cta}
-              <ArrowUpRight size={17} aria-hidden="true" />
-            </Link>
-          </article>
-        )
-      })}
+      {paths.map((path) => (
+        <article key={path.href} className="e-path">
+          <span className="e-path-label">{path.label}</span>
+          <h3>{path.title}</h3>
+          <p>{path.copy}</p>
+          <Link href={path.href} className="e-btn">
+            {path.cta}
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+        </article>
+      ))}
     </div>
   )
 }
