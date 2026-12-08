@@ -110,9 +110,15 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* PLACA */}
+        <section className="e-section" data-reveal aria-label="Faça seu anúncio">
+          <div className="e-meta"><span>(02)</span><span>Faça seu anúncio</span></div>
+          <EditorialPlate />
+        </section>
+
         {/* CAMINHOS */}
         <section className="e-section" data-reveal aria-labelledby="e-paths-title">
-          <div className="e-meta"><span>(02)</span><span>Três caminhos</span></div>
+          <div className="e-meta"><span>(03)</span><span>Três caminhos</span></div>
           <h2 id="e-paths-title" className="e-h2">Um marketplace, <span className="e-muted">três jeitos de entrar.</span></h2>
 
           <PathsFocus />
@@ -128,7 +134,7 @@ export default async function HomePage() {
         {/* DESTAQUE */}
         {heroListing ? (
           <section className="e-section" data-reveal aria-labelledby="e-featured-title">
-            <div className="e-meta"><span>(03)</span><span>Em destaque</span></div>
+            <div className="e-meta"><span>(04)</span><span>Em destaque</span></div>
             <div className="e-section-head">
               <h2 id="e-featured-title" className="e-h2">O anúncio em destaque.</h2>
               <Link href="/carros-a-venda" className="e-link">
@@ -176,12 +182,6 @@ export default async function HomePage() {
             </div>
           </section>
         ) : null}
-
-        {/* PLACA */}
-        <section className="e-section" data-reveal aria-label="Faça seu anúncio">
-          <div className="e-meta"><span>(04)</span><span>Faça seu anúncio</span></div>
-          <EditorialPlate />
-        </section>
 
         {/* INVENTÁRIO */}
         <section className="e-section" data-reveal aria-labelledby="e-inventory-title">
