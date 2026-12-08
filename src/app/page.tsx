@@ -12,9 +12,9 @@ import EditorialMotion from '@/components/home/editorial/EditorialMotion'
 import EditorialPlate from '@/components/home/editorial/EditorialPlate'
 import PathsFocus from '@/components/home/editorial/PathsFocus'
 import AdCard from '@/components/home/editorial/AdCard'
-import ScrambledText from '@/components/home/editorial/ScrambledText'
-import HeroTitle from '@/components/home/editorial/HeroTitle'
+import PixelHero from '@/components/home/editorial/PixelHero'
 import './editorial-home.css'
+import './pixel-hero.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -65,38 +65,9 @@ export default async function HomePage() {
       <EditorialNav />
       <EditorialMotion />
 
+      <PixelHero />
+
       <div className="e-main">
-        {/* HERO */}
-        <section className="e-hero" aria-labelledby="e-title">
-          <div className="e-hero-copy">
-            <HeroTitle />
-            <ScrambledText
-              className="e-lead"
-              radius={120}
-              strength={1}
-              trail={0.6}
-              duration={1.2}
-              speed={0.5}
-              scrambleChars=".:"
-              clickBurst
-              intro
-            >
-              Anúncio grátis, preço comparado à FIPE e busca por placa. Menos formulário, menos telefone exposto, mais clareza para decidir.
-            </ScrambledText>
-            <div className="e-actions">
-              <Link href="/carros-a-venda" className="e-btn e-btn--accent">
-                Explorar carros
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-              <Link href="/anunciar-carro" className="e-link">
-                Anunciar grátis
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-        </section>
-
         {/* PLACA */}
         <section className="e-section" data-reveal aria-label="Faça seu anúncio">
           <div className="e-meta"><span>(02)</span><span>Faça seu anúncio</span></div>
