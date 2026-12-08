@@ -1,0 +1,135 @@
+/* Rodapé editorial — TASA, branco/cinza claro, assinatura grande */
+.s-footer {
+  padding: 72px clamp(16px, 4vw, 48px) 24px;
+  border-top: 1px solid rgba(17, 17, 16, 0.08);
+  background: #f7f7f6;
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.s-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 48px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.s-footer-brand {
+  max-width: 300px;
+}
+
+.s-footer-logo {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.s-footer-brand p {
+  margin: 18px 0 0;
+  color: #6b6b68;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.s-footer-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(24px, 4vw, 56px);
+  flex: 1;
+  max-width: 760px;
+}
+
+.s-footer-col h5 {
+  margin: 0 0 14px;
+  color: #9a9a96;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.s-footer-col a {
+  display: block;
+  margin-bottom: 10px;
+  color: #4b4b48;
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+
+.s-footer-col a:hover {
+  color: #111110;
+}
+
+.s-footer-word {
+  max-width: 1400px;
+  margin: 64px auto 28px;
+  overflow: hidden;
+  color: #e3e3e0;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(4rem, 16vw, 15rem);
+  font-weight: 500;
+  letter-spacing: -0.075em;
+  line-height: 0.8;
+  white-space: nowrap;
+}
+
+.s-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-top: 20px;
+  border-top: 1px solid rgba(17, 17, 16, 0.08);
+  color: #9a9a96;
+  font-size: 0.75rem;
+}
+
+.s-footer-social {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.s-footer-social a {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(17, 17, 16, 0.05);
+  color: #4b4b48;
+  font-size: 0.6875rem;
+  text-decoration: none;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.s-footer-social a:hover {
+  background: rgba(17, 17, 16, 0.1);
+  color: #111110;
+}
+
+@media (max-width: 900px) {
+  .s-footer-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .s-footer {
+    padding-top: 48px;
+  }
+
+  .s-footer-cols {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .s-footer-word {
+    margin-top: 40px;
+    font-size: 24vw;
+  }
+}

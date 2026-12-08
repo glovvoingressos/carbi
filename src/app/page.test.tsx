@@ -3,12 +3,11 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { getLatestPublicListings, searchPublicListings } = vi.hoisted(() => ({
+const { getLatestPublicListings } = vi.hoisted(() => ({
   getLatestPublicListings: vi.fn().mockResolvedValue([]),
-  searchPublicListings: vi.fn().mockResolvedValue([]),
 }))
 
-vi.mock('@/lib/marketplace-server', () => ({ getLatestPublicListings, searchPublicListings }))
+vi.mock('@/lib/marketplace-server', () => ({ getLatestPublicListings }))
 vi.mock('next/link', () => ({
   default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
     <a href={href} {...props}>{children}</a>
@@ -23,7 +22,6 @@ vi.mock('@/components/marketplace/MarketplaceListingImage', () => ({
 vi.mock('next/font/google', () => ({
   Anton: () => ({ variable: '--hh-anton-font' }),
   TASA_Orbiter: () => ({ variable: '--hh-font' }),
-  Instrument_Serif: () => ({ variable: '--ed-serif' }),
 }))
 
 import HomePage from './page'
@@ -31,33 +29,31 @@ import HomePage from './page'
 describe('HomePage editorial', () => {
   beforeEach(() => {
     getLatestPublicListings.mockResolvedValue([])
-    searchPublicListings.mockResolvedValue([])
   })
 
   afterEach(() => {
     cleanup()
   })
 
-  it('renders the editorial hero and the primary paths', async () => {
+  it('renders the editorial hero and the three paths', async () => {
     const page = await HomePage()
     render(page)
 
     expect(screen.getByRole('heading', { name: 'O carro certo, sem o ruído do mercado.' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Explorar carros/ }).getAttribute('href')).toBe('/carros-a-venda')
-    expect(screen.getByRole('link', { name: /Anunciar grátis/ }).getAttribute('href')).toBe('/anunciar-carro')
-    expect(screen.getByRole('heading', { name: 'Quatro coisas, bem feitas.' })).toBeTruthy()
+    expect(screen.getAllByRole('link', { name: /Explorar carros/ }).some((link) => link.getAttribute('href') === '/carros-a-venda')).toBe(true)
+    expect(screen.getAllByRole('link', { name: /Anunciar grátis/ }).some((link) => link.getAttribute('href') === '/anunciar-carro')).toBe(true)
+    expect(screen.getByRole('heading', { name: 'Um marketplace, três jeitos de entrar.' })).toBeTruthy()
   })
 
   it('shows an empty state when there are no public listings', async () => {
     const page = await HomePage()
     render(page)
 
-    expect(screen.getByText('Ainda não há anúncios de carros publicados.')).toBeTruthy()
-    expect(screen.queryByText('Anúncio em destaque')).toBeNull()
+    expect(screen.getByText('Ainda não há anúncios publicados.')).toBeTruthy()
   })
 
-  it('renders the real Peugeot 2008 GT listing as the feature', async () => {
-    searchPublicListings.mockResolvedValueOnce([{
+  it('uses the real listing in the hero mockup', async () => {
+    getLatestPublicListings.mockResolvedValueOnce([{
       id: 'listing-1',
       brand: 'Peugeot',
       model: '2008',
@@ -68,6 +64,8 @@ describe('HomePage editorial', () => {
       fuel: 'Flex',
       transmission: 'Automático',
       horsepower: 130,
+      mileage: 23000,
+      vehicle_type: 'car',
       slug: 'peugeot-2008-gt-real',
       images: [{ url: '/uploads/peugeot-2008-gt-real.jpg' }],
     }])
@@ -75,10 +73,8 @@ describe('HomePage editorial', () => {
     const page = await HomePage()
     render(page)
 
-    expect(screen.getByText('Anúncio em destaque')).toBeTruthy()
     expect(screen.getByRole('heading', { name: '2008' })).toBeTruthy()
-    expect(screen.getByText(/119\.900/)).toBeTruthy()
-    expect(screen.getByRole('img', { name: 'Peugeot 2008 2024' }).getAttribute('src')).toBe('/uploads/peugeot-2008-gt-real.jpg')
-    expect(screen.getByRole('link', { name: /Ver anúncio/ }).getAttribute('href')).toBe('/anuncios/peugeot-2008-gt-real')
+    expect(screen.getAllByText(/119\.900/).length).toBeGreaterThan(0)
+    expect(screen.getAllByRole('img', { name: 'Peugeot 2008 2024' })[0].getAttribute('src')).toBe('/uploads/peugeot-2008-gt-real.jpg')
   })
 })

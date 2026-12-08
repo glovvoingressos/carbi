@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Check, Loader2, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Check, Loader2 } from 'lucide-react'
 
 import { lookupPlateClient, savePlateLookup } from '@/lib/integrations/placaapi/client'
 import { formatBRL } from '@/data/cars'
@@ -57,65 +57,53 @@ export default function EditorialPlate() {
   }
 
   return (
-    <div className="ed-plate">
-      <div className="ed-plate-copy">
-        <p className="ed-eyebrow">Consulta pela placa</p>
-        <h2>Comece pelo carro, não pelo formulário.</h2>
+    <div className="e-plate">
+      <div className="e-plate-copy">
+        <h2>O preço, <span className="e-muted">antes da conversa.</span></h2>
         <p>
           A placa revela marca, modelo, ano e a referência FIPE quando ela existe.
           Você só completa o resto.
         </p>
-        <span className="ed-plate-note">
-          <ShieldCheck size={15} aria-hidden="true" />
-          A placa não é publicada no anúncio
-        </span>
       </div>
 
-      <div className="ed-plate-panel">
-        <label htmlFor="ed-plate-input">Placa do veículo</label>
-
-        <div className="ed-plate-entry">
-          <div className="ed-plate-field">
-            <span className="ed-plate-band">Brasil</span>
+      <div className="e-plate-form">
+        <label htmlFor="e-plate-input">Placa do veículo</label>
+        <div className="e-plate-entry">
+          <div className="e-plate-field">
+            <span className="e-plate-band">Brasil</span>
             <input
-              id="ed-plate-input"
+              id="e-plate-input"
               value={plate}
               onChange={(event) => handlePlate(event.target.value)}
               placeholder="ABC1D23"
               inputMode="text"
               autoComplete="off"
               maxLength={7}
-              aria-describedby={error ? 'ed-plate-error' : undefined}
+              aria-describedby={error ? 'e-plate-error' : undefined}
             />
           </div>
           <button type="button" onClick={handleLookup} disabled={loading}>
-            {loading ? <Loader2 size={17} className="ed-spin" aria-hidden="true" /> : <Check size={17} aria-hidden="true" />}
+            {loading ? <Loader2 size={17} className="e-spin" aria-hidden="true" /> : <Check size={17} aria-hidden="true" />}
             {loading ? 'Consultando' : 'Consultar'}
           </button>
         </div>
 
-        {error ? (
-          <p className="ed-plate-error" id="ed-plate-error" role="alert">{error}</p>
-        ) : null}
+        {error ? <p className="e-plate-error" id="e-plate-error" role="alert">{error}</p> : null}
 
         {found ? (
-          <div className="ed-plate-result">
+          <div className="e-plate-result">
             <div>
-              <span className="ed-result-label">Veículo identificado</span>
+              <span className="e-result-label">Veículo identificado</span>
               <strong>{found.brand} {found.model}</strong>
               <span>{found.version || found.color} · {found.yearModel || found.year}</span>
             </div>
             {found.fipePrice ? (
-              <div className="ed-result-price">
+              <div className="e-result-price">
                 <span>FIPE</span>
                 <strong>{formatBRL(found.fipePrice)}</strong>
               </div>
             ) : null}
-            <button
-              type="button"
-              className="ed-result-cta"
-              onClick={() => router.push('/anunciar-carro/fluxo')}
-            >
+            <button type="button" className="e-result-cta" onClick={() => router.push('/anunciar-carro/fluxo')}>
               Anunciar este carro
               <ArrowRight size={16} aria-hidden="true" />
             </button>

@@ -34,7 +34,7 @@ export default function EditorialMotion() {
     )
     reveals.forEach((element) => observer.observe(element))
 
-    const heroCard = root.querySelector<HTMLElement>('.ed-hero-card')
+    const heroCard = root.querySelector<HTMLElement>('.e-mock')
     let frame = 0
 
     const onScroll = () => {
@@ -44,7 +44,7 @@ export default function EditorialMotion() {
         if (!heroCard) return
         const y = window.scrollY
         if (y > 1400) return
-        heroCard.style.setProperty('--ed-parallax', `${Math.min(y * 0.07, 48)}px`)
+        heroCard.style.setProperty('--e-parallax', `${Math.min(y * 0.06, 40)}px`)
       })
     }
 

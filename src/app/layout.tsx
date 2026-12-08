@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Anton, TASA_Orbiter } from 'next/font/google'
 import './globals.css'
+import './site-footer.css'
 import ClientShell from '@/components/layout/ClientShell'
 import { OrganizationSchema, WebSiteSchema } from '@/components/seo/JSONLD'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
