@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowRight, ArrowUpRight, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Clock, ShieldCheck } from 'lucide-react'
 
 import { getLatestPublicListings } from '@/lib/marketplace-server'
 import { getMonthlyRankings } from '@/lib/rankings-data'
@@ -67,8 +67,6 @@ export default async function HomePage() {
       <div className="e-main">
         {/* HERO */}
         <section className="e-hero" aria-labelledby="e-title">
-          <p className="e-eyebrow">seminovos selecionados — 2026</p>
-
           <h1 id="e-title" className="e-display">
             <span className="e-display-line"><span>O carro certo</span></span>
             <span className="e-display-line"><span>sem complicação</span></span>
@@ -90,7 +88,10 @@ export default async function HomePage() {
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
-            <span className="e-hero-note">anúncio grátis em todo o brasil</span>
+            <span className="e-hero-note">
+              <Clock size={13} aria-hidden="true" />
+              anúncio grátis por tempo limitado
+            </span>
           </div>
 
           <div className="e-hero-image">
@@ -199,20 +200,8 @@ export default async function HomePage() {
 
         {/* CAMINHOS */}
         <section className="e-section" data-reveal aria-labelledby="e-paths-title">
-          <div className="e-meta"><span>(05)</span><span>O jeito Carbi</span></div>
-          <h2 id="e-paths-title" className="e-h2">Menos intermediário. <span className="e-muted">Mais clareza.</span></h2>
-
-          <div className="e-problem">
-            <div className="e-problem-card e-problem-card--light">
-              <span className="e-pill">O problema</span>
-              <p>Anúncio espalhado, telefone exposto e preço sem referência.</p>
-            </div>
-            <div className="e-problem-card e-problem-card--solution">
-              <span className="e-pill">A solução</span>
-              <p>Anúncio grátis, referência FIPE e conversa dentro da Carbi.</p>
-            </div>
-          </div>
-
+          <div className="e-meta"><span>(05)</span><span>o jeito carbi</span></div>
+          <h2 id="e-paths-title" className="e-h2">Três jeitos de começar.</h2>
           <PathsFocus />
         </section>
 

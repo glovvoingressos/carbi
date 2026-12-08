@@ -231,18 +231,8 @@ body:has(#editorial-home) .page-shell {
 
 /* ── Hero ───────────────────────────────────────────────────── */
 .e-hero {
-  padding: clamp(28px, 4vw, 48px) 0 0;
+  padding: clamp(40px, 5vw, 64px) 0 0;
   text-align: left;
-}
-
-#editorial-home .e-eyebrow {
-  margin: 0 0 30px;
-  color: var(--e-muted);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.8125rem;
-  letter-spacing: 0.01em;
-  line-height: 1.4;
-  text-transform: none;
 }
 
 #editorial-home .e-display {
@@ -329,6 +319,9 @@ body:has(#editorial-home) .page-shell {
 }
 
 #editorial-home .e-hero-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--e-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.75rem;
@@ -794,6 +787,23 @@ body:has(#editorial-home) .page-shell {
 
 .e-path:hover {
   background: transparent;
+}
+
+.e-path-icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 10px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f2f2ef;
+  color: var(--e-ink);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.e-path:hover .e-path-icon {
+  background: var(--e-ink);
+  color: #ffffff;
 }
 
 .e-path-label {
@@ -1513,52 +1523,6 @@ body:has(#editorial-home) .page-shell {
   color: rgba(17, 17, 16, 0.7);
 }
 
-.e-problem {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(24px, 5vw, 80px);
-  margin-top: 36px;
-}
-
-.e-problem-card {
-  display: flex;
-  min-height: 0;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 18px;
-  padding: 22px 0 0;
-  border-top: 1px solid var(--e-line);
-  border-radius: 0;
-}
-
-.e-problem-card p {
-  max-width: 30ch;
-  margin: 0;
-  font-size: clamp(1.15rem, 1.7vw, 1.4rem);
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 1.35;
-}
-
-.e-problem-card--light,
-.e-problem-card--solution {
-  background: transparent;
-}
-
-#editorial-home .e-problem-card p {
-  color: var(--e-ink);
-}
-
-.e-problem-card--solution .e-pill::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  margin-right: 8px;
-  border-radius: 50%;
-  background: var(--e-ink);
-}
-
 /* Destaque */
 #editorial-home .e-featured {
   background: transparent;
@@ -1832,13 +1796,8 @@ body:has(#editorial-home) .page-shell {
   .e-inventory,
   .e-plate,
   .e-chat-grid,
-  .e-problem,
   .e-paths {
     grid-template-columns: 1fr;
-  }
-
-  .e-problem-card {
-    min-height: 0;
   }
 
   #editorial-home .e-chat-ui {
@@ -1946,6 +1905,12 @@ body:has(#editorial-home) .page-shell {
   .e-cta .e-actions .e-link {
     width: 100%;
     justify-content: center;
+  }
+
+  .e-path-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 8px;
   }
 
   #editorial-home .e-trucks-band,
