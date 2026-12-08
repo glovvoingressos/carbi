@@ -75,11 +75,11 @@ export default function AnnouncementLanding() {
               Começar anúncio <ArrowDown aria-hidden="true" size={18} />
             </Link>
           </div>
-
-          <div className="announce-hero__lookup" id="consulta">
-            <PlateBannerLookup variant="landing" />
-          </div>
         </section>
+
+        <div className="announce-hero__lookup" id="consulta">
+          <PlateBannerLookup variant="landing" />
+        </div>
 
         <section className="announce-benefits" aria-label="Benefícios para anunciar">
           {benefits.map(({ title, description }, index) => (
