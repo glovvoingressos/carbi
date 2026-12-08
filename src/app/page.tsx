@@ -13,6 +13,7 @@ import EditorialMotion from '@/components/home/editorial/EditorialMotion'
 import EditorialPlate from '@/components/home/editorial/EditorialPlate'
 import PathsFocus from '@/components/home/editorial/PathsFocus'
 import AdCard from '@/components/home/editorial/AdCard'
+import InventoryGrid from '@/components/home/editorial/InventoryGrid'
 import './editorial-home.css'
 
 export const dynamic = 'force-dynamic'
@@ -164,7 +165,7 @@ export default async function HomePage() {
 
         {/* INVENTÁRIO */}
         <section className="e-section" data-reveal aria-labelledby="e-inventory-title">
-          <div className="e-meta"><span>(04)</span><span>À venda agora</span></div>
+          <div className="e-meta"><span>À venda agora</span></div>
           <div className="e-section-head">
             <h2 id="e-inventory-title" className="e-h2">Anúncios à venda.</h2>
             <Link href="/carros-a-venda" className="e-link">
@@ -173,28 +174,12 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="e-chips" aria-label="Filtrar anúncios">
-            <Link href="/carros-a-venda" className="e-chip is-active">Todos</Link>
-            <Link href="/carros/suv" className="e-chip">SUVs</Link>
-            <Link href="/carros/automaticos" className="e-chip">Automáticos</Link>
-            <Link href="/caminhoes" className="e-chip">Caminhões</Link>
-          </div>
-
           {fetchError ? (
             <p className="e-empty">Não foi possível carregar os anúncios agora.</p>
           ) : listings.length === 0 ? (
             <p className="e-empty">Ainda não há anúncios publicados.</p>
           ) : (
-            <>
-              <div className="e-ad-grid">
-                {listings.slice(0, 16).map((listing) => (
-                  <AdCard key={listing.id} listing={listing} />
-                ))}
-              </div>
-              <p className="e-inventory-note">
-                Mostrando {Math.min(16, listings.length)} de {listings.length} anúncios.
-              </p>
-            </>
+            <InventoryGrid listings={listings} />
           )}
         </section>
 
