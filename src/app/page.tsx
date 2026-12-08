@@ -10,7 +10,8 @@ import { heroFont } from '@/components/home/home-font'
 import EditorialNav from '@/components/home/editorial/EditorialNav'
 import EditorialMotion from '@/components/home/editorial/EditorialMotion'
 import EditorialPlate from '@/components/home/editorial/EditorialPlate'
-import InventoryPreview from '@/components/home/editorial/InventoryPreview'
+import PathsFocus from '@/components/home/editorial/PathsFocus'
+import AdCard from '@/components/home/editorial/AdCard'
 import './editorial-home.css'
 
 export const dynamic = 'force-dynamic'
@@ -54,8 +55,6 @@ export default async function HomePage() {
   const carListings = listings.filter((listing) => listing.vehicle_type !== 'truck')
   const truckListings = listings.filter((listing) => listing.vehicle_type === 'truck')
   const heroListing = [...carListings].sort((a, b) => Number(b.price) - Number(a.price))[0] ?? null
-  const cities = new Set(listings.map((listing) => listing.city).filter(Boolean)).size
-  const brands = new Set(listings.map((listing) => listing.brand).filter(Boolean)).size
 
   const heroImageUrls = heroListing?.images?.map((image) => image.url) ?? []
 
@@ -146,37 +145,7 @@ export default async function HomePage() {
           <div className="e-meta"><span>(02)</span><span>Três caminhos</span></div>
           <h2 id="e-paths-title" className="e-h2">Um marketplace, <span className="e-muted">três jeitos de entrar.</span></h2>
 
-          <div className="e-paths">
-            <article className="e-path e-path--dark">
-              <span className="e-path-label">01 — Para comprar</span>
-              <h3>Quero encontrar um carro.</h3>
-              <p>Compare ano, versão e preço, e fale direto com quem vende.</p>
-              <Link href="/carros-a-venda" className="e-btn e-btn--accent">
-                Explorar carros
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-            </article>
-
-            <article className="e-path">
-              <span className="e-path-label">02 — Para vender</span>
-              <h3>Quero vender o meu.</h3>
-              <p>Anúncio grátis, até 10 fotos e a placa preservada.</p>
-              <Link href="/anunciar-carro" className="e-btn">
-                Anunciar grátis
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-            </article>
-
-            <article className="e-path e-path--soft">
-              <span className="e-path-label">03 — Para conferir</span>
-              <h3>Quero checar a FIPE.</h3>
-              <p>Veja a referência de preço quando ano e versão batem.</p>
-              <Link href="/qual-carro" className="e-btn">
-                Comparar preços
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </Link>
-            </article>
-          </div>
+          <PathsFocus />
 
           {truckListings.length > 0 ? (
             <Link href="/caminhoes" className="e-inline-link">
@@ -199,31 +168,32 @@ export default async function HomePage() {
             </p>
           </div>
 
-          <dl className="e-numbers">
-            <div><dd>{listings.length}</dd><dt>anúncios ativos</dt></div>
-            <div><dd>{cities}</dd><dt>cidades</dt></div>
-            <div><dd>{brands}</dd><dt>marcas</dt></div>
-          </dl>
         </section>
 
         {/* INVENTÁRIO */}
         <section className="e-section" data-reveal aria-labelledby="e-inventory-title">
           <div className="e-meta"><span>(04)</span><span>À venda agora</span></div>
           <div className="e-section-head">
-            <h2 id="e-inventory-title" className="e-h2">Anúncios que chegaram esta semana.</h2>
+            <h2 id="e-inventory-title" className="e-h2">Anúncios à venda.</h2>
             <Link href="/carros-a-venda" className="e-link">
-              Ver todos os carros
+              Ver todos os anúncios
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
 
           {fetchError ? (
             <p className="e-empty">Não foi possível carregar os anúncios agora.</p>
+          ) : listings.length === 0 ? (
+            <p className="e-empty">Ainda não há anúncios publicados.</p>
           ) : (
             <>
-              <InventoryPreview listings={listings.slice(0, 12)} />
+              <div className="e-ad-grid">
+                {listings.slice(0, 16).map((listing) => (
+                  <AdCard key={listing.id} listing={listing} />
+                ))}
+              </div>
               <p className="e-inventory-note">
-                Mostrando {Math.min(12, listings.length)} de {listings.length} anúncios.
+                Mostrando {Math.min(16, listings.length)} de {listings.length} anúncios.
               </p>
             </>
           )}

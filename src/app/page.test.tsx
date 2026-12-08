@@ -73,7 +73,7 @@ describe('HomePage editorial', () => {
     const page = await HomePage()
     render(page)
 
-    expect(screen.getByRole('heading', { name: '2008' })).toBeTruthy()
+    expect(screen.getAllByRole('heading', { name: '2008' }).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/119\.900/).length).toBeGreaterThan(0)
     expect(screen.getAllByRole('img', { name: 'Peugeot 2008 2024' })[0].getAttribute('src')).toBe('/uploads/peugeot-2008-gt-real.jpg')
   })
