@@ -177,9 +177,15 @@ export default async function HomePage() {
           </section>
         ) : null}
 
+        {/* PLACA */}
+        <section className="e-section" data-reveal aria-label="Faça seu anúncio">
+          <div className="e-meta"><span>(04)</span><span>Faça seu anúncio</span></div>
+          <EditorialPlate />
+        </section>
+
         {/* INVENTÁRIO */}
         <section className="e-section" data-reveal aria-labelledby="e-inventory-title">
-          <div className="e-meta"><span>(04)</span><span>À venda agora</span></div>
+          <div className="e-meta"><span>(05)</span><span>À venda agora</span></div>
           <div className="e-section-head">
             <h2 id="e-inventory-title" className="e-h2">Anúncios à venda.</h2>
             <Link href="/carros-a-venda" className="e-link">
@@ -204,12 +210,6 @@ export default async function HomePage() {
               </p>
             </>
           )}
-        </section>
-
-        {/* PLACA */}
-        <section className="e-section" data-reveal aria-label="Faça seu anúncio">
-          <div className="e-meta"><span>(05)</span><span>Faça seu anúncio</span></div>
-          <EditorialPlate />
         </section>
 
         {/* CHAT */}
