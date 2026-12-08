@@ -68,6 +68,16 @@ export default async function HomePage() {
       <div className="e-main">
         {/* HERO */}
         <section className="e-hero" aria-labelledby="e-title">
+          <div className="e-hero-visual">
+            <Image
+              src="/images/hero-editorial.jpg"
+              alt="Range Rover branco em fundo claro"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 46vw"
+            />
+            <span className="e-noise" aria-hidden="true" />
+          </div>
           <div className="e-hero-copy">
             <h1 id="e-title">
               <span>O carro certo,</span>{' '}
@@ -98,16 +108,6 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="e-hero-visual">
-            <Image
-              src="/images/hero-editorial.jpg"
-              alt="Range Rover branco em fundo claro"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 46vw"
-            />
-            <span className="e-noise" aria-hidden="true" />
-          </div>
         </section>
 
         {/* PLACA */}

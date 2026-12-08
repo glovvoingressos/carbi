@@ -203,7 +203,7 @@ body:has(#editorial-home) .page-shell {
 /* ── Hero ───────────────────────────────────────────────────── */
 .e-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   align-items: center;
   gap: clamp(24px, 3.5vw, 48px);
   padding: clamp(40px, 6vw, 80px) 0 0;
@@ -230,10 +230,10 @@ body:has(#editorial-home) .page-shell {
 
 .e-hero-visual {
   position: relative;
-  width: min(340px, 100%);
-  aspect-ratio: 1 / 1;
+  width: 100%;
+  aspect-ratio: 4 / 3;
   max-height: 380px;
-  justify-self: end;
+  justify-self: start;
   overflow: hidden;
   border-radius: 24px;
   background: #fff;
@@ -241,7 +241,7 @@ body:has(#editorial-home) .page-shell {
 
 .e-hero-visual img {
   object-fit: cover;
-  object-position: center 64%;
+  object-position: center 60%;
 }
 
 .e-noise {
@@ -1377,8 +1377,9 @@ body:has(#editorial-home) .page-shell {
   }
 
   .e-hero-visual {
-    width: min(340px, 100%);
-    max-height: 380px;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 340px;
     justify-self: start;
   }
 }
