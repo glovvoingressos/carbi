@@ -1,14 +1,15 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, MessageCircle, Search, ShieldCheck, TrendingUp, Truck } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ShieldCheck } from 'lucide-react'
 
 import { getLatestPublicListings, searchPublicListings } from '@/lib/marketplace-server'
 import { getMonthlyRankings } from '@/lib/rankings-data'
 import { cars, formatBRL } from '@/data/cars'
 import MarketplaceListingImage from '@/components/marketplace/MarketplaceListingImage'
-import { heroFont } from '@/components/home/home-font'
+import { heroFont, editorialSerif } from '@/components/home/home-font'
 import ListingTile from '@/components/home/editorial/ListingTile'
 import EditorialPlate from '@/components/home/editorial/EditorialPlate'
+import EditorialMotion from '@/components/home/editorial/EditorialMotion'
 import { slugifyBrand } from '@/lib/brand-utils'
 import { canonicalModelSlug } from '@/lib/vehicle-slug'
 import './editorial-home.css'
@@ -45,26 +46,10 @@ function transmissionLabel(value: Listing['transmission']) {
 }
 
 const services = [
-  {
-    icon: TrendingUp,
-    title: 'Preço comparado',
-    copy: 'FIPE quando ano e versão batem, para saber se o pedido está justo.',
-  },
-  {
-    icon: Search,
-    title: 'Busca por placa',
-    copy: 'Comece pelo carro real, sem preencher marca, modelo e ano na mão.',
-  },
-  {
-    icon: MessageCircle,
-    title: 'Chat interno',
-    copy: 'Negocie dentro da Carbi, do primeiro contato ao test drive.',
-  },
-  {
-    icon: Truck,
-    title: 'Carros e caminhões',
-    copy: 'Do hatch ao cavalo mecânico, no mesmo lugar e sem taxa para anunciar.',
-  },
+  { title: 'Preço comparado', copy: 'FIPE quando ano e versão batem, para saber se o pedido está justo.' },
+  { title: 'Busca por placa', copy: 'Comece pelo carro real, sem preencher marca, modelo e ano na mão.' },
+  { title: 'Chat interno', copy: 'Negocie dentro da Carbi, do primeiro contato ao test drive.' },
+  { title: 'Carros e caminhões', copy: 'Do hatch ao cavalo mecânico, no mesmo lugar e sem taxa para anunciar.' },
 ]
 
 export default async function HomePage() {
@@ -110,8 +95,6 @@ export default async function HomePage() {
     : null
 
   const topBrands = [...new Set(listings.map((listing) => listing.brand))].slice(0, 8)
-  const cities = new Set(listings.map((listing) => listing.city).filter(Boolean))
-  const brandCount = new Set(listings.map((listing) => listing.brand).filter(Boolean)).size
 
   const mapCar = (car: typeof cars[0]) => ({
     brand: car.brand,
@@ -130,12 +113,16 @@ export default async function HomePage() {
   const comparisonCars = cars.filter((car) => car.isPopular).slice(0, 2).map(mapCar)
 
   return (
-    <div className={`ed-page ${heroFont.variable}`} id="editorial-home">
+    <div className={`ed-page ${heroFont.variable} ${editorialSerif.variable}`} id="editorial-home">
+      <EditorialMotion />
+
       {/* HERO */}
       <section className="ed-hero" aria-labelledby="ed-title">
         <div className="ed-hero-copy">
-          <p className="ed-eyebrow"><span className="ed-dot" aria-hidden="true" />Carros usados no Brasil</p>
-          <h1 id="ed-title">O carro certo, sem o ruído do mercado.</h1>
+          <h1 id="ed-title">
+            <span className="ed-h1-line">O carro certo,</span>{' '}
+            <span className="ed-h1-line ed-h1-muted">sem o ruído do mercado.</span>
+          </h1>
           <p className="ed-lead">
             Anúncio grátis, preço comparado à FIPE e busca por placa. Menos formulário,
             menos telefone exposto, mais clareza para decidir.
@@ -150,11 +137,6 @@ export default async function HomePage() {
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
-          <dl className="ed-stats">
-            <div><dt>Anúncios</dt><dd>{listings.length}</dd></div>
-            <div><dt>Cidades</dt><dd>{cities.size}</dd></div>
-            <div><dt>Marcas</dt><dd>{brandCount}</dd></div>
-          </dl>
         </div>
 
         {heroListing ? (
@@ -172,7 +154,7 @@ export default async function HomePage() {
 
       {/* MARCAS */}
       {topBrands.length > 0 ? (
-        <section className="ed-brands" aria-label="Marcas com anúncios">
+        <section className="ed-brands" data-reveal aria-label="Marcas com anúncios">
           <span className="ed-brands-label">Marcas no marketplace</span>
           <div className="ed-brands-list">
             {topBrands.map((brand) => (
@@ -185,25 +167,30 @@ export default async function HomePage() {
       ) : null}
 
       {/* SERVIÇOS */}
-      <section className="ed-services" aria-label="O que a Carbi resolve">
+      <section className="ed-services" data-reveal aria-label="O que a Carbi resolve">
+        <div className="ed-meta"><span>(02)</span><span>O que a Carbi resolve</span></div>
+
         <div className="ed-services-head">
-          <p className="ed-eyebrow">Feito para decidir</p>
           <h2>Quatro coisas, bem feitas.</h2>
         </div>
-        <div className="ed-services-grid">
-          {services.map(({ icon: Icon, title, copy }) => (
-            <article className="ed-service" key={title}>
-              <Icon size={20} aria-hidden="true" />
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </article>
+
+        <ol className="ed-ways">
+          {services.map(({ title, copy }, index) => (
+            <li key={title}>
+              <span className="ed-way-num">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </div>
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
 
       {/* DESTAQUE */}
       {featuredListing ? (
-        <section className="ed-feature" aria-labelledby="ed-feature-title">
+        <section className="ed-feature" data-reveal aria-labelledby="ed-feature-title">
           <div className="ed-feature-media">
             <MarketplaceListingImage
               brand={featuredListing.brand}
@@ -227,7 +214,7 @@ export default async function HomePage() {
               {featuredListing.transmission ? <div><dt>Câmbio</dt><dd>{featuredListing.transmission}</dd></div> : null}
               {featuredListing.horsepower ? <div><dt>Potência</dt><dd>{featuredListing.horsepower} cv</dd></div> : null}
             </dl>
-            <Link href={featuredListing.href} className="ed-btn">
+            <Link href={featuredListing.href} className="ed-btn ed-btn--accent">
               Ver anúncio
               <ArrowUpRight size={17} aria-hidden="true" />
             </Link>
@@ -236,10 +223,11 @@ export default async function HomePage() {
       ) : null}
 
       {/* LISTAGENS */}
-      <section className="ed-listings" aria-labelledby="ed-listings-title">
+      <section className="ed-listings" data-reveal aria-labelledby="ed-listings-title">
+        <div className="ed-meta"><span>(03)</span><span>À venda agora</span></div>
+
         <header className="ed-section-head">
           <div>
-            <p className="ed-eyebrow">À venda agora</p>
             <h2 id="ed-listings-title">Carros que chegaram esta semana.</h2>
           </div>
           <Link href="/carros-a-venda" className="ed-link">
@@ -263,10 +251,11 @@ export default async function HomePage() {
 
       {/* CAMINHÕES */}
       {truckListings.length > 0 ? (
-        <section className="ed-trucks" aria-labelledby="ed-trucks-title">
+        <section className="ed-trucks" data-reveal aria-labelledby="ed-trucks-title">
+          <div className="ed-meta"><span>(04)</span><span>Peso pesado</span></div>
+
           <header className="ed-section-head">
             <div>
-              <p className="ed-eyebrow">Peso pesado</p>
               <h2 id="ed-trucks-title">Caminhões à venda.</h2>
             </div>
             <Link href="/caminhoes" className="ed-link">
@@ -283,15 +272,16 @@ export default async function HomePage() {
       ) : null}
 
       {/* PLACA */}
-      <section className="ed-section" id="pesquise-placa" aria-label="Consulta pela placa">
+      <section className="ed-section" data-reveal id="pesquise-placa" aria-label="Consulta pela placa">
         <EditorialPlate />
       </section>
 
       {/* COMPARAÇÃO */}
-      <section className="ed-compare" aria-labelledby="ed-compare-title">
+      <section className="ed-compare" data-reveal aria-labelledby="ed-compare-title">
+        <div className="ed-meta"><span>(06)</span><span>FIPE e ficha técnica</span></div>
+
         <div className="ed-compare-head">
           <div>
-            <p className="ed-eyebrow">FIPE e ficha técnica</p>
             <h2 id="ed-compare-title">Dois carros, os números lado a lado.</h2>
           </div>
           <Link href="/qual-carro" className="ed-link">
@@ -323,7 +313,7 @@ export default async function HomePage() {
       </section>
 
       {/* CHAT */}
-      <section className="ed-chat" aria-labelledby="ed-chat-title">
+      <section className="ed-chat" data-reveal aria-labelledby="ed-chat-title">
         <div className="ed-chat-copy">
           <p className="ed-eyebrow">Negociação direta</p>
           <h2 id="ed-chat-title">A conversa fica na Carbi, não no seu telefone.</h2>
@@ -358,7 +348,7 @@ export default async function HomePage() {
 
       {/* RANKING */}
       {ranking.length > 0 ? (
-        <section className="ed-ranking" aria-labelledby="ed-ranking-title">
+        <section className="ed-ranking" data-reveal aria-labelledby="ed-ranking-title">
           <header className="ed-section-head">
             <div>
               <p className="ed-eyebrow">Setembro de 2026</p>
@@ -382,11 +372,11 @@ export default async function HomePage() {
       ) : null}
 
       {/* CTA */}
-      <section className="ed-cta">
+      <section className="ed-cta" data-reveal>
         <p className="ed-eyebrow">Sem taxa para começar</p>
         <h2>O próximo carro começa com uma boa conversa.</h2>
         <div className="ed-actions">
-          <Link href="/anunciar-carro" className="ed-btn ed-btn--light">
+          <Link href="/anunciar-carro" className="ed-btn ed-btn--accent">
             Anunciar meu carro
             <ArrowUpRight size={17} aria-hidden="true" />
           </Link>

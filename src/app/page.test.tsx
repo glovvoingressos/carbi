@@ -23,6 +23,7 @@ vi.mock('@/components/marketplace/MarketplaceListingImage', () => ({
 vi.mock('next/font/google', () => ({
   Anton: () => ({ variable: '--hh-anton-font' }),
   TASA_Orbiter: () => ({ variable: '--hh-font' }),
+  Instrument_Serif: () => ({ variable: '--ed-serif' }),
 }))
 
 import HomePage from './page'
