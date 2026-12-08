@@ -39,7 +39,7 @@ describe('HomePage editorial', () => {
     const page = await HomePage()
     render(page)
 
-    expect(screen.getByRole('heading', { name: /Carbi — o carro certo, sem a complicação do mercado/i })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'O carro certo, sem a complicação do mercado.' })).toBeTruthy()
     expect(screen.getAllByRole('link', { name: /Explorar carros/ }).some((link) => link.getAttribute('href') === '/carros-a-venda')).toBe(true)
     expect(screen.getAllByRole('link', { name: /Anunciar grátis/ }).some((link) => link.getAttribute('href') === '/anunciar-carro')).toBe(true)
     expect(screen.getByRole('heading', { name: 'Menos intermediário. Mais clareza.' })).toBeTruthy()

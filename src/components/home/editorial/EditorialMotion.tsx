@@ -34,8 +34,26 @@ export default function EditorialMotion() {
     )
     reveals.forEach((element) => observer.observe(element))
 
+    const heroCard = root.querySelector<HTMLElement>('.e-hero-visual')
+    let frame = 0
+
+    const onScroll = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        if (!heroCard) return
+        const y = window.scrollY
+        if (y > 1400) return
+        heroCard.style.setProperty('--e-parallax', `${Math.min(y * 0.06, 40)}px`)
+      })
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+
     return () => {
       observer.disconnect()
+      window.removeEventListener('scroll', onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
     }
   }, [])
 
