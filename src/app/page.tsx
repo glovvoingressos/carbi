@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import Image from 'next/image'
 import { ArrowRight, ArrowUpRight, ShieldCheck } from 'lucide-react'
 
 import { getLatestPublicListings } from '@/lib/marketplace-server'
@@ -68,16 +67,6 @@ export default async function HomePage() {
       <div className="e-main">
         {/* HERO */}
         <section className="e-hero" aria-labelledby="e-title">
-          <div className="e-hero-visual">
-            <Image
-              src="/images/hero-editorial-range-rover.jpg"
-              alt="Range Rover branco em fundo claro"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 46vw"
-            />
-            <span className="e-noise" aria-hidden="true" />
-          </div>
           <div className="e-hero-copy">
             <h1 id="e-title">
               O carro certo, <span className="e-lime">sem a complicação</span> do mercado.
@@ -115,36 +104,10 @@ export default async function HomePage() {
           <EditorialPlate />
         </section>
 
-        {/* CAMINHOS */}
-        <section className="e-section" data-reveal aria-labelledby="e-paths-title">
-          <div className="e-meta"><span>(03)</span><span>O jeito Carbi</span></div>
-          <h2 id="e-paths-title" className="e-h2">Menos intermediário. <span className="e-muted">Mais clareza.</span></h2>
-
-          <div className="e-problem">
-            <div className="e-problem-card e-problem-card--light">
-              <span className="e-pill">O problema</span>
-              <p>Anúncio espalhado, telefone exposto e preço sem referência.</p>
-            </div>
-            <div className="e-problem-card e-problem-card--solution">
-              <span className="e-pill">A solução</span>
-              <p>Anúncio grátis, referência FIPE e conversa dentro da Carbi.</p>
-            </div>
-          </div>
-
-          <PathsFocus />
-
-          {truckListings.length > 0 ? (
-            <Link href="/caminhoes" className="e-inline-link">
-              Também tem caminhões à venda
-              <ArrowRight size={16} aria-hidden="true" />
-            </Link>
-          ) : null}
-        </section>
-
         {/* DESTAQUE */}
         {heroListing ? (
           <section className="e-section" data-reveal aria-labelledby="e-featured-title">
-            <div className="e-meta"><span>(04)</span><span>Em destaque</span></div>
+            <div className="e-meta"><span>(03)</span><span>Em destaque</span></div>
             <div className="e-section-head">
               <h2 id="e-featured-title" className="e-h2">O anúncio em destaque.</h2>
               <Link href="/carros-a-venda" className="e-link">
@@ -195,7 +158,7 @@ export default async function HomePage() {
 
         {/* INVENTÁRIO */}
         <section className="e-section" data-reveal aria-labelledby="e-inventory-title">
-          <div className="e-meta"><span>(05)</span><span>À venda agora</span></div>
+          <div className="e-meta"><span>(04)</span><span>À venda agora</span></div>
           <div className="e-section-head">
             <h2 id="e-inventory-title" className="e-h2">Anúncios à venda.</h2>
             <Link href="/carros-a-venda" className="e-link">
@@ -227,6 +190,25 @@ export default async function HomePage() {
               </p>
             </>
           )}
+        </section>
+
+        {/* CAMINHOS */}
+        <section className="e-section" data-reveal aria-labelledby="e-paths-title">
+          <div className="e-meta"><span>(05)</span><span>O jeito Carbi</span></div>
+          <h2 id="e-paths-title" className="e-h2">Menos intermediário. <span className="e-muted">Mais clareza.</span></h2>
+
+          <div className="e-problem">
+            <div className="e-problem-card e-problem-card--light">
+              <span className="e-pill">O problema</span>
+              <p>Anúncio espalhado, telefone exposto e preço sem referência.</p>
+            </div>
+            <div className="e-problem-card e-problem-card--solution">
+              <span className="e-pill">A solução</span>
+              <p>Anúncio grátis, referência FIPE e conversa dentro da Carbi.</p>
+            </div>
+          </div>
+
+          <PathsFocus />
         </section>
 
         {/* CAMINHÕES */}
