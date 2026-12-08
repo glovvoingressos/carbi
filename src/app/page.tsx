@@ -70,7 +70,7 @@ export default async function HomePage() {
         <section className="e-hero" aria-labelledby="e-title">
           <div className="e-hero-visual">
             <Image
-              src="/images/hero-editorial.jpg"
+              src="/images/hero-editorial-range-rover.jpg"
               alt="Range Rover branco em fundo claro"
               fill
               priority
