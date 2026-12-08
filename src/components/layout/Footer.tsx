@@ -7,10 +7,10 @@ export default function Footer() {
       <div className="ref-footer-top">
         <div className="ref-footer-brand">
           <Link href="/" className="logo">
-            <Logo height={112} light />
+            <Logo height={112} />
           </Link>
-          <p>Um marketplace automotivo premium com busca rápida, leitura clara e dados de mercado que ajudam a decidir com confiança.</p>
-          <div className="ref-footer-verified">✓ Dados verificados com FIPE</div>
+          <p>Comprar e vender carros usados com preço comparado à FIPE e conversa dentro da plataforma.</p>
+          <div className="ref-footer-verified">Dados de FIPE quando ano e versão batem</div>
         </div>
         <div className="ref-footer-cols">
           <div className="ref-footer-col">

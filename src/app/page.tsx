@@ -1,21 +1,17 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import Image from 'next/image'
-import {
-  ArrowRight, ChevronRight, MessageCircle, Plus, ShieldCheck, TrendingUp, Zap,
-} from 'lucide-react'
+import { ArrowRight, ArrowUpRight, MessageCircle, Search, ShieldCheck, TrendingUp, Truck } from 'lucide-react'
+
 import { getLatestPublicListings, searchPublicListings } from '@/lib/marketplace-server'
-import { cars } from '@/data/cars'
-import ModelComparison from '@/components/home/ModelComparison'
-import RankingsBanner from '@/components/home/RankingsBanner'
-import PlateBannerLookup from '@/components/marketplace/PlateBannerLookup'
-import HomeListings from '@/components/home/HomeListings'
-import HomeTrucksCarousel from '@/components/home/HomeTrucksCarousel'
-import HomeFeaturedListing, { type HomeFeaturedListingData } from '@/components/home/HomeFeaturedListing'
-import HomeHero from '@/components/home/HomeHero'
+import { getMonthlyRankings } from '@/lib/rankings-data'
+import { cars, formatBRL } from '@/data/cars'
+import MarketplaceListingImage from '@/components/marketplace/MarketplaceListingImage'
 import { heroFont } from '@/components/home/home-font'
+import ListingTile from '@/components/home/editorial/ListingTile'
+import EditorialPlate from '@/components/home/editorial/EditorialPlate'
 import { slugifyBrand } from '@/lib/brand-utils'
 import { canonicalModelSlug } from '@/lib/vehicle-slug'
+import './editorial-home.css'
 
 export const dynamic = 'force-dynamic'
 
@@ -48,14 +44,38 @@ function transmissionLabel(value: Listing['transmission']) {
   return Array.isArray(value) ? value.join(' / ') : value
 }
 
+const services = [
+  {
+    icon: TrendingUp,
+    title: 'Preço comparado',
+    copy: 'FIPE quando ano e versão batem, para saber se o pedido está justo.',
+  },
+  {
+    icon: Search,
+    title: 'Busca por placa',
+    copy: 'Comece pelo carro real, sem preencher marca, modelo e ano na mão.',
+  },
+  {
+    icon: MessageCircle,
+    title: 'Chat interno',
+    copy: 'Negocie dentro da Carbi, do primeiro contato ao test drive.',
+  },
+  {
+    icon: Truck,
+    title: 'Carros e caminhões',
+    copy: 'Do hatch ao cavalo mecânico, no mesmo lugar e sem taxa para anunciar.',
+  },
+]
+
 export default async function HomePage() {
   let listings: Listing[] = []
   let featuredCandidates: Listing[] = []
   let fetchError = false
 
-  const [latestResult, featuredResult] = await Promise.allSettled([
+  const [latestResult, featuredResult, rankingResult] = await Promise.allSettled([
     getLatestPublicListings(),
     searchPublicListings('Peugeot 2008 GT'),
+    getMonthlyRankings('setembro-2026', 'new'),
   ])
 
   if (latestResult.status === 'fulfilled') {
@@ -66,18 +86,20 @@ export default async function HomePage() {
   if (featuredResult.status === 'fulfilled') {
     featuredCandidates = featuredResult.value
   }
+  const ranking = rankingResult.status === 'fulfilled' ? rankingResult.value.slice(0, 5) : []
 
   const carListings = listings.filter((listing) => listing.vehicle_type !== 'truck')
   const truckListings = listings.filter((listing) => listing.vehicle_type === 'truck')
+  const heroListing = carListings.find(isPeugeot2008Gt) ?? carListings[0] ?? null
   const publishedPeugeot2008Gt = [...carListings, ...featuredCandidates].find(isPeugeot2008Gt)
-  const featuredListing: HomeFeaturedListingData | null = publishedPeugeot2008Gt
+
+  const featuredListing = publishedPeugeot2008Gt
     ? {
         brand: publishedPeugeot2008Gt.brand,
         model: publishedPeugeot2008Gt.model,
         version: publishedPeugeot2008Gt.version,
         year: publishedPeugeot2008Gt.year_model || publishedPeugeot2008Gt.year,
         price: publishedPeugeot2008Gt.price,
-        priceLabel: 'Preço anunciado',
         fuel: publishedPeugeot2008Gt.fuel,
         transmission: transmissionLabel(publishedPeugeot2008Gt.transmission),
         horsepower: publishedPeugeot2008Gt.horsepower,
@@ -86,232 +108,297 @@ export default async function HomePage() {
         imageAlt: `${publishedPeugeot2008Gt.brand} ${publishedPeugeot2008Gt.model} ${publishedPeugeot2008Gt.year_model}`,
       }
     : null
-  const topBrands = [...new Set(listings.map((l) => l.brand))].slice(0, 6)
-  const cities = [...new Set(listings.map((l) => l.city))].filter(Boolean).slice(0, 6)
 
-  const mapCar = (c: typeof cars[0]) => {
-    return {
-      brand: c.brand,
-      model: c.model,
-      version: c.version,
-      segment: c.segment,
-      engineType: c.engineType,
-      horsepower: c.horsepower,
-      fuelEconomyCityGas: c.fuelEconomyCityGas,
-      airbagsCount: c.airbagsCount,
-      slug: c.slug,
-      image: c.image,
-      idealFor: c.idealFor,
-      modelPath: `/${slugifyBrand(c.brand)}/${canonicalModelSlug(c.model)}`,
-    }
-  }
-  const comparisonCars = cars.filter((c) => c.isPopular).slice(0, 2).map(mapCar)
-  const allComparisonCars = cars.map(mapCar)
+  const topBrands = [...new Set(listings.map((listing) => listing.brand))].slice(0, 8)
+  const cities = new Set(listings.map((listing) => listing.city).filter(Boolean))
+  const brandCount = new Set(listings.map((listing) => listing.brand).filter(Boolean)).size
+
+  const mapCar = (car: typeof cars[0]) => ({
+    brand: car.brand,
+    model: car.model,
+    version: car.version,
+    segment: car.segment,
+    engineType: car.engineType,
+    horsepower: car.horsepower,
+    fuelEconomyCityGas: car.fuelEconomyCityGas,
+    airbagsCount: car.airbagsCount,
+    slug: car.slug,
+    image: car.image,
+    idealFor: car.idealFor,
+    modelPath: `/${slugifyBrand(car.brand)}/${canonicalModelSlug(car.model)}`,
+  })
+  const comparisonCars = cars.filter((car) => car.isPopular).slice(0, 2).map(mapCar)
 
   return (
-    <div className="cb-page">
-      {/* ═══ HERO ═══ */}
-      <HomeHero />
-
-      {/* ═══ PLATE LOOKUP ═══ */}
-      <section id="pesquise-placa" className={`cb-section-pad cb-promo-before-listings ${heroFont.variable}`}>
-        <div className="cb-wrap">
-          <PlateBannerLookup />
-        </div>
-      </section>
-
-      {/* ═══ FEATURED LISTING ═══ */}
-      <HomeFeaturedListing listing={featuredListing} />
-
-      {/* ═══ CARROSSEL: ÚLTIMOS CAMINHÕES ═══ */}
-      <HomeTrucksCarousel listings={truckListings} />
-
-      {/* ═══ LISTINGS: CARROS ═══ */}
-      <section className={`cb-section-pad ${heroFont.variable}`}>
-        <div className="cb-wrap">
-          <div className="cb-head">
-            <div>
-              <h2>Carros à venda</h2>
-            </div>
-            <Link href="/carros-a-venda" className="cb-head-link">
-              Ver todos os carros
-              <ChevronRight size={16} />
+    <div className={`ed-page ${heroFont.variable}`} id="editorial-home">
+      {/* HERO */}
+      <section className="ed-hero" aria-labelledby="ed-title">
+        <div className="ed-hero-copy">
+          <p className="ed-eyebrow"><span className="ed-dot" aria-hidden="true" />Marketplace de carros usados</p>
+          <h1 id="ed-title">O carro certo, sem o ruído do mercado.</h1>
+          <p className="ed-lead">
+            Anúncio grátis, preço comparado à FIPE e busca por placa. Menos formulário,
+            menos telefone exposto, mais clareza para decidir.
+          </p>
+          <div className="ed-actions">
+            <Link href="/carros-a-venda" className="ed-btn">
+              Explorar carros
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+            <Link href="/anunciar-carro" className="ed-link">
+              Anunciar grátis
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
-
-          <HomeListings listings={carListings} fetchError={fetchError} emptyMessage="Ainda não há anúncios de carros disponíveis." />
+          <dl className="ed-stats">
+            <div><dt>Anúncios</dt><dd>{listings.length}</dd></div>
+            <div><dt>Cidades</dt><dd>{cities.size}</dd></div>
+            <div><dt>Marcas</dt><dd>{brandCount}</dd></div>
+          </dl>
         </div>
-      </section>
 
-      {/* ═══ LISTINGS: CAMINHÕES ═══ */}
-      <section className={`cb-section-pad ${heroFont.variable}`}>
-        <div className="cb-wrap">
-          <div className="cb-head">
-            <div>
-              <h2>Caminhões à venda</h2>
+        {heroListing ? (
+          <div className="ed-hero-stack">
+            <div className="ed-hero-card">
+              <ListingTile listing={heroListing} priority />
             </div>
-            <Link href="/caminhoes" className="cb-head-link">
-              Ver todos os caminhões
-              <ChevronRight size={16} />
-            </Link>
-          </div>
-
-          <HomeListings listings={truckListings} fetchError={fetchError} emptyMessage="Ainda não há anúncios de caminhões disponíveis." />
-        </div>
-      </section>
-
-      {/* ═══ MODEL COMPARISON ═══ */}
-      <section className={`hh-compare-section ${heroFont.variable}`}>
-        <div className="hh-compare">
-          <ModelComparison cars={comparisonCars} allCars={allComparisonCars} />
-        </div>
-      </section>
-
-      {/* ═══ APP SHOWCASE ═══ */}
-      <section id="home-showcase" className={`cb-section-pad cb-showcase ${heroFont.variable}`} aria-labelledby="home-showcase-title">
-        <div className="cb-wrap cb-showcase-wrap">
-          <h2 id="home-showcase-title" className="cb-showcase-title">
-            Negocie pelo{' '}
-            <span className="cb-showcase-pill">
-              chat interno
-              <span className="cb-showcase-pill-icon" aria-hidden="true">
-                <MessageCircle size={18} />
-              </span>
-            </span>{' '}
-            na Carbi.
-          </h2>
-
-          <div className="cb-showcase-stage">
-            <div className="cb-showcase-notes">
-              <div className="cb-showcase-note cb-showcase-note--left">
-                <span className="cb-showcase-note-title">Sem intermediários</span>
-                <span className="cb-showcase-note-text">Fale direto com o vendedor, do primeiro contato ao test drive.</span>
-              </div>
-
-              <div className="cb-showcase-note cb-showcase-note--right">
-                <span className="cb-showcase-note-title">Sem expor seu telefone</span>
-                <span className="cb-showcase-note-text">A conversa fica dentro da Carbi. Combine tudo com segurança.</span>
-              </div>
-            </div>
-
-            <div className="cb-showcase-phone">
-              <Image
-                src="/images/ChatGPT Image 31 de ago. de 2026, 22_12_52-2.png"
-                alt="Conversa no chat interno da Carbi em um celular"
-                width={1275}
-                height={1234}
-                sizes="(max-width: 900px) 78vw, 380px"
-                loading="lazy"
-              />
+            <div className="ed-hero-chip">
+              <span className="ed-dot" aria-hidden="true" />
+              {fetchError ? 'Catálogo indisponível agora' : 'Atualizado agora'}
             </div>
           </div>
-
-          <div className="cb-showcase-rail" aria-hidden="true">
-            <span><MessageCircle size={16} /></span>
-            <span><ShieldCheck size={16} /></span>
-            <span><TrendingUp size={16} /></span>
-          </div>
-        </div>
+        ) : null}
       </section>
 
-      {/* ═══ BUILD / SOLUTIONS ═══ */}
-      <section className="cb-section-pad cb-build-section">
-        <div className="cb-wrap">
-          <div className="cb-build-grid">
-            <Link href="/anunciar-carro" className="cb-build-card cb-build-card-dark cb-build-card-featured">
-              <div className="cb-build-card-featured-visual">
-                <img
-                  src="/images/defender-octa-tasman-blue.jpg"
-                  alt="Land Rover Defender Octa azul Tasman, imagem ilustrativa"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="cb-build-card-featured-content">
-                <div>
-                  <h3>Anuncie grátis em poucos passos</h3>
-                  <p>Apresente seu carro com fotos atuais, dados do veículo e preço pedido.</p>
-                </div>
-                <span className="cb-build-cta">
-                  Anunciar meu carro <ArrowRight size={16} />
-                </span>
-              </div>
-            </Link>
-            <Link href="/qual-carro" className="cb-build-card cb-build-card-lime cb-build-card-secondary">
-              <div>
-                <h3>Compare veículos e preços</h3>
-                <p>Consulte a FIPE quando houver correspondência de ano e versão.</p>
-              </div>
-              <span className="cb-build-cta">
-                Comparar agora <ArrowRight size={16} />
-              </span>
-            </Link>
-            <Link href="/anunciar-carro" className="cb-build-card cb-build-card-light cb-build-card-secondary">
-              <div>
-                <h3>Anuncie sem custo</h3>
-                <p>Mantenha até 5 anúncios ativos por conta e adicione até 10 fotos em cada anúncio.</p>
-              </div>
-              <span className="cb-build-cta">
-                Começar anúncio <ArrowRight size={16} />
-              </span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ RANKINGS BANNER ═══ */}
-      <RankingsBanner />
-
-      {/* ═══ BRAND MARQUEE ═══ */}
+      {/* MARCAS */}
       {topBrands.length > 0 ? (
-        <section className="cb-marquee" aria-label="Marcas disponíveis">
-          <div className="cb-marquee-track">
-            {[...topBrands, ...topBrands].map((brand, i) => {
-              const isDuplicate = i >= topBrands.length
-              return (
-                <Link
-                  key={`${brand}-${i}`}
-                  href={`/carros-a-venda?brand=${encodeURIComponent(brand)}`}
-                  className="cb-marquee-item"
-                  aria-hidden={isDuplicate}
-                  tabIndex={isDuplicate ? -1 : undefined}
-                >
-                  <Zap size={18} fill="currentColor" aria-hidden="true" />
-                  {brand}
-                </Link>
-              )
-            })}
+        <section className="ed-brands" aria-label="Marcas com anúncios">
+          <span className="ed-brands-label">Marcas no marketplace</span>
+          <div className="ed-brands-list">
+            {topBrands.map((brand) => (
+              <Link key={brand} href={`/carros-a-venda?brand=${encodeURIComponent(brand)}`}>
+                {brand}
+              </Link>
+            ))}
           </div>
         </section>
       ) : null}
 
-      {/* ═══ FINAL CTA ═══ */}
-      <section className="cb-final-cta">
-        <div className="cb-wrap">
-          <div className="cb-cta-block">
+      {/* SERVIÇOS */}
+      <section className="ed-services" aria-label="O que a Carbi resolve">
+        <div className="ed-services-head">
+          <p className="ed-eyebrow">Feito para decidir</p>
+          <h2>Quatro coisas, bem feitas.</h2>
+        </div>
+        <div className="ed-services-grid">
+          {services.map(({ icon: Icon, title, copy }) => (
+            <article className="ed-service" key={title}>
+              <Icon size={20} aria-hidden="true" />
+              <h3>{title}</h3>
+              <p>{copy}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* DESTAQUE */}
+      {featuredListing ? (
+        <section className="ed-feature" aria-labelledby="ed-feature-title">
+          <div className="ed-feature-media">
+            <MarketplaceListingImage
+              brand={featuredListing.brand}
+              model={featuredListing.model}
+              year={featuredListing.year ?? undefined}
+              imageUrls={featuredListing.imageUrls}
+              alt={featuredListing.imageAlt}
+              sizes="(max-width: 900px) 100vw, 62vw"
+            />
+            <span className="ed-feature-badge">Anúncio em destaque</span>
+          </div>
+
+          <div className="ed-feature-copy">
+            <p className="ed-eyebrow">{featuredListing.brand}</p>
+            <h2 id="ed-feature-title">{featuredListing.model}</h2>
+            {featuredListing.version ? <p className="ed-feature-version">{featuredListing.version}</p> : null}
+            <p className="ed-feature-price">{formatBRL(Number(featuredListing.price))}</p>
+            <dl className="ed-feature-facts">
+              <div><dt>Ano</dt><dd>{featuredListing.year}</dd></div>
+              {featuredListing.fuel ? <div><dt>Combustível</dt><dd>{featuredListing.fuel}</dd></div> : null}
+              {featuredListing.transmission ? <div><dt>Câmbio</dt><dd>{featuredListing.transmission}</dd></div> : null}
+              {featuredListing.horsepower ? <div><dt>Potência</dt><dd>{featuredListing.horsepower} cv</dd></div> : null}
+            </dl>
+            <Link href={featuredListing.href} className="ed-btn">
+              Ver anúncio
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+      ) : null}
+
+      {/* LISTAGENS */}
+      <section className="ed-listings" aria-labelledby="ed-listings-title">
+        <header className="ed-section-head">
+          <div>
+            <p className="ed-eyebrow">À venda agora</p>
+            <h2 id="ed-listings-title">Carros que chegaram esta semana.</h2>
+          </div>
+          <Link href="/carros-a-venda" className="ed-link">
+            Ver todos os carros
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </header>
+
+        {carListings.length > 0 ? (
+          <div className="ed-rail">
+            {carListings.slice(0, 8).map((listing, index) => (
+              <ListingTile key={listing.id} listing={listing} priority={index === 0} />
+            ))}
+          </div>
+        ) : (
+          <p className="ed-empty">
+            {fetchError ? 'Não foi possível carregar os anúncios agora.' : 'Ainda não há anúncios de carros publicados.'}
+          </p>
+        )}
+      </section>
+
+      {/* CAMINHÕES */}
+      {truckListings.length > 0 ? (
+        <section className="ed-trucks" aria-labelledby="ed-trucks-title">
+          <header className="ed-section-head">
             <div>
-              <h2>Pronto para encontrar o carro certo?</h2>
-              <p>
-                Anuncie no plano gratuito, consulte a FIPE quando houver correspondência e converse pelo chat interno.
-                Sem complicação, do jeito que deveria ser.
-              </p>
-              <div className="cb-hero-cta-row" style={{ marginBottom: 0 }}>
-                <Link href="/carros-a-venda" className="cb-btn cb-btn-dark cb-btn-arrow">
-                  Explorar carros
-                  <ArrowRight size={18} />
-                </Link>
-                <Link href="/anunciar-carro" className="cb-btn cb-btn-ghost cb-btn-arrow">
-                  <Plus size={18} />
-                  Anunciar grátis
-                </Link>
+              <p className="ed-eyebrow">Peso pesado</p>
+              <h2 id="ed-trucks-title">Caminhões à venda.</h2>
+            </div>
+            <Link href="/caminhoes" className="ed-link">
+              Ver todos os caminhões
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </header>
+          <div className="ed-rail ed-rail--compact">
+            {truckListings.slice(0, 4).map((listing) => (
+              <ListingTile key={listing.id} listing={listing} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {/* PLACA */}
+      <section className="ed-section" id="pesquise-placa" aria-label="Consulta pela placa">
+        <EditorialPlate />
+      </section>
+
+      {/* COMPARAÇÃO */}
+      <section className="ed-compare" aria-labelledby="ed-compare-title">
+        <div className="ed-compare-head">
+          <div>
+            <p className="ed-eyebrow">FIPE e ficha técnica</p>
+            <h2 id="ed-compare-title">Dois carros, os números lado a lado.</h2>
+          </div>
+          <Link href="/qual-carro" className="ed-link">
+            Comparar outros modelos
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="ed-compare-grid">
+          {comparisonCars.map((car) => (
+            <article className="ed-compare-card" key={car.slug}>
+              <div className="ed-compare-name">
+                <span>{car.brand}</span>
+                <h3>{car.model}</h3>
+                <p>{car.version}</p>
               </div>
+              <dl>
+                <div><dt>Potência</dt><dd>{car.horsepower} cv</dd></div>
+                <div><dt>Consumo cidade</dt><dd>{car.fuelEconomyCityGas} km/l</dd></div>
+                <div><dt>Airbags</dt><dd>{car.airbagsCount}</dd></div>
+              </dl>
+              <Link href={car.modelPath} className="ed-link">
+                Ver ficha
+                <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* CHAT */}
+      <section className="ed-chat" aria-labelledby="ed-chat-title">
+        <div className="ed-chat-copy">
+          <p className="ed-eyebrow">Negociação direta</p>
+          <h2 id="ed-chat-title">A conversa fica na Carbi, não no seu telefone.</h2>
+          <p>
+            Combine detalhes, fotos e test drive pelo chat interno. Seu número só aparece
+            se você quiser.
+          </p>
+          <Link href="/anunciar-carro" className="ed-btn">
+            Começar um anúncio
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="ed-chat-ui" aria-hidden="true">
+          <div className="ed-chat-top">
+            <span className="ed-chat-avatar" />
+            <div>
+              <strong>Peugeot 2008 GT</strong>
+              <span>Chat interno · Carbi</span>
             </div>
-            <div className="cb-cta-big">
-              <strong>FIPE</strong>
-              <span>comparação transparente de preços</span>
-            </div>
+            <span className="ed-dot" />
+          </div>
+          <div className="ed-bubble ed-bubble--them">Ainda está disponível?</div>
+          <div className="ed-bubble ed-bubble--me">Está sim. Quer marcar um test drive?</div>
+          <div className="ed-bubble ed-bubble--them">Pode ser sábado de manhã?</div>
+          <div className="ed-chat-input">
+            <span>Escreva uma mensagem</span>
+            <span className="ed-chat-send"><ArrowRight size={14} /></span>
           </div>
         </div>
+      </section>
+
+      {/* RANKING */}
+      {ranking.length > 0 ? (
+        <section className="ed-ranking" aria-labelledby="ed-ranking-title">
+          <header className="ed-section-head">
+            <div>
+              <p className="ed-eyebrow">Setembro de 2026</p>
+              <h2 id="ed-ranking-title">Os mais emplacados do Brasil.</h2>
+            </div>
+            <Link href="/carros-mais-vendidos-brasil/setembro-2026" className="ed-link">
+              Ranking completo
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </header>
+          <ol className="ed-ranking-list">
+            {ranking.map((car) => (
+              <li key={car.slug}>
+                <span className="ed-rank-pos">{String(car.position).padStart(2, '0')}</span>
+                <span className="ed-rank-name"><span>{car.brand}</span> {car.model}</span>
+                <span className="ed-rank-units">{car.unitsSold.toLocaleString('pt-BR')} un.</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      {/* CTA */}
+      <section className="ed-cta">
+        <p className="ed-eyebrow">Sem taxa para começar</p>
+        <h2>O próximo carro começa com uma boa conversa.</h2>
+        <div className="ed-actions">
+          <Link href="/anunciar-carro" className="ed-btn ed-btn--light">
+            Anunciar meu carro
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+          <Link href="/carros-a-venda" className="ed-link ed-link--light">
+            Encontrar um carro
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+        <span className="ed-cta-note">
+          <ShieldCheck size={15} aria-hidden="true" />
+          Placa privada, FIPE quando ano e versão batem
+        </span>
       </section>
     </div>
   )
