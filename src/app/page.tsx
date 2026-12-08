@@ -13,6 +13,7 @@ import EditorialPlate from '@/components/home/editorial/EditorialPlate'
 import PathsFocus from '@/components/home/editorial/PathsFocus'
 import AdCard from '@/components/home/editorial/AdCard'
 import ScrambledText from '@/components/home/editorial/ScrambledText'
+import HeroTitle from '@/components/home/editorial/HeroTitle'
 import './editorial-home.css'
 
 export const dynamic = 'force-dynamic'
@@ -68,9 +69,7 @@ export default async function HomePage() {
         {/* HERO */}
         <section className="e-hero" aria-labelledby="e-title">
           <div className="e-hero-copy">
-            <h1 id="e-title">
-              O carro certo, <span className="e-lime">sem a complicação</span> do mercado.
-            </h1>
+            <HeroTitle />
             <ScrambledText
               className="e-lead"
               radius={120}
