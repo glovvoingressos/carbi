@@ -257,7 +257,7 @@ export default function ConversationInbox() {
   const listPanel = (
     <div className="member-tools-conversation-list">
       <div className="member-tools-conversation-search">
-        <h2 className="member-tools-panel-heading">Minhas conversas</h2>
+        <span className="member-tools-eyebrow">todas as conversas</span>
         <div className="relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
           <input type="text" placeholder="Buscar conversas..." value={search} onChange={(e) => setSearch(e.target.value)}
@@ -303,12 +303,10 @@ export default function ConversationInbox() {
           </button>
         ))}
         {filtered.length === 0 && !loadingConversations && (
-          <div className="flex flex-col items-center justify-center py-20 text-center px-6">
-            <div className="w-20 h-20 rounded-2xl bg-[#F8F9FA] flex items-center justify-center mb-5">
-              <MessageSquare className="w-10 h-10 text-gray-300" strokeWidth={1.5} />
-            </div>
-            <p className="text-[14px] md:text-[15px] font-bold text-[#1A1A1A]!">Nenhuma conversa</p>
-            <p className="text-sm text-gray-500! mt-2 max-w-[280px]">Conversas com vendedores aparecerão aqui.</p>
+          <div className="member-tools-empty member-tools-empty--compact">
+            <span className="member-tools-empty-label">nenhuma conversa</span>
+            <h3 className="member-tools-empty-title">Nada por aqui ainda</h3>
+            <p className="member-tools-empty-copy">Quando você falar com um vendedor, a conversa aparece nesta lista.</p>
           </div>
         )}
       </div>
@@ -374,11 +372,9 @@ export default function ConversationInbox() {
     </div>
   ) : (
     <div className="member-tools-chat member-tools-chat-empty">
-      <div className="w-24 h-24 rounded-2xl bg-[#F8F9FA] flex items-center justify-center mb-6">
-        <MessageSquare className="w-12 h-12 text-gray-300" strokeWidth={1.5} />
-      </div>
-      <h2 className="text-[14px] md:text-[15px] font-bold text-[#1A1A1A]">Selecione uma conversa</h2>
-      <p className="text-sm text-gray-500! mt-3 max-w-[300px]">O histórico de mensagens aparecerá aqui em tempo real.</p>
+      <span className="member-tools-empty-label">mensagens</span>
+      <h2 className="member-tools-empty-title">Selecione uma conversa</h2>
+      <p className="member-tools-empty-copy">O histórico de mensagens aparece aqui em tempo real.</p>
     </div>
   )
 
@@ -387,6 +383,7 @@ export default function ConversationInbox() {
     <div className="member-tools-root">
       {/* Header */}
       <div className="member-tools-toolbar member-tools-toolbar-title">
+        <span className="member-tools-eyebrow">sua conta</span>
         <h2 className="member-tools-heading">Mensagens</h2>
         <p className="member-tools-count">{conversations.length} conversa{conversations.length !== 1 ? 's' : ''}</p>
       </div>

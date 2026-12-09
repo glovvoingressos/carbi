@@ -636,3 +636,58 @@
   background: #f9f9f9;
   color: #b42318;
 }
+
+/* ── Fechamento editorial: sem vidro fosco, sem cantos arredondados ── */
+
+.mw-quick-actions a,
+.mw-quick-actions button {
+  border: 1px solid rgba(17, 17, 16, 0.12);
+  background: #ffffff;
+  color: #111110;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.mw-mobile-bar {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.mw-mobile-nav {
+  border-top: 1px solid rgba(17, 17, 16, 0.09);
+  border-radius: 0;
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.mw-dialog {
+  border: 1px solid rgba(17, 17, 16, 0.09);
+  border-radius: 0;
+  background: #ffffff;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.mw-mobile-nav > a[aria-current='page'] {
+  border-radius: 999px;
+}
+
+@media (max-width: 1023px) {
+  .member-shell.mw-workspace .mw-tabs {
+    gap: 20px;
+    padding: 0 20px;
+  }
+
+  .member-shell.mw-workspace .mw-tabs > a {
+    min-height: 48px;
+    padding: 0;
+  }
+}
+
+.mw-account-switch {
+  border-radius: 0;
+}

@@ -60,21 +60,9 @@ const canonicalFuel = (value: string | null | undefined) =>
   canonicalOptionValue(value, FUEL_OPTIONS, normalizeFuel, 'Flex')
 
 // ── StatusBadge ────────────────────────────────────────
-function StatusBadge({ status, isSelected = false }: { status: string; isSelected?: boolean }) {
-  const getStyles = () => {
-    if (isSelected) {
-      return { backgroundColor: 'rgba(0,0,0,0.12)', color: '#0A0A0A' }
-    }
-    switch (status) {
-      case 'active': return { backgroundColor: '#edf3d2', color: '#465222' }
-      case 'paused': return { backgroundColor: '#fff2db', color: '#795212' }
-      case 'sold': return { backgroundColor: '#F3F4F6', color: '#6B7280' }
-      default: return { backgroundColor: '#eee8fa', color: '#574477' }
-    }
-  }
-
+function StatusBadge({ status }: { status: string }) {
   return (
-    <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold" style={getStyles()}>
+    <span className="member-status" data-status={status}>
       {LISTING_STATUS_LABELS[status] || status}
     </span>
   )
@@ -88,73 +76,69 @@ function PhotoGrid({ images, isDragging, onDragEnter, onDragLeave, onDragOver, o
 }) {
   return (
     <div className="member-tools-panel">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-4 sm:mb-5">
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="member-tools-section-icon">
-            <ImageIcon className="h-4 w-4 text-[#0A0A0A] sm:h-5 sm:w-5" strokeWidth={1.75} />
-          </div>
-          <div className="min-w-0">
-            <h3 className="text-[14px] md:text-[15px] font-bold text-[#1A1A1A] whitespace-nowrap">Fotos do veículo</h3>
-            <p className="text-[11px] sm:text-xs text-gray-500 leading-relaxed">Arraste para reordenar. A primeira é a capa.</p>
-          </div>
+      <div className="member-tools-panel-head">
+        <div>
+          <span className="member-tools-eyebrow">fotos</span>
+          <h3 className="member-tools-subheading">Fotos do veículo</h3>
+          <p className="member-tools-hint">Arraste para reordenar. A primeira é a capa.</p>
         </div>
-        <div className="flex w-full lg:w-auto gap-2">
-          <label className="flex h-10 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border border-black/10 bg-white px-4 text-sm font-semibold text-[#0A0A0A] transition-colors hover:bg-[#F1F1F6] lg:flex-none">
+        <div className="member-tools-photo-actions">
+          <label className="member-tools-button member-tools-button-quiet">
             <Upload className="w-4 h-4" /> Adicionar
             <input type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { onAdd(e.target.files); e.target.value = '' }} />
           </label>
-          <button onClick={onSync} disabled={!isDirty || isUploading} className="member-tools-button member-tools-button-lavender">
+          <button onClick={onSync} disabled={!isDirty || isUploading} className="member-tools-button member-tools-button-dark">
             {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar
           </button>
         </div>
       </div>
 
       <div
-        className={`rounded-[16px] border-2 border-dashed transition-[border-color,background-color] ${isDragging ? 'border-[#deef70] bg-[#deef70]/10' : 'border-black/10 bg-[#F1F1F6]'}`}
+        className={`member-tools-dropzone${isDragging ? ' is-dragging' : ''}`}
         onDragEnter={onDragEnter} onDragLeave={onDragLeave} onDragOver={onDragOver} onDrop={onDrop}
       >
         {(isUploading || pendingUploads > 0) && (
-          <div className="m-4 flex items-center gap-2 rounded-[16px] bg-[#deef70]/15 px-4 py-3 text-sm text-[#4D6900]">
+          <div className="member-tools-note">
             <Loader2 className="w-4 h-4 animate-spin" />
             {isUploading ? 'Enviando fotos...' : `${pendingUploads} foto(s) prontas para salvar`}
           </div>
         )}
         {imageError && (
-          <div className="flex items-start gap-2 px-4 py-3 bg-[#DC2626]/5 text-sm text-[#DC2626] m-4 rounded-xl">
+          <div className="member-tools-error">
             <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" /> {imageError}
           </div>
         )}
 
         {images.length === 0 ? (
-          <label className="block cursor-pointer p-5 sm:p-8 text-center transition-colors hover:bg-gray-100 rounded-2xl">
-            <ImageIcon className="mx-auto mb-4 h-12 w-12 text-gray-300" />
-            <p className="text-[14px] font-semibold text-[#0A0A0A] md:text-[15px]">Arraste fotos ou clique para selecionar</p>
-            <p className="mt-2 text-sm text-[#5C5C66]">JPG, PNG ou WEBP · até {LISTING_MAX_IMAGES} imagens · máx {LISTING_MAX_IMAGE_SIZE_MB}MB cada</p>
+          <label className="member-tools-dropzone-empty">
+            <ImageIcon className="h-8 w-8" strokeWidth={1.25} aria-hidden="true" />
+            <span className="member-tools-dropzone-title">Arraste fotos ou clique para selecionar</span>
+            <span className="member-tools-hint">JPG, PNG ou WEBP · até {LISTING_MAX_IMAGES} imagens · máx {LISTING_MAX_IMAGE_SIZE_MB}MB cada</span>
             <input type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { onAdd(e.target.files); e.target.value = '' }} />
           </label>
         ) : (
-          <Reorder.Group axis="x" values={images} onReorder={onReorder} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 p-4">
+          <Reorder.Group axis="x" values={images} onReorder={onReorder} className="member-tools-photo-grid">
             {images.map((img) => (
-              <Reorder.Item key={img.id} value={img} className="relative aspect-[4/3] rounded-xl overflow-hidden group cursor-grab active:cursor-grabbing bg-gray-100">
+              <Reorder.Item key={img.id} value={img} className="member-tools-photo-item">
                 <img src={img.previewUrl} className="w-full h-full object-cover select-none" alt="" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
-                <div className="member-tools-photo-controls absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex flex-col justify-between p-3">
+                <div className="member-tools-photo-controls absolute inset-0 flex flex-col justify-between p-2">
                   <div className="flex justify-between">
-                    <div className="bg-white/90 p-1.5 rounded-lg"><GripVertical className="w-4 h-4 text-gray-600" /></div>
-                    <button type="button" onClick={() => onRemove(img.id)} aria-label="Remover foto" className="w-8 h-8 bg-[#DC2626] text-white rounded-full flex items-center justify-center hover:bg-[#DC2626]/90 transition-colors">
+                    <div className="member-tools-photo-grip"><GripVertical className="w-4 h-4" /></div>
+                    <button type="button" onClick={() => onRemove(img.id)} aria-label="Remover foto" className="member-tools-photo-remove">
                       <X className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
-                  <button onClick={() => onSetPrimary(img.id)} className={`w-full rounded-full py-2 text-xs font-semibold transition-colors ${img.is_primary ? 'bg-[#deef70] text-[#0A0A0A]' : 'bg-white text-[#0A0A0A]'}`}>
-                    {img.is_primary ? '✓ Capa' : 'Definir como capa'}
+                  <button onClick={() => onSetPrimary(img.id)} className={`member-tools-photo-primary${img.is_primary ? ' is-primary' : ''}`}>
+                    {img.is_primary ? 'capa' : 'definir capa'}
                   </button>
                 </div>
                 {img.is_primary && (
-                  <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-[#deef70] px-2.5 py-1 text-[10px] font-semibold text-[#0A0A0A]">
-                    <Star className="w-3 h-3 fill-current" /> Capa
+                  <div className="member-tools-photo-badge">
+                    <Star className="w-3 h-3 fill-current" /> capa
                   </div>
                 )}
                 {!img.isExisting && (
-                  <div className="absolute right-2 top-2 rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-[#0A0A0A]">Novo</div>
+                  <div className="member-tools-photo-badge member-tools-photo-badge--new">novo</div>
                 )}
               </Reorder.Item>
             ))}
@@ -175,21 +159,25 @@ function ListingCard({ listing, isSelected, onSelect }: { listing: DashboardList
       aria-pressed={isSelected}
       className="member-tools-listing"
     >
-      <div className="flex gap-3">
-        <div className="h-12 w-16 shrink-0 overflow-hidden rounded-[12px] bg-[#eeeeec]">
+      <div className="member-tools-listing-row">
+        <div className="member-tools-listing-thumb">
           <MarketplaceListingImage brand={listing.brand} model={listing.model} year={listing.year_model} imageUrls={listing.images?.map((img) => img.public_url) || []} alt={listing.title} className="h-full w-full object-cover" width={240} />
         </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <p className="truncate text-xs font-bold text-[#0A0A0A]">{listing.title}</p>
-            <StatusBadge status={listing.status} isSelected={isSelected} />
+        <div className="member-tools-listing-copy">
+          <div className="member-tools-listing-head">
+            <p className="member-tools-listing-title">{listing.title}</p>
+            <StatusBadge status={listing.status} />
           </div>
-          <p className="mt-1 text-sm font-bold text-[#0A0A0A]">{formatBRL(listing.price)}</p>
-          {priceReview && <p className="mt-1 text-[10px] font-semibold text-amber-800">Revisão de preço · {priceReview.differencePercent.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}% {priceReview.direction === 'above' ? 'acima' : 'abaixo'} da FIPE</p>}
-          <div className="flex items-center gap-2 mt-1">
-            <span className="text-[10px]" style={{ color: isSelected ? 'rgba(10,10,10,0.7)' : '#6B7280' }}>{listing.year}/{listing.year_model}</span>
-            <span className="text-[10px]" style={{ color: isSelected ? 'rgba(10,10,10,0.7)' : '#6B7280' }}>{listing.mileage?.toLocaleString('pt-BR')} km</span>
+          <p className="member-tools-listing-price">{formatBRL(listing.price)}</p>
+          <div className="member-tools-listing-meta">
+            <span>{listing.year}/{listing.year_model}</span>
+            <span>{listing.mileage?.toLocaleString('pt-BR')} km</span>
           </div>
+          {priceReview && (
+            <p className={`member-tools-listing-review ${priceReview.direction === 'above' ? 'is-bad' : 'is-good'}`}>
+              {priceReview.differencePercent.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}% {priceReview.direction === 'above' ? 'acima' : 'abaixo'} da FIPE
+            </p>
+          )}
         </div>
       </div>
     </motion.button>
@@ -240,7 +228,7 @@ function ListingEditor({ listing, formData, setFormData, errors, setErrors, isDi
       <div className="member-tools-editor-context">
         <div className="member-tools-editor-title"><h3 className="member-tools-panel-heading">{listing.title}</h3><StatusBadge status={listing.status} /></div>
         {listing.vehicle_type !== 'truck' && getListingPriceReview(listing.price, listing.fipe_price) && (
-          <p className="mt-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900" role="status">
+          <p className="member-tools-note mt-2" role="status">
             Revisão de preço: {getListingPriceReview(listing.price, listing.fipe_price)?.reason}
             {listing.fipe_reference_month ? ` Referência FIPE: ${listing.fipe_reference_month}.` : ''} Ajuste o valor e salve para solicitar nova publicação.
           </p>
@@ -405,7 +393,7 @@ function ListingEditor({ listing, formData, setFormData, errors, setErrors, isDi
           </div>
         </div>
          {formData.vehicle_type === 'truck' && (
-           <div className="mt-4 grid grid-cols-1 gap-4 rounded-[18px] bg-[#deef70]/15 p-4 min-[480px]:grid-cols-2 sm:grid-cols-3">
+           <div className="member-tools-subpanel mt-4 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 sm:grid-cols-3">
              {([['truck_type', 'Tipo de caminhão'], ['load_capacity', 'Capacidade (kg)'], ['axles', 'Eixos'], ['truck_body_type', 'Carroceria']] as const).map(([field, label]) => (
                <div key={field}><label className="text-sm font-semibold text-[#1A1A1A] mb-2 block">{label}</label><input type={field === 'load_capacity' || field === 'axles' ? 'number' : 'text'} className={ic(field)} value={formData[field] ?? ''} onChange={(e) => update(field, field === 'load_capacity' || field === 'axles' ? parseBrazilianInt(e.target.value) : e.target.value)} /></div>
              ))}
@@ -611,11 +599,12 @@ export default function MyListingsDashboard({ vehicleType }: { vehicleType?: 'ca
     <div className="member-tools-root">
       <div className="member-tools-toolbar">
         <div className="member-tools-toolbar-title">
-          <h2 className="member-tools-heading">Meus anúncios</h2>
-          <span className="member-tools-count">{listings.length} anúncio{listings.length !== 1 ? 's' : ''}</span>
+          <span className="member-tools-eyebrow">sua conta</span>
+          <h2 className="member-tools-heading">Anúncios</h2>
+          <span className="member-tools-count">{listings.length} no total</span>
         </div>
-        <button onClick={() => router.push('/anunciar-carro')} className="member-tools-button member-tools-button-lime">
-          <Plus size={16} /> Novo anúncio
+        <button onClick={() => router.push('/anunciar-carro')} className="member-tools-button member-tools-button-dark">
+          <Plus size={16} /> Anunciar
         </button>
       </div>
 
@@ -636,29 +625,31 @@ export default function MyListingsDashboard({ vehicleType }: { vehicleType?: 'ca
         </div>
       </div>
 
+      {!loadingListings && listings.length === 0 ? (
+        <div className="member-tools-empty">
+          <span className="member-tools-empty-label">nenhum anúncio</span>
+          <h3 className="member-tools-empty-title">Comece pelo primeiro</h3>
+          <p className="member-tools-empty-copy">Publique seu carro em poucos minutos, com preço claro e comparação com a FIPE.</p>
+          <button onClick={() => router.push('/anunciar-carro')} className="member-tools-button member-tools-button-dark">
+            <Plus size={16} /> Anunciar carro
+          </button>
+        </div>
+      ) : (
       <div className="member-tools-listings-layout">
         {/* Listings List */}
         <aside className="member-tools-listing-sidebar" aria-label="Seus anúncios">
           {loadingListings ? (
             <div className="space-y-3">
-              {[1, 2, 3].map((i) => <div key={i} className="h-28 bg-gray-100 rounded-2xl animate-pulse" />)}
+              {[1, 2, 3].map((i) => <div key={i} className="member-tools-skeleton" />)}
             </div>
           ) : filteredListings.length === 0 ? (
-            <div className="member-tools-empty member-tools-panel">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-[20px] bg-[#deef70]">
-                <Car className="h-8 w-8 text-[#0A0A0A]" />
-              </div>
-              <p className="text-[14px] font-bold text-[#0A0A0A] md:text-[15px]">{listings.length ? 'Nenhum resultado' : 'Nenhum anúncio'}</p>
-              <p className="mb-6 mt-2 text-sm text-[#5C5C66]">{listings.length ? 'Tente outro título ou status para encontrar seu anúncio.' : 'Crie seu primeiro anúncio para começar a vender.'}</p>
-              <button
-                onClick={() => router.push('/anunciar-carro')}
-                className="member-tools-button member-tools-button-lime"
-              >
-                <Plus className="w-4 h-4" /> Criar anúncio
-              </button>
+            <div className="member-tools-empty member-tools-empty--compact">
+              <span className="member-tools-empty-label">nenhum resultado</span>
+              <h3 className="member-tools-empty-title">Nada com esse filtro</h3>
+              <p className="member-tools-empty-copy">Tente outro título ou volte para todos os status.</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="member-tools-list">
               {filteredListings.map((l) => (
                 <ListingCard
                   key={l.id}
@@ -704,20 +695,19 @@ export default function MyListingsDashboard({ vehicleType }: { vehicleType?: 'ca
                 />
               </div>
             ) : (
-              <div className="member-tools-empty member-tools-panel">
-                <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-[24px] bg-[#deef70]">
-                  <Car className="h-10 w-10 text-[#0A0A0A]" />
-                </div>
-                <h2 className="text-[14px] font-bold text-[#0A0A0A] md:text-[15px]">Selecione um anúncio</h2>
-                <p className="mx-auto mt-2 max-w-[300px] text-sm text-[#5C5C66]">Escolha um dos seus veículos para editar detalhes, fotos e preço.</p>
+              <div className="member-tools-empty member-tools-empty--compact">
+                <span className="member-tools-empty-label">editor</span>
+                <h3 className="member-tools-empty-title">Selecione um anúncio</h3>
+                <p className="member-tools-empty-copy">Escolha um dos seus veículos para editar detalhes, fotos e preço.</p>
               </div>
             )}
         </section>
       </div>
+      )}
 
       {/* Error Toast */}
       {globalError && (
-        <div role="alert" aria-live="assertive" className="fixed bottom-28 lg:bottom-6 left-1/2 -translate-x-1/2 z-[200] px-6 py-3.5 bg-[#DC2626] text-white text-sm font-semibold rounded-2xl shadow-xl flex items-center gap-3">
+        <div role="alert" aria-live="assertive" className="fixed bottom-28 lg:bottom-6 left-1/2 -translate-x-1/2 z-[200] px-6 py-3.5 bg-[#111110] text-white text-sm rounded-none flex items-center gap-3">
           <AlertCircle className="w-5 h-5" />
           {globalError}
           <button onClick={() => setGlobalError(null)} className="ml-2 opacity-60 hover:opacity-100 transition-opacity" aria-label="Fechar">

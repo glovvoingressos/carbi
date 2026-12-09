@@ -44,7 +44,7 @@ export default function FavoritosPage() {
         </div>
 
         {/* Empty State */}
-        <div className="bg-[#F9F9F9] rounded-none border border-[#E9E9E4] p-16 text-center">
+        <div className="bg-[#F9F9F9] rounded-none border border-[#E9E9E4] p-8 sm:p-12 text-center">
           <div className="w-24 h-24 rounded-none bg-[#F2F2EF] flex items-center justify-center mx-auto mb-6">
             <Heart className="w-12 h-12 text-[#1A1A1A]" strokeWidth={1.5} />
           </div>

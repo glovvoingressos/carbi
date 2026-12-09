@@ -56,7 +56,7 @@ describe('member listings selection and editor', () => {
   it('handles an empty inventory without selecting a nonexistent vehicle', async () => {
     vi.mocked(fetch).mockResolvedValue({ ok: true, json: async () => [] } as unknown as Response)
     render(<MyListingsDashboard />)
-    await screen.findByText('Nenhum anúncio')
+    await screen.findByText('Comece pelo primeiro')
     expect(screen.queryByPlaceholderText('Ex: Toyota Corolla 2.0 XEi 2024')).toBeNull()
   })
 

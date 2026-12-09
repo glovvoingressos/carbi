@@ -354,3 +354,17 @@
   outline: 2px solid #111110;
   outline-offset: 3px;
 }
+
+/* Contraste no sistema editorial: fundo preto exige texto branco */
+.member-shell .mp-button-primary {
+  border-radius: 0;
+  background: #111110;
+  color: #ffffff;
+}
+.member-shell .mp-button-primary:hover:not(:disabled) {
+  background: #000000;
+}
+
+.member-shell .mp-button {
+  border-radius: 0;
+}

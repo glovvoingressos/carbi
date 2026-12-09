@@ -203,6 +203,7 @@ Superfícies, botões, campos, cards e painéis têm **raio 0**. Não há o “c
 - **Ad cards:** imagem 4:3 sem moldura, fundo branco, sem borda e sem sombra. Marca em mono minúscula, modelo em TASA, preço em TASA e metadados em mono de 12px.
 - **Support panels:** `#F9F9F9`, raio 0, padding 24px; usados para placa, formulário e FIPE.
 - **FIPE card:** painel `#F9F9F9` chapado, valor grande de 30px, gráfico de área com ponto do anúncio, escala pontilhada e rodapé mono. Sem raio e sem sombra. No desktop, vira grid de duas colunas: os números (fipe hoje, mês de referência, comparação, legenda do histórico) empilhados à esquerda e o gráfico à direita, dimensionado pela coluna para não esticar em altura.
+- **Área do membro:** mesma linguagem do site. Cabeçalho com rótulo mono lowercase e título TASA em caixa alta; abas separadas por fio de 1px (sem pílulas); listas de anúncios e conversas em linhas com fio; estado vazio em painel `#F9F9F9` chapado com CTA preto quadrado. Sem lima, sem vidro fosco e sem cards arredondados.
 - **Auth:** cartão de 560px, raio 0, com fios e campos sublinhados; o modal usa overlay desfocado.
 
 ### Badges
