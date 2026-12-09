@@ -136,6 +136,7 @@ export default async function TruckHomePage() {
       <div className="e-main">
         {/* HERO */}
         <section className="e-hero" aria-labelledby="tk-title">
+          <div className="e-hero-copy">
           <h1 id="tk-title" className="e-display">
             <BlurText
               as="span"
@@ -182,6 +183,7 @@ export default async function TruckHomePage() {
               <IconsaxIcon icon={Clock} size={13} aria-hidden="true" />
               <AnimatedShinyText>anúncio grátis por tempo limitado</AnimatedShinyText>
             </span>
+          </div>
           </div>
 
           <div className={hasHeroPhoto ? 'e-hero-image tkx-hero-image' : 'e-hero-image tkx-hero-image tkx-hero-image--empty'}>

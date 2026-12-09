@@ -1,7 +1,11 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, HelpCircle, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ShieldTick } from 'iconsax-react'
+import BlurText from '@/components/react-bits/BlurText'
+import { AnimatedShinyText } from '@/components/magicui/animated-shiny-text'
+import { IconsaxIcon } from '@/components/ui/iconsax-icon'
 import '@/app/anunciar-carro/fluxo/flow-apple.css'
+import '@/app/anunciar-carro/fluxo/car-flow.css'
 
 type CarListingFlowShellProps = {
   children: ReactNode
@@ -19,42 +23,41 @@ export default function CarListingFlowShell({
   backHref = '/carros-a-venda',
 }: CarListingFlowShellProps) {
   return (
-    <div className="lf-apple listing-flow-app">
-      <div className="lf-ambient" aria-hidden="true" />
+    <div className="lf-apple listing-flow-app car-flow">
+      <header className="car-flow-head">
+        <div className="car-flow-head-bar">
+          <Link href={backHref} className="car-flow-back">
+            <IconsaxIcon icon={ArrowLeft} size={16} aria-hidden="true" />
+            <span>Voltar</span>
+          </Link>
+          <span className="car-flow-eyebrow">
+            <span className="car-flow-live-dot" aria-hidden="true" />
+            <AnimatedShinyText>{`${context.toLowerCase()} · anúncio grátis`}</AnimatedShinyText>
+          </span>
+          <span className="car-flow-trust">
+            <IconsaxIcon icon={ShieldTick} size={14} aria-hidden="true" />
+            seus dados protegidos
+          </span>
+        </div>
 
-      <main className="lf-main">
-        <section className="lf-hero" aria-labelledby="lf-hero-title">
-          <div className="lf-hero-top">
-            <div className="lf-hero-copy">
-              <p className="lf-hero-context">{context}</p>
-              <h1 id="lf-hero-title">{title}</h1>
-              <p className="lf-hero-sub">{subtitle}</p>
-            </div>
-            <div className="lf-hero-actions">
-              <Link href={backHref} className="lf-pill lf-pill-white">
-                <ArrowLeft size={15} aria-hidden="true" />
-                Voltar
-              </Link>
-              <Link href="/contato" className="lf-pill lf-pill-outline">
-                <HelpCircle size={15} aria-hidden="true" />
-                Ajuda
-              </Link>
-            </div>
-          </div>
-          <div className="lf-hero-divider" />
-          <div className="lf-hero-chips">
-            <span className="lf-pill lf-pill-outline lf-pill-static">
-              <ShieldCheck size={15} aria-hidden="true" />
-              Ambiente seguro
-            </span>
-            <span className="lf-pill lf-pill-outline lf-pill-static">Grátis para publicar</span>
-            <span className="lf-pill lf-pill-outline lf-pill-static">Até 10 fotos</span>
-            <span className="lf-pill lf-pill-outline lf-pill-static">Chat interno</span>
-          </div>
-        </section>
+        <h1 className="car-flow-title">
+          <BlurText
+            as="span"
+            className="car-flow-title-line"
+            text={title}
+            trigger="load"
+            animateBy="words"
+            delay={70}
+            stepDuration={0.45}
+            blur={7}
+            distance={24}
+          />
+        </h1>
 
-        {children}
-      </main>
+        <p className="car-flow-intro">{subtitle}</p>
+      </header>
+
+      <div className="car-flow-main">{children}</div>
     </div>
   )
 }

@@ -72,6 +72,7 @@ export default async function HomePage() {
       <div className="e-main">
         {/* HERO */}
         <section className="e-hero" aria-labelledby="e-title">
+          <div className="e-hero-copy">
           <h1 id="e-title" className="e-display">
             <BlurText
               as="span"
@@ -119,11 +120,12 @@ export default async function HomePage() {
               <AnimatedShinyText>anúncio grátis por tempo limitado</AnimatedShinyText>
             </span>
           </div>
+          </div>
 
-          <div className="e-hero-image">
+          <div className="e-hero-image e-hero-image--powder">
             <Image
-              src="/images/hero-editorial-range-rover.jpg"
-              alt="Range Rover branco em estúdio claro"
+              src="/images/hero-editorial-range-rover-powder.jpg"
+              alt="Range Rover branco em estúdio, com efeito de tinta em pó ao redor"
               fill
               priority
               sizes="(max-width: 1400px) 100vw, 1400px"

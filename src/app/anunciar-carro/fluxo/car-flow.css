@@ -1,0 +1,1145 @@
+/* ─────────────────────────────────────────────────────────────
+   Fluxo de anúncio de carro no sistema editorial da Carbi.
+   Mesmo desenho do fluxo de caminhão: branco, TASA, rótulos mono,
+   fios finos, stepper em pílula e prévia ao vivo na lateral.
+   ───────────────────────────────────────────────────────────── */
+
+.lf-apple.car-flow {
+  --car-ink: #111110;
+  --car-muted: #6b6b68;
+  --car-faint: #8a8a86;
+  --car-line: rgba(17, 17, 16, 0.1);
+  --car-line-strong: rgba(17, 17, 16, 0.22);
+
+  min-height: 100dvh;
+  background: #ffffff;
+  color: var(--car-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.lf-apple.car-flow .lf-ambient {
+  display: none;
+}
+
+/* ── Cabeçalho ─────────────────────────────────────────────── */
+.car-flow-head {
+  width: min(1400px, 100% - 48px);
+  margin: 0 auto;
+  padding: clamp(22px, 2.6vw, 34px) 0 clamp(24px, 3.2vw, 42px);
+  border-bottom: 1px solid var(--car-line);
+}
+
+.car-flow-head-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+
+.car-flow-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid transparent;
+  color: var(--car-muted);
+  font-size: 0.8125rem;
+  text-decoration: none;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.car-flow-back:hover {
+  border-color: var(--car-ink);
+  color: var(--car-ink);
+}
+
+.car-flow-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+}
+
+.car-flow-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--car-ink);
+  animation: car-flow-pulse 1.6s ease-in-out infinite;
+}
+
+.car-flow-trust {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple.car-flow .car-flow-title {
+  margin: 0;
+  color: var(--car-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2.6rem, 5.2vw, 4.6rem);
+  font-weight: 300;
+  letter-spacing: -0.05em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.car-flow-title-line {
+  display: block;
+}
+
+.lf-apple.car-flow .car-flow-intro {
+  max-width: 56ch;
+  margin: 24px 0 0;
+  color: var(--car-muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+/* ── Estrutura ─────────────────────────────────────────────── */
+.car-flow-main {
+  width: min(1400px, 100% - 48px);
+  margin: 0 auto;
+  padding: clamp(32px, 4vw, 56px) 0 96px;
+}
+
+.lf-apple.car-flow .lf-form-layout {
+  grid-template-columns: minmax(0, 1.32fr) minmax(300px, 0.68fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+
+.lf-apple.car-flow .lf-form-column {
+  min-width: 0;
+}
+
+.lf-apple.car-flow .lf-form-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.lf-apple.car-flow .lf-form-card::before {
+  display: none;
+}
+
+.lf-apple.car-flow .lf-card-caption {
+  display: none;
+}
+
+.lf-apple.car-flow .lf-step {
+  padding-top: 28px;
+}
+
+/* ── Stepper ───────────────────────────────────────────────── */
+.lf-apple.car-flow .listing-stepper-pill {
+  margin: 0;
+  padding: 5px;
+  border: 1px solid var(--car-line);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.lf-apple.car-flow .listing-stepper-pill .listing-stepper-button {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: var(--car-muted);
+  transition: background-color 180ms ease, color 180ms ease, transform 120ms ease;
+}
+
+.lf-apple.car-flow .listing-stepper-pill .listing-stepper-button:not(:disabled):hover {
+  background: #f2f2ef;
+}
+
+.lf-apple.car-flow .listing-stepper-pill .listing-stepper-button.is-active,
+.lf-apple.car-flow .listing-stepper-pill .listing-stepper-button.is-active:hover {
+  background: transparent;
+  color: #ffffff;
+}
+
+.lf-apple.car-flow .listing-stepper-pill .listing-stepper-indicator {
+  background: var(--car-ink);
+}
+
+.lf-apple.car-flow .listing-stepper-pill .listing-stepper-button.is-complete {
+  color: var(--car-ink);
+}
+
+.lf-apple.car-flow .listing-stepper-pill .listing-stepper-copy strong {
+  color: inherit;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.lf-apple.car-flow .listing-stepper-pill .listing-stepper-button.is-active .listing-stepper-copy strong {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.lf-apple.car-flow .listing-stepper-pill .listing-stepper-button.is-complete .listing-stepper-copy strong {
+  color: var(--car-ink);
+}
+
+.lf-apple.car-flow .listing-stepper-pill .listing-stepper-copy small,
+.lf-apple.car-flow .listing-stepper-pill .listing-stepper-connector {
+  display: none;
+}
+
+/* ── Títulos de etapa ──────────────────────────────────────── */
+.lf-apple.car-flow .tfp-section-title {
+  margin: 0;
+  color: var(--car-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-transform: none !important;
+}
+
+.lf-apple.car-flow .tfp-section-sub {
+  max-width: 52ch;
+  margin: 12px 0 0;
+  color: var(--car-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* ── Blocos de formulário: fio no topo, sem cartão ─────────── */
+.lf-apple.car-flow .fingen-flow-substep-card {
+  padding: 24px 0 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--car-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.lf-apple.car-flow .fingen-flow-substep-card.lf-plate-section {
+  padding: 24px !important;
+  border: 0 !important;
+  background: #f9f9f9 !important;
+}
+
+/* ── Rótulos ───────────────────────────────────────────────── */
+.lf-apple.car-flow .fingen-flow-field-label,
+.lf-apple.car-flow .tfp-field-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple.car-flow .fingen-flow-substep-card > .fingen-flow-field-label {
+  color: var(--car-ink);
+  font-size: 0.75rem;
+}
+
+/* ── Campos: só o fio de baixo ─────────────────────────────── */
+.lf-apple.car-flow .fingen-flow-input {
+  min-height: 44px;
+  padding: 10px 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--car-line-strong) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--car-ink) !important;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1rem !important;
+}
+
+.lf-apple.car-flow .fingen-flow-input::placeholder {
+  color: var(--car-faint);
+  opacity: 1;
+}
+
+.lf-apple.car-flow select.fingen-flow-input {
+  min-height: 44px !important;
+  padding: 10px 26px 10px 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--car-line-strong) !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  background-position: right 2px center !important;
+  font-size: 1rem !important;
+}
+
+.lf-apple.car-flow textarea.fingen-flow-input {
+  min-height: 140px !important;
+  padding: 14px !important;
+  border: 1px solid var(--car-line) !important;
+  border-bottom-color: var(--car-line-strong) !important;
+  border-radius: 0 !important;
+  background: #ffffff !important;
+  font-size: 1rem !important;
+  line-height: 1.6 !important;
+}
+
+.lf-apple.car-flow .fingen-flow-input:focus,
+.lf-apple.car-flow .fingen-flow-input:focus-visible,
+.lf-apple.car-flow select.fingen-flow-input:focus,
+.lf-apple.car-flow textarea.fingen-flow-input:focus {
+  border-color: var(--car-ink) !important;
+  box-shadow: none !important;
+  outline: 0;
+}
+
+.lf-apple.car-flow .fingen-flow-input[aria-invalid='true'],
+.lf-apple.car-flow select.fingen-flow-input[aria-invalid='true'],
+.lf-apple.car-flow textarea.fingen-flow-input[aria-invalid='true'] {
+  border-color: #b3261e !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.lf-apple.car-flow .grid.grid-cols-2 {
+  gap: 20px 24px;
+}
+
+@media (max-width: 640px) {
+  .lf-apple.car-flow .grid.grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Erros ─────────────────────────────────────────────────── */
+.lf-apple.car-flow .listing-field-error {
+  margin-top: 6px;
+  color: #b3261e;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.lf-apple.car-flow [role='alert'] {
+  border-radius: 0;
+}
+
+/* ── Consulta por placa ────────────────────────────────────── */
+.lf-apple.car-flow .plate-input {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lf-apple.car-flow .plate-input-head-icon {
+  width: 26px;
+  height: 26px;
+  background: transparent;
+}
+
+.lf-apple.car-flow .plate-input-title {
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple.car-flow .plate-input-box {
+  padding: 16px;
+  border: 1px solid var(--car-line) !important;
+  background: #ffffff !important;
+}
+
+.lf-apple.car-flow .plate-input-note {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--car-line) !important;
+  background: transparent !important;
+}
+
+.lf-apple.car-flow .plate-input-note p {
+  color: var(--car-muted);
+  font-size: 0.75rem !important;
+  line-height: 1.5;
+}
+
+.lf-apple.car-flow .plate-input-field {
+  height: 50px;
+  padding-left: 58px;
+  border: 1px solid var(--car-line-strong) !important;
+  background: #ffffff !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9375rem;
+  letter-spacing: 0.12em;
+}
+
+.lf-apple.car-flow .plate-input-field:focus {
+  border-color: var(--car-ink) !important;
+  box-shadow: none !important;
+}
+
+.lf-apple.car-flow .plate-input-submit {
+  height: 50px;
+  padding: 0 22px;
+  border-radius: 999px !important;
+  background: var(--car-ink);
+  color: #ffffff;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.lf-apple.car-flow .plate-input-submit:disabled {
+  background: #f2f2ef;
+  color: var(--car-faint);
+}
+
+/* ── Upload de fotos ───────────────────────────────────────── */
+.lf-apple.car-flow .fingen-flow-upload-area {
+  min-height: 160px;
+  border: 1px dashed var(--car-line-strong) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--car-muted) !important;
+}
+
+.lf-apple.car-flow .fingen-flow-upload-area:hover {
+  border-color: var(--car-ink) !important;
+  background: #f9f9f9 !important;
+}
+
+.lf-apple.car-flow .fingen-flow-upload-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #f2f2ef;
+  color: var(--car-ink);
+  box-shadow: none;
+}
+
+.lf-apple.car-flow .fingen-flow-badge-accent {
+  border-radius: 0;
+  background: transparent;
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple.car-flow .lf-photo-grid {
+  gap: 20px 14px;
+}
+
+.lf-apple.car-flow .lf-photo-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.lf-apple.car-flow .lf-photo-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.lf-apple.car-flow .lf-photo-card img {
+  border-radius: 0;
+  aspect-ratio: 4 / 3;
+}
+
+.lf-apple.car-flow .lf-photo-card p {
+  margin-top: 10px;
+  padding: 0;
+  color: var(--car-faint);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple.car-flow .lf-photo-card button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--car-line);
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--car-ink);
+}
+
+/* ── Rodapé e CTAs ─────────────────────────────────────────── */
+.lf-apple.car-flow .lf-form-footer {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--car-line);
+}
+
+.lf-apple.car-flow .tfp-btn-primary,
+.lf-apple.listing-flow-app.car-flow .tfp-btn-primary {
+  min-height: 50px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--car-ink);
+  color: #ffffff;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: none;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.lf-apple.car-flow .tfp-btn-primary:hover,
+.lf-apple.listing-flow-app.car-flow .tfp-btn-primary:hover {
+  background: #000000;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: none;
+}
+
+.lf-apple.car-flow .tfp-btn-secondary {
+  min-height: 0;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--car-line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--car-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.lf-apple.car-flow .tfp-btn-secondary:hover {
+  border-color: var(--car-ink);
+  background: transparent;
+  color: var(--car-ink);
+}
+
+.lf-apple.car-flow .tfp-btn-primary:disabled,
+.lf-apple.car-flow .tfp-btn-secondary:disabled {
+  opacity: 0.55;
+}
+
+.lf-apple.car-flow .fingen-flow-btn-primary {
+  min-height: 50px;
+  border-radius: 999px;
+  background: var(--car-ink);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.lf-apple.car-flow .fingen-flow-btn-primary:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+/* ── Prévia ao vivo ────────────────────────────────────────── */
+.lf-apple.car-flow .lf-rail {
+  position: sticky;
+  top: 96px;
+  width: 100%;
+  max-width: 420px;
+  justify-self: end;
+  gap: 0;
+}
+
+.lf-apple.car-flow .lf-preview {
+  overflow: visible;
+  border: 0;
+  border-top: 1px solid var(--car-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-top: 22px;
+}
+
+.lf-apple.car-flow .lf-preview-media {
+  display: grid;
+  aspect-ratio: 16 / 10;
+  max-height: 280px;
+  margin-top: 16px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 0;
+  background: #f2f2ef;
+}
+
+.lf-apple.car-flow .lf-preview-placeholder {
+  color: var(--car-faint);
+}
+
+.lf-apple.car-flow .lf-preview-placeholder strong {
+  color: var(--car-muted);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.lf-apple.car-flow .lf-preview-live {
+  top: 10px;
+  left: 10px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--car-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.lf-apple.car-flow .lf-preview-live::before {
+  width: 6px;
+  height: 6px;
+  background: var(--car-ink);
+  box-shadow: none;
+  animation: car-flow-pulse 1.6s ease-in-out infinite;
+}
+
+.lf-apple.car-flow .lf-preview-body {
+  padding: 16px 0 0;
+}
+
+.lf-apple.car-flow .lf-preview-eyebrow {
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple.car-flow .lf-preview-title {
+  margin: 4px 0 6px;
+  color: var(--car-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-transform: none !important;
+}
+
+.lf-apple.car-flow .lf-preview-price {
+  margin: 16px 0 0;
+  color: var(--car-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-apple.car-flow .lf-preview-chips {
+  gap: 6px 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--car-line);
+}
+
+.lf-apple.car-flow .lf-preview-chips span {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+
+.lf-apple.car-flow .lf-preview-chips svg {
+  width: 11px;
+  height: 11px;
+  color: var(--car-faint);
+}
+
+.lf-apple.car-flow .lf-preview-fipe {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--car-line);
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+}
+
+.lf-apple.car-flow .lf-preview-fipe strong {
+  color: var(--car-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.lf-apple.car-flow .lf-rail-note {
+  margin-top: 22px;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--car-line);
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.lf-apple.car-flow .lf-rail-note strong {
+  color: var(--car-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple.car-flow .lf-rail-note p {
+  color: var(--car-muted);
+  font-size: 0.75rem;
+  line-height: 1.55;
+}
+
+.lf-apple.car-flow .lf-rail-list li {
+  color: var(--car-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.lf-apple.car-flow .lf-rail-list svg {
+  color: var(--car-ink);
+}
+
+/* ── CTA fixo no celular ───────────────────────────────────── */
+.lf-apple.car-flow .lf-mobile-cta {
+  border-top: 1px solid var(--car-line);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+/* ── Mobile ────────────────────────────────────────────────── */
+@media (max-width: 1023px) {
+  .lf-apple.car-flow .lf-rail {
+    display: none;
+  }
+
+  .lf-apple.car-flow .lf-form-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lf-apple.car-flow .lf-form-card {
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .car-flow-head,
+  .car-flow-main {
+    width: calc(100% - 32px);
+  }
+
+  .car-flow-head-bar {
+    margin-bottom: 26px;
+  }
+
+  .car-flow-trust {
+    display: none;
+  }
+
+  .lf-apple.car-flow .car-flow-title {
+    font-size: clamp(2.4rem, 10.5vw, 3.6rem);
+  }
+
+  .lf-apple.car-flow .car-flow-intro {
+    margin-top: 18px;
+    font-size: 0.9375rem;
+  }
+
+  .lf-apple.car-flow .lf-form-layout {
+    gap: 24px;
+  }
+
+  .lf-apple.car-flow .lf-step {
+    padding-top: 22px;
+  }
+
+  .lf-apple.car-flow .fingen-flow-substep-card {
+    padding-top: 20px !important;
+  }
+
+  .lf-apple.car-flow .fingen-flow-substep-card.lf-plate-section {
+    padding: 18px !important;
+  }
+
+  .lf-apple.car-flow .listing-stepper-pill .listing-stepper-button {
+    min-height: 40px;
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  .lf-apple.car-flow .listing-stepper-pill .listing-stepper-button:not(.is-active) .listing-stepper-copy {
+    display: none;
+  }
+
+  .lf-apple.car-flow .listing-stepper-pill .listing-stepper-button.is-active {
+    flex: 1.8 1 0;
+  }
+
+  .lf-apple.car-flow .listing-stepper-pill .listing-stepper-copy strong {
+    font-size: 0.75rem;
+  }
+
+  .lf-apple.car-flow .lf-form-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .lf-apple.car-flow .lf-form-footer .tfp-btn-primary {
+    display: inline-flex;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@keyframes car-flow-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-flow-live-dot,
+  .lf-apple.car-flow .lf-preview-live::before {
+    animation: none;
+  }
+}
+
+/* ── Blocos de dados (ficha, revisão e conta) ──────────────── */
+.lf-apple.car-flow .lf-card {
+  padding: 24px 0 0;
+  border: 0;
+  border-top: 1px solid var(--car-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.lf-apple.car-flow .lf-card-title {
+  margin: 0;
+  color: var(--car-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.lf-apple.car-flow .lf-card-sub {
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+/* ── FIPE no fluxo: painel claro, sem o bloco preto ─────────── */
+.lf-apple.car-flow .lf-fipe-card {
+  padding: 24px;
+  border: 1px solid var(--car-line);
+  border-radius: 0;
+  background: #f9f9f9;
+  color: var(--car-ink);
+  box-shadow: none;
+}
+
+.lf-apple.car-flow .lf-fipe-label {
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple.car-flow .lf-fipe-price {
+  margin: 6px 0 0;
+  color: var(--car-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.lf-apple.car-flow .lf-fipe-status {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f2f2ef;
+  color: var(--car-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple.car-flow .lf-fipe-status.is-below,
+.lf-apple.car-flow .lf-fipe-status.is-near,
+.lf-apple.car-flow .lf-fipe-status.is-above {
+  background: #f2f2ef;
+  color: var(--car-ink);
+}
+
+.lf-apple.car-flow .lf-fipe-grid {
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--car-line);
+}
+
+.lf-apple.car-flow .lf-fipe-stat {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.lf-apple.car-flow .lf-fipe-stat span {
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple.car-flow .lf-fipe-stat strong {
+  margin-top: 4px;
+  color: var(--car-ink);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.lf-apple.car-flow .lf-fipe-track-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: #e5e5e2;
+}
+
+.lf-apple.car-flow .lf-fipe-track-fill {
+  background: var(--car-ink);
+}
+
+.lf-apple.car-flow .lf-fipe-track-labels {
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple.car-flow .lf-fipe-ref {
+  color: var(--car-muted);
+  font-size: 0.6875rem;
+}
+
+.lf-apple.car-flow .lf-fipe-loading {
+  color: var(--car-ink);
+}
+
+.lf-apple.car-flow .lf-fipe-empty {
+  border: 1px solid var(--car-line);
+  border-radius: 0;
+  background: #f9f9f9;
+}
+
+.lf-apple.car-flow .lf-fipe-empty strong {
+  color: var(--car-ink);
+  font-weight: 500;
+}
+
+.lf-apple.car-flow .lf-fipe-empty p {
+  color: var(--car-muted);
+}
+
+/* ── Revisão ───────────────────────────────────────────────── */
+.lf-apple.car-flow .lf-review-hero {
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--car-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--car-ink);
+  box-shadow: none;
+}
+
+.lf-apple.car-flow .lf-review-hero img {
+  border-radius: 0;
+}
+
+.lf-apple.car-flow .lf-review-chips span,
+.lf-apple.car-flow .lf-review-score,
+.lf-apple.car-flow .lf-review-specs,
+.lf-apple.car-flow .lf-review-info {
+  border-radius: 0;
+}
+
+.lf-apple.car-flow .lf-review-chips span {
+  background: #f2f2ef;
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+
+/* ── Revisão: mídia e dados legíveis no fundo branco ───────── */
+.lf-apple.car-flow .lf-review-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+  border-top: 1px solid var(--car-line);
+}
+
+.lf-apple.car-flow .lf-review-media {
+  min-height: 0;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+  background: #f2f2ef;
+}
+
+.lf-apple.car-flow .lf-review-placeholder {
+  min-height: 0;
+  height: 100%;
+  color: var(--car-faint);
+}
+
+.lf-apple.car-flow .lf-review-copy {
+  padding: 0;
+}
+
+.lf-apple.car-flow .lf-review-eyebrow {
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple.car-flow .lf-review-title {
+  margin: 4px 0 0;
+  color: var(--car-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.lf-apple.car-flow .lf-review-price {
+  margin: 16px 0 0;
+  color: var(--car-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.375rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.lf-apple.car-flow .lf-review-chips {
+  gap: 6px 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--car-line);
+}
+
+.lf-apple.car-flow .lf-review-chips span {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+
+.lf-apple.car-flow .lf-review-fipe {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--car-line);
+  color: var(--car-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+}
+
+.lf-apple.car-flow .lf-review-fipe strong {
+  color: var(--car-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.lf-apple.car-flow .lf-card-title,
+.lf-apple.car-flow .lf-score-value,
+.lf-apple.car-flow .lf-spec-item span,
+.lf-apple.car-flow .lf-spec-item strong {
+  text-transform: none !important;
+}
+
+.lf-apple.car-flow .lf-score-value {
+  font-size: 1.75rem;
+  font-weight: 500;
+}
+
+.lf-apple.car-flow .lf-score-value small {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+
+.lf-apple.car-flow .lf-score-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: #e5e5e2;
+}
+
+.lf-apple.car-flow .lf-score-bar > span {
+  background: var(--car-ink);
+}
+
+.lf-apple.car-flow .lf-spec-item span {
+  color: var(--car-faint);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+}
+
+.lf-apple.car-flow .lf-spec-item strong {
+  color: var(--car-ink);
+  font-weight: 500;
+}

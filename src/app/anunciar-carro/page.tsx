@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import AnnouncementLanding from '@/components/seo/AnnouncementLanding'
+import ListingForm from '@/components/marketplace/ListingForm'
+import CarListingFlowShell from '@/components/marketplace/CarListingFlowShell'
 
 const description = 'Crie seu anúncio de carro sem custo no plano gratuito: até 5 anúncios ativos por conta e até 10 fotos em cada anúncio.'
 
@@ -18,5 +19,9 @@ export const metadata: Metadata = {
 }
 
 export default function AnunciarCarroPage() {
-  return <AnnouncementLanding />
+  return (
+    <CarListingFlowShell>
+      <ListingForm />
+    </CarListingFlowShell>
+  )
 }

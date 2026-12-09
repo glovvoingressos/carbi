@@ -1,4 +1,5 @@
-import { Calendar, Car, Fuel, Gauge, MapPin, Settings2 } from 'lucide-react'
+import { Calendar, Car, GasStation, Location, Setting2, Speedometer } from 'iconsax-react'
+import { IconsaxIcon } from '@/components/ui/iconsax-icon'
 import { formatBRL } from '@/data/cars'
 import { formatBrazilianInt, parseMoneyInputToNumber } from '@/lib/marketplace'
 
@@ -52,7 +53,7 @@ export default function ListingLivePreview({
           <img src={imageUrl} alt={title ? `Prévia de ${title}` : 'Prévia do anúncio'} />
         ) : (
           <div className="lf-preview-placeholder">
-            <Car size={34} strokeWidth={1.5} aria-hidden="true" />
+            <IconsaxIcon icon={Car} size={34} aria-hidden="true" />
             <strong>{hasVehicle ? brand || 'Seu carro' : 'Seu carro'}</strong>
           </div>
         )}
@@ -66,11 +67,11 @@ export default function ListingLivePreview({
             <p className="lf-preview-price">{priceNumber > 0 ? formatBRL(priceNumber) : 'Preço a definir'}</p>
 
             <div className="lf-preview-chips">
-              {yearLabel ? <span><Calendar size={11} aria-hidden="true" />{yearLabel}</span> : null}
-              {mileageNumber > 0 ? <span><Gauge size={11} aria-hidden="true" />{formatBrazilianInt(mileageNumber)} km</span> : null}
-              {transmission ? <span><Settings2 size={11} aria-hidden="true" />{transmission}</span> : null}
-              {fuel ? <span><Fuel size={11} aria-hidden="true" />{fuel}</span> : null}
-              {location ? <span><MapPin size={11} aria-hidden="true" />{location}</span> : null}
+              {yearLabel ? <span><IconsaxIcon icon={Calendar} size={11} aria-hidden="true" />{yearLabel}</span> : null}
+              {mileageNumber > 0 ? <span><IconsaxIcon icon={Speedometer} size={11} aria-hidden="true" />{formatBrazilianInt(mileageNumber)} km</span> : null}
+              {transmission ? <span><IconsaxIcon icon={Setting2} size={11} aria-hidden="true" />{transmission}</span> : null}
+              {fuel ? <span><IconsaxIcon icon={GasStation} size={11} aria-hidden="true" />{fuel}</span> : null}
+              {location ? <span><IconsaxIcon icon={Location} size={11} aria-hidden="true" />{location}</span> : null}
             </div>
 
             <div className="lf-preview-fipe">
