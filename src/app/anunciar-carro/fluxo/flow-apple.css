@@ -2615,3 +2615,15 @@
   letter-spacing: 0.01em;
   text-transform: lowercase;
 }
+
+/* Contraste dos chips estáticos do hero */
+.lf-apple .lf-hero-chips .lf-pill {
+  border: 1px solid rgba(17, 17, 16, 0.16);
+  background: #ffffff;
+  color: #3f3f3c;
+  font-size: 0.6875rem;
+}
+
+.lf-apple .lf-hero-chips .lf-pill svg {
+  color: #111110;
+}
