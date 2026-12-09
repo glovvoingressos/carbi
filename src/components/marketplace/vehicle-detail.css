@@ -1412,6 +1412,44 @@ main.vehicle-detail-page {
   text-transform: lowercase;
 }
 
+/* Desktop: números à esquerda, gráfico à direita.
+   O card deixa de ser um bloco alto de largura total e vira um grid. */
+@media (min-width: 900px) {
+  .vehicle-detail-page .fipe-history-card {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(28px, 4vw, 64px);
+    align-items: start;
+  }
+
+  .vehicle-detail-page .fipe-history-head {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .vehicle-detail-page .fipe-history-value {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .vehicle-detail-page .fipe-history-chart {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin-top: 0;
+  }
+
+  .vehicle-detail-page .fipe-history-foot {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    max-width: 32ch;
+    margin-top: 18px;
+  }
+}
+
 @media (max-width: 640px) {
   .vehicle-detail-page .fipe-history-card {
     padding: 18px;

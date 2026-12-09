@@ -202,7 +202,7 @@ Superfícies, botões, campos, cards e painéis têm **raio 0**. Não há o “c
 ### Cards / Containers
 - **Ad cards:** imagem 4:3 sem moldura, fundo branco, sem borda e sem sombra. Marca em mono minúscula, modelo em TASA, preço em TASA e metadados em mono de 12px.
 - **Support panels:** `#F9F9F9`, raio 0, padding 24px; usados para placa, formulário e FIPE.
-- **FIPE card:** painel `#F9F9F9` chapado, valor grande de 30px, gráfico de área com ponto do anúncio, escala pontilhada e rodapé mono. Sem raio e sem sombra.
+- **FIPE card:** painel `#F9F9F9` chapado, valor grande de 30px, gráfico de área com ponto do anúncio, escala pontilhada e rodapé mono. Sem raio e sem sombra. No desktop, vira grid de duas colunas: os números (fipe hoje, mês de referência, comparação, legenda do histórico) empilhados à esquerda e o gráfico à direita, dimensionado pela coluna para não esticar em altura.
 - **Auth:** cartão de 560px, raio 0, com fios e campos sublinhados; o modal usa overlay desfocado.
 
 ### Badges
