@@ -41,9 +41,9 @@ import './truck-editorial.css'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.carbi.com.br'
 
-// A vitrine precisa refletir anúncios recém-publicados. Sem isso a página é
-// pré-renderizada no build e só muda no próximo deploy.
-export const dynamic = 'force-dynamic'
+// A vitrine reflete anúncios recém-publicados pela revalidação a cada minuto,
+// sem renderizar a página inteira em cada visita.
+export const revalidate = 60
 
 // Foto da hero: entra sozinha quando existir public/images/caminhao-hero.jpg
 const hasHeroPhoto = existsSync(path.join(process.cwd(), 'public', 'images', 'caminhao-hero.jpg'))

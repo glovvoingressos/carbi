@@ -20,7 +20,9 @@ import Magnet from '@/components/react-bits/Magnet'
 import { AnimatedShinyText } from '@/components/magicui/animated-shiny-text'
 import './editorial-home.css'
 
-export const dynamic = 'force-dynamic'
+// Vitrine pública: ISR curto entrega HTML do cache e regenera em segundo plano,
+// então anúncios novos aparecem em até 1 minuto sem pagar o custo por visita.
+export const revalidate = 60
 
 export const metadata: Metadata = {
   title: 'Carbi | anunciar carros grátis, seminovos à venda e FIPE',

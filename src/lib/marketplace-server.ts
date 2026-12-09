@@ -1,4 +1,5 @@
 import { getSupabaseServerClient, getSupabaseAdminClient, isSupabaseConfigured } from '@/lib/supabase-server'
+import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 import { ListingPublic } from '@/lib/marketplace'
 import { getFipePrice } from '@/lib/fipe-api'
@@ -490,13 +491,15 @@ export async function queryPublicListings(input: ListingQueryInput): Promise<Lis
   return filterPriceOutliers(await enrichListingSignals(listings))
 }
 
-export async function getPublicListingBySlug(slug: string): Promise<ListingPublic | null> {
+// cache() do React deduplica a chamada dentro da mesma requisição:
+// generateMetadata e a página pedem o mesmo anúncio, mas só uma consulta roda.
+export const getPublicListingBySlug = cache(async (slug: string): Promise<ListingPublic | null> => {
   if (!isSupabaseConfigured()) return null
   const results = await queryListings({ slug, single: true, limit: 1 })
   if (!results[0]) return null
   const [enriched] = filterPriceOutliers(await enrichListingSignals(results))
   return enriched || null
-}
+})
 
 export async function getRelatedListings(params: {
   brand: string
@@ -517,10 +520,20 @@ export async function getRelatedListings(params: {
   }).then(filterPriceOutliers)
 }
 
+// Cache curto no nível de dados: a home e a vitrine refletem anúncios novos em
+// até 30s sem refazer todas as consultas a cada visita.
+const getLatestPublicListingsCached = unstable_cache(
+  async (limit?: number): Promise<ListingPublic[]> => {
+    if (!isSupabaseConfigured()) return []
+    const listings = await queryListings(limit === undefined ? { fetchAll: true } : { limit })
+    return filterPriceOutliers(await enrichListingSignals(listings))
+  },
+  ['latest-public-listings'],
+  { revalidate: 30, tags: ['listings'] },
+)
+
 export async function getLatestPublicListings(limit?: number): Promise<ListingPublic[]> {
-  if (!isSupabaseConfigured()) return []
-  const listings = await queryListings(limit === undefined ? { fetchAll: true } : { limit })
-  return filterPriceOutliers(await enrichListingSignals(listings))
+  return getLatestPublicListingsCached(limit)
 }
 
 export async function searchPublicListings(query: string, limit = 24): Promise<ListingPublic[]> {
@@ -542,7 +555,8 @@ function applySort(
   return query.order('published_at', { ascending: false })
 }
 
-export async function fetchPublicListingsPage(input: ListingsPageInput = {}) {
+const fetchPublicListingsPageCached = unstable_cache(
+  async (input: ListingsPageInput = {}) => {
   if (!isSupabaseConfigured()) {
     return { items: [] as ListingPublic[], total: 0, page: 1, pageSize: 24 }
   }
@@ -674,6 +688,13 @@ export async function fetchPublicListingsPage(input: ListingsPageInput = {}) {
 
    const items = filterPriceOutliers(await enrichListingSignals(normalized))
   return { items, total: Math.max(0, (count || 0) - (normalized.length - items.length)), page, pageSize }
+  },
+  ['public-listings-page'],
+  { revalidate: 30, tags: ['listings'] },
+)
+
+export function fetchPublicListingsPage(input: ListingsPageInput = {}) {
+  return fetchPublicListingsPageCached(input)
 }
 
 export type PublicSitemapListing = {
@@ -840,47 +861,48 @@ export async function getListingVehicleId(listingId: string): Promise<string | n
   return (data as { vehicle_id?: string | null }).vehicle_id || null
 }
 
-export async function getSellerInfo(sellerUserId: string): Promise<{
+export const getSellerInfo = unstable_cache(async (sellerUserId: string): Promise<{
   id: string
   name: string | null
   avatarUrl: string | null
   memberSince: string
   activeListings: number
   totalListings: number
-} | null> {
+} | null> => {
   if (!isSupabaseConfigured()) return null
 
   const adminClient = getSupabaseAdminClient()
   const serverClient = getSupabaseServerClient()
 
-  let user: { id: string; email: string; created_at: string; user_metadata: Record<string, unknown> | null } | null = null
+  // As três leituras são independentes: disparam juntas.
+  const [authResult, profileResult, listingsResult] = await Promise.all([
+    adminClient
+      ? adminClient.auth.admin.getUserById(sellerUserId)
+      : Promise.resolve({ data: { user: null } } as { data: { user: null } }),
+    serverClient
+      .from('users')
+      .select('full_name, avatar_url')
+      .eq('id', sellerUserId)
+      .maybeSingle(),
+    serverClient
+      .from('vehicle_listings_public')
+      .select('id, status, created_at')
+      .eq('user_id', sellerUserId),
+  ])
 
-  // Try admin client for auth user data
-  if (adminClient) {
-    const authResult = await adminClient.auth.admin.getUserById(sellerUserId)
-    if (authResult.data?.user) {
-      user = {
-        id: authResult.data.user.id,
-        email: authResult.data.user.email || '',
-        created_at: authResult.data.user.created_at,
-        user_metadata: authResult.data.user.user_metadata as Record<string, unknown> | null,
-      }
+  let user: { id: string; email: string; created_at: string; user_metadata: Record<string, unknown> | null } | null = null
+  if (authResult.data?.user) {
+    user = {
+      id: authResult.data.user.id,
+      email: authResult.data.user.email || '',
+      created_at: authResult.data.user.created_at,
+      user_metadata: authResult.data.user.user_metadata as Record<string, unknown> | null,
     }
   }
 
-  // Get profile from users table (public read policy allows this)
-  const { data: profileRow } = await serverClient
-    .from('users')
-    .select('full_name, avatar_url')
-    .eq('id', sellerUserId)
-    .maybeSingle()
+  const profileRow = profileResult.data
   const profileFullName = profileRow?.full_name || null
   const profileAvatarUrl = profileRow?.avatar_url || null
-
-  const listingsResult = await serverClient
-    .from('vehicle_listings_public')
-    .select('id, status, created_at')
-    .eq('user_id', sellerUserId)
 
   const listingsStats = listingsResult.data || []
 
@@ -916,9 +938,9 @@ export async function getSellerInfo(sellerUserId: string): Promise<{
     activeListings,
     totalListings,
   }
-}
+}, ['seller-info'], { revalidate: 300, tags: ['sellers'] })
 
-export async function getFilterOptions() {
+const getFilterOptionsCached = unstable_cache(async () => {
   if (!isSupabaseConfigured()) return null
 
   const supabase = getSupabaseServerClient()
@@ -957,6 +979,10 @@ export async function getFilterOptions() {
     bodyTypes: normalizedDistinct(bodyTypesData || [], 'body_type', normalizeBodyType),
     optionalItems: distinctOptionals
   }
+}, ['filter-options'], { revalidate: 300, tags: ['listings'] })
+
+export function getFilterOptions() {
+  return getFilterOptionsCached()
 }
 
 export async function getMonthlyViews(): Promise<{ label: string; value: number }[]> {

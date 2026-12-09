@@ -26,8 +26,19 @@ const fontHeading = Anton({
   display: 'swap',
 })
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.carbi.com.br'),
+// As fotos dos anúncios saem direto do Supabase: abrir o TCP/TLS antes do
+// primeiro card evita atraso de conexão no LCP e na grade.
+const supabaseOrigin = (() => {
+  const value = process.env.NEXT_PUBLIC_SUPABASE_URL
+  if (!value) return null
+  try {
+    return new URL(value).origin
+  } catch {
+    return null
+  }
+})()
+
+export const metadata: Metadata = {  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.carbi.com.br'),
   title: {
     default: 'Carbi | anunciar carros grátis e comprar seminovos',
     template: '%s | Carbi',
@@ -69,6 +80,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR" className={cn(fontHeading.variable, fontSans.variable, "font-sans")}>
+      {supabaseOrigin ? <link rel="preconnect" href={supabaseOrigin} crossOrigin="anonymous" /> : null}
       <body className={fontSans.className}>
         <RouteLoader />
         <GoogleAnalytics />
