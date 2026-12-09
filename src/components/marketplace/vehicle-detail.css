@@ -1542,3 +1542,30 @@ main.vehicle-detail-page {
     padding: 16px 16px 10px;
   }
 }
+
+/* Sessões do detalhe sem painel: fundo transparente separadas por fio. */
+.vehicle-detail-page .fingen-detail-page {
+  background: #ffffff;
+}
+
+.vehicle-detail-page .fingen-detail-rest {
+  gap: 0;
+}
+
+.vehicle-detail-page .fingen-detail-rest > .fingen-detail-card,
+.vehicle-detail-page .fingen-detail-rest > .fingen-detail-card-dark,
+.vehicle-detail-page .fingen-detail-rest > .fipe-history-card {
+  border: 0;
+  border-top: 1px solid rgba(17, 17, 16, 0.09);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 28px 0;
+}
+
+.vehicle-detail-page .fingen-detail-rest > .fingen-detail-report--full {
+  border: 0;
+  border-top: 1px solid rgba(17, 17, 16, 0.09);
+  background: transparent;
+  padding: 20px 0 28px;
+}
