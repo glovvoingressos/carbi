@@ -1909,3 +1909,33 @@
     font-size: 1rem;
   }
 }
+
+/* ── Detalhe do caminhão: remove o lima/âmbar restante ─────── */
+.truck-site .vehicle-detail-page .fingen-detail-price-card,
+.truck-site .vehicle-detail-page .fingen-detail-card,
+.truck-site .vehicle-detail-page .fingen-detail-card-dark,
+.truck-site .vehicle-detail-page .fingen-detail-similar-card {
+  background: #f9f9f9;
+}
+
+.truck-site .vehicle-detail-page .ref-ad-thumb.active {
+  border-color: #111110;
+}
+
+.truck-site .vehicle-detail-page .fingen-detail-price-badge.is-good,
+.truck-site .vehicle-detail-page .fingen-detail-price-badge.is-bad,
+.truck-site .vehicle-detail-page .fingen-detail-dark-badge.success,
+.truck-site .vehicle-detail-page .fingen-detail-dark-diff .positive {
+  background: #f2f2ef;
+  color: #111110;
+}
+
+.truck-site .vehicle-detail-page .fingen-detail-dark-diff .negative {
+  background: #fdf6f5;
+  color: #8a2d22;
+}
+
+.truck-site .vehicle-detail-page .fingen-detail-optional-item svg,
+.truck-site .vehicle-detail-page .fingen-detail-safety-item svg {
+  color: #111110;
+}
