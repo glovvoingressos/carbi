@@ -1252,9 +1252,9 @@ body:has(#editorial-home) .page-shell {
   line-height: 1.15;
 }
 
-.e-ad-meta {
+#editorial-home .e-ad-meta {
   margin: 0;
-  color: #8a8a86;
+  color: #6b6b68;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
   letter-spacing: 0.01em;
@@ -1766,15 +1766,6 @@ body:has(#editorial-home) .page-shell {
   text-transform: lowercase;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-}
-
-.e-ad-media > .e-ad-badge--good::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: var(--e-ink);
 }
 
 /* Faixa de caminhões */
