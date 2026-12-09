@@ -1,8 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { motion } from 'motion/react'
 import { Loader2, TrendingDown } from 'lucide-react'
 import { formatBRL } from '@/data/cars'
+import AnimatedContent from '@/components/react-bits/AnimatedContent'
+import CountUp from '@/components/react-bits/CountUp'
 
 interface Props {
   brand: string
@@ -69,11 +72,19 @@ export default function FipeHistoryChart({ brand, model, version, year, currentF
       </div>
 
       {data.length > 0 ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
+        <AnimatedContent
+          className="fipe-history-stack"
+          distance={16}
+          duration={0.7}
+          stagger={0.08}
+          threshold={0.15}
+          style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}
+        >
           {data.map((d, i) => {
             const isLatest = i === data.length - 1
             const pct = ((d.priceNum - minPrice) / range) * 100
             const barPct = 20 + (pct / 100) * 60
+            const barWidth = barPct + 20
             const barColor = barPct >= 70 ? '#3f3f3c' : barPct >= 50 ? '#6b6b68' : '#8a8a86'
 
             return (
@@ -94,11 +105,14 @@ export default function FipeHistoryChart({ brand, model, version, year, currentF
                   borderRadius: 'var(--fipe-radius, 6px)',
                   overflow: 'hidden',
                 }}>
-                  <div
+                  <motion.div
                     className="fipe-chart-bar"
+                    initial={{ width: '0%' }}
+                    whileInView={{ width: `${barWidth}%` }}
+                    viewport={{ once: true, amount: 0.5 }}
+                    transition={{ duration: 0.9, delay: 0.12 + i * 0.09, ease: [0.22, 1, 0.36, 1] }}
                     style={{
                       height: '100%',
-                      width: `${barPct + 20}%`,
                       background: `linear-gradient(90deg, ${isLatest ? '#111110' : barColor}, ${isLatest ? '#000000' : barColor})`,
                       borderRadius: 'var(--fipe-radius, 6px)',
                       display: 'flex',
@@ -106,7 +120,6 @@ export default function FipeHistoryChart({ brand, model, version, year, currentF
                       justifyContent: 'flex-end',
                       paddingRight: 10,
                       opacity: isLatest ? 1 : 0.85,
-                      animationDelay: `${i * 0.1}s`,
                     }}
                   >
                     <span style={{
@@ -114,9 +127,16 @@ export default function FipeHistoryChart({ brand, model, version, year, currentF
                       fontWeight: 700,
                       color: isLatest ? 'var(--fipe-bar-text-latest, #1A1A1A)' : 'var(--fipe-bar-text, #fff)',
                     }}>
-                      {d.price}
+                      <CountUp
+                        to={d.priceNum}
+                        duration={0.9}
+                        delay={0.18 + i * 0.09}
+                        prefix="R$ "
+                        separator="."
+                        suffix=",00"
+                      />
                     </span>
-                  </div>
+                  </motion.div>
                 </div>
               </div>
             )
@@ -136,7 +156,7 @@ export default function FipeHistoryChart({ brand, model, version, year, currentF
             <TrendingDown size={14} />
             Variação de {formatBRL(minPrice)} a {formatBRL(maxPrice)}
           </div>
-        </div>
+        </AnimatedContent>
       ) : (
         <div style={{
           display: 'flex',
@@ -151,14 +171,6 @@ export default function FipeHistoryChart({ brand, model, version, year, currentF
         </div>
       )}
 
-      <style>{`
-        .fipe-chart-bar {
-          animation: fipeBarGrow 0.7s ease-out both;
-        }
-        @keyframes fipeBarGrow {
-          from { width: 0 !important; }
-        }
-      `}</style>
     </section>
   )
 }
