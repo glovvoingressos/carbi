@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowDown, ArrowRight } from 'lucide-react'
+import { ArrowDown, ArrowRight, BadgeCheck, Camera, ClipboardCheck } from 'lucide-react'
 import { heroFont } from '@/components/home/home-font'
 import PlateBannerLookup from '@/components/marketplace/PlateBannerLookup'
 import './announcement-landing.css'
@@ -9,14 +9,17 @@ const benefits = [
   {
     title: 'Grátis',
     description: 'plano padrão, até 5 anúncios ativos por conta',
+    icon: BadgeCheck,
   },
   {
     title: 'Até 10 fotos',
     description: 'para mostrar os detalhes',
+    icon: Camera,
   },
   {
     title: 'Você revisa',
     description: 'antes de enviar',
+    icon: ClipboardCheck,
   },
 ]
 
@@ -58,22 +61,30 @@ export default function AnnouncementLanding() {
     <div className={`announce-page ${heroFont.variable}`}>
       <div className="announce-page__frame">
         <section className="announce-hero" aria-labelledby="announce-title">
-          <div className="announce-hero__image" aria-hidden="true">
-            <Image
-              src="/assets/cars/anunciar-carro-hero-user-provided.webp"
-              alt=""
-              fill
-              priority
-              sizes="(max-width: 760px) 100vw, 96vw"
-            />
+          <div className="announce-hero__copy">
+            <p className="announce-eyebrow">anunciar carro — grátis</p>
+            <h1 id="announce-title">
+              Seu carro, pronto<br />para novas mãos.
+            </h1>
+            <p className="announce-hero__sub">
+              Comece pela placa, complete os detalhes e revise tudo antes de publicar.
+            </p>
+            <div className="announce-hero__row">
+              <Link className="announce-underline-link" href="#plate-premium-input">
+                Começar anúncio <ArrowDown aria-hidden="true" size={17} />
+              </Link>
+              <span className="announce-note">até 10 fotos · revisão antes de publicar</span>
+            </div>
           </div>
 
-          <div className="announce-hero__copy">
-            <h1 id="announce-title">Seu carro, pronto para chegar a novas mãos.</h1>
-            <p>Comece pela placa, complete os detalhes e revise tudo antes de publicar.</p>
-            <Link className="announce-hero__link" href="#plate-premium-input">
-              Começar anúncio <ArrowDown aria-hidden="true" size={18} />
-            </Link>
+          <div className="announce-hero__image">
+            <Image
+              src="/assets/cars/anunciar-carro-hero-user-provided.webp"
+              alt="Carro pronto para ser anunciado"
+              fill
+              priority
+              sizes="(max-width: 1400px) 100vw, 1400px"
+            />
           </div>
         </section>
 
@@ -82,8 +93,11 @@ export default function AnnouncementLanding() {
         </div>
 
         <section className="announce-benefits" aria-label="Benefícios para anunciar">
-          {benefits.map(({ title, description }, index) => (
-            <article className={`announce-benefit announce-benefit--${index + 1}`} key={title}>
+          {benefits.map(({ title, description, icon: Icon }) => (
+            <article className="announce-benefit" key={title}>
+              <span className="announce-benefit__icon" aria-hidden="true">
+                <Icon size={20} strokeWidth={1.5} />
+              </span>
               <div>
                 <h2>{title}</h2>
                 <p>{description}</p>

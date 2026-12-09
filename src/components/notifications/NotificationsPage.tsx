@@ -12,12 +12,12 @@ interface Notification {
 }
 
 const TYPE_CONFIG: Record<string, { icon: React.ReactNode; colorClass: string; bgClass: string }> = {
-  message:           { icon: <MessageCircle size={18} />, colorClass: 'text-blue-600',   bgClass: 'bg-blue-100' },
-  offer:             { icon: <Tag size={18} />,           colorClass: 'text-[#16855C]',  bgClass: 'bg-[#16855C]/10' },
-  listing_published: { icon: <Car size={18} />,           colorClass: 'text-[#F59E0B]', bgClass: 'bg-[#F59E0B]/10' },
-  listing_removed:   { icon: <Car size={18} />,           colorClass: 'text-[#DC2626]',    bgClass: 'bg-[#DC2626]/10' },
+  message:           { icon: <MessageCircle size={18} />, colorClass: 'text-[#111110]', bgClass: 'bg-[#F2F2EF]' },
+  offer:             { icon: <Tag size={18} />,           colorClass: 'text-[#111110]', bgClass: 'bg-[#F2F2EF]' },
+  listing_published: { icon: <Car size={18} />,           colorClass: 'text-[#111110]', bgClass: 'bg-[#F2F2EF]' },
+  listing_removed:   { icon: <Car size={18} />,           colorClass: 'text-[#111110]', bgClass: 'bg-[#F2F2EF]' },
 }
-const DEFAULT_TYPE = { icon: <Settings size={18} />, colorClass: 'text-gray-500', bgClass: 'bg-gray-100' } as const
+const DEFAULT_TYPE = { icon: <Settings size={18} />, colorClass: 'text-[#111110]', bgClass: 'bg-[#F2F2EF]' } as const
 
 function relativeTime(dateStr: string) {
   const diff = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000)
@@ -30,12 +30,12 @@ function relativeTime(dateStr: string) {
 
 function NotificationSkeleton() {
   return (
-    <div className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-gray-100 animate-pulse">
-      <div className="w-12 h-12 rounded-xl bg-gray-100" />
+    <div className="flex items-start gap-4 p-5 rounded-none bg-[#F7F7F4] border border-[#E9E9E4] animate-pulse">
+      <div className="w-12 h-12 rounded-none bg-[#F2F2EF]" />
       <div className="flex-1 space-y-3">
-        <div className="h-4 bg-gray-100 rounded w-3/4" />
-        <div className="h-3 bg-gray-100 rounded w-full" />
-        <div className="h-3 bg-gray-100 rounded w-1/4" />
+        <div className="h-4 bg-[#F2F2EF] rounded w-3/4" />
+        <div className="h-3 bg-[#F2F2EF] rounded w-full" />
+        <div className="h-3 bg-[#F2F2EF] rounded w-1/4" />
       </div>
     </div>
   )
@@ -44,7 +44,7 @@ function NotificationSkeleton() {
 function EmptyState() {
   return (
     <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="flex flex-col items-center justify-center py-20 text-center">
-      <div className="w-24 h-24 rounded-2xl bg-[#F8F9FA] flex items-center justify-center mb-6">
+      <div className="w-24 h-24 rounded-none bg-[#F2F2EF] flex items-center justify-center mb-6">
         <Inbox size={40} className="text-gray-300" />
       </div>
       <h3 className="text-[14px] md:text-[15px] font-bold text-[#1A1A1A] mb-2">Nenhuma notificação</h3>
@@ -111,7 +111,7 @@ export default function NotificationsPage() {
 
   if (!ready) return (
     <div className="space-y-6 text-[14px] md:text-[15px]">
-      <div className="h-10 bg-gray-100 rounded-2xl animate-pulse w-48" />
+      <div className="h-10 bg-[#F2F2EF] rounded-none animate-pulse w-48" />
       <div className="space-y-3">
         {[1, 2, 3, 4, 5].map((i) => <NotificationSkeleton key={i} />)}
       </div>
@@ -122,7 +122,7 @@ export default function NotificationsPage() {
   const unreadCount = notifications.filter(n => !n.read).length
 
   return (
-    <div className="space-y-6">
+    <div className="account-editorial space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -132,7 +132,7 @@ export default function NotificationsPage() {
           </p>
         </div>
         {unreadCount > 0 && (
-          <button onClick={markAllRead} disabled={markingAll} className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[#1A1A1A] bg-[#D4F576] hover:bg-[#C8E64E] transition-colors shadow-sm">
+          <button onClick={markAllRead} disabled={markingAll} className="flex items-center gap-2 px-5 py-2.5 rounded-none text-sm font-semibold text-[#1A1A1A] bg-[#D4F576] hover:bg-[#C8E64E] transition-colors shadow-sm">
             {markingAll ? <Loader2 size={16} className="animate-spin" /> : <CheckCheck size={16} />}
             Marcar como lidas
           </button>
@@ -160,11 +160,11 @@ export default function NotificationsPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     onClick={() => { if (!read) markRead(n.id); if (n.link) window.location.href = n.link }}
-                    className={`w-full text-left flex items-start gap-5 p-5 rounded-2xl border transition-all cursor-pointer ${
-                      read ? 'bg-white border-gray-100 hover:border-gray-200 hover:shadow-sm' : 'bg-[#D4F576]/5 border-[#D4F576]/30'
+                    className={`w-full text-left flex items-start gap-5 p-5 rounded-none border transition-all cursor-pointer ${
+                      read ? 'bg-[#F7F7F4] border-[#E9E9E4] hover:border-[#c9c9c2]' : 'bg-[#F7F7F4] border-[#111110]/20'
                     }`}
                   >
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${cfg.bgClass} ${cfg.colorClass}`}>
+                    <div className={`w-12 h-12 rounded-none flex items-center justify-center shrink-0 ${cfg.bgClass} ${cfg.colorClass}`}>
                       {cfg.icon}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -172,7 +172,7 @@ export default function NotificationsPage() {
                         <p className={`text-[14px] md:text-[15px] leading-snug ${read ? 'font-medium text-gray-600' : 'font-bold text-[#1A1A1A]'}`}>
                           {n.title}
                         </p>
-                        {!read && <span className="w-3 h-3 rounded-full bg-[#D4F576] shrink-0 mt-1.5" />}
+                        {!read && <span className="w-3 h-3 rounded-full bg-[#111110] shrink-0 mt-1.5" />}
                       </div>
                       {n.body && (
                         <p className="text-sm text-gray-500 mt-1.5 leading-relaxed line-clamp-2">{n.body}</p>

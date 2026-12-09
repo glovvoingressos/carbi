@@ -145,3 +145,212 @@
   .member-shell .mp-settings *,
   .member-shell .mp-skeleton { animation: none; transition: none; }
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   Perfil e configurações no sistema editorial da home
+   ═══════════════════════════════════════════════════════════════ */
+
+.member-shell .mp-profile,
+.member-shell .mp-settings,
+.member-shell .mp-stack {
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.member-shell .mp-profile ::selection,
+.member-shell .mp-settings ::selection {
+  background: #e9e9e4;
+  color: #111110;
+}
+
+.member-shell .mp-surface {
+  border: 1px solid rgba(17, 17, 16, 0.09);
+  border-radius: 0;
+  background: #f7f7f4;
+}
+
+.member-shell .mp-panel-heading h2,
+.member-shell .mp-note h2 {
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.member-shell .mp-panel-heading p,
+.member-shell .mp-photo-copy p,
+.member-shell .mp-form-footer p,
+.member-shell .mp-helper {
+  color: #6b6b68;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.875rem;
+}
+
+.member-shell .mp-photo {
+  border-radius: 0;
+  background: #ffffff;
+}
+
+.member-shell .mp-personal-form {
+  border-top: 1px solid rgba(17, 17, 16, 0.09);
+}
+
+.member-shell .mp-field label {
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.member-shell .mp-input {
+  min-height: 44px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid rgba(17, 17, 16, 0.18);
+  border-radius: 0;
+  background: transparent;
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  caret-color: #111110;
+}
+
+.member-shell .mp-input:focus-visible {
+  border-color: #111110;
+  background: transparent;
+}
+
+.member-shell .mp-input[readonly] {
+  color: #6b6b68;
+  background: transparent;
+}
+
+.member-shell .mp-button {
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.member-shell .mp-button-primary {
+  background: #111110;
+  color: #ffffff;
+}
+
+.member-shell .mp-button-primary:hover:not(:disabled) {
+  background: #000000;
+}
+
+.member-shell .mp-button-secondary {
+  border: 1px solid rgba(17, 17, 16, 0.12);
+  background: transparent;
+  color: #111110;
+}
+
+.member-shell .mp-button-secondary:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.member-shell .mp-button-danger {
+  background: #b42318;
+  color: #ffffff;
+}
+
+.member-shell .mp-disclosure summary:hover {
+  background: #f2f2ef;
+}
+
+.member-shell .mp-security .mp-disclosure {
+  border-top: 1px solid rgba(17, 17, 16, 0.09);
+}
+
+.member-shell .mp-disclosure summary strong,
+.member-shell .mp-settings-row strong {
+  font-weight: 500;
+}
+
+.member-shell .mp-disclosure summary small,
+.member-shell .mp-settings-row small {
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+}
+
+.member-shell .mp-note {
+  border-radius: 0;
+  background: #f7f7f4;
+  color: #111110;
+}
+
+.member-shell .mp-note-green,
+.member-shell .mp-note-lavender {
+  background: #f7f7f4;
+  color: #111110;
+}
+
+.member-shell .mp-text-link {
+  color: #111110;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+.member-shell .mp-feedback-success,
+.member-shell .mp-feedback-error {
+  border: 1px solid rgba(17, 17, 16, 0.09);
+  border-radius: 0;
+  background: #f7f7f4;
+  color: #111110;
+}
+
+.member-shell .mp-feedback-error {
+  color: #b42318;
+}
+
+.member-shell .mp-tabs-list {
+  border-radius: 0;
+  background: #f2f2ef;
+}
+
+.member-shell .mp-tab {
+  border-radius: 0;
+  color: #6b6b68;
+}
+
+.member-shell .mp-tab[data-active] {
+  background: #111110;
+  color: #ffffff;
+}
+
+.member-shell .mp-settings-row {
+  border-top: 1px solid rgba(17, 17, 16, 0.09);
+}
+
+.member-shell .mp-settings-row:hover {
+  background: #f7f7f4;
+}
+
+.member-shell .mp-session-row {
+  border-top: 1px solid rgba(17, 17, 16, 0.09);
+}
+
+.member-shell .mp-skeleton {
+  border-radius: 0;
+  background: #ecece8;
+}
+
+.member-shell :is(.mp-button, .mp-input, .mp-reveal, .mp-tab, .mp-tab-panel, .mp-text-link, .mp-settings-row, .mp-feedback-dismiss):focus-visible,
+.member-shell .mp-disclosure summary:focus-visible {
+  outline: 2px solid #111110;
+  outline-offset: 3px;
+}

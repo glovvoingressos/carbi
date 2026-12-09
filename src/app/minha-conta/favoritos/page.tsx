@@ -27,16 +27,16 @@ export default function FavoritosPage() {
   }, [router])
 
   if (loading) return (
-    <div className="space-y-6">
-      <div className="h-10 bg-gray-100 rounded-2xl animate-pulse w-48" />
-      <div className="h-64 bg-gray-100 rounded-2xl animate-pulse" />
+    <div className="account-editorial space-y-6">
+      <div className="h-10 bg-gray-100 rounded-none animate-pulse w-48" />
+      <div className="h-64 bg-gray-100 rounded-none animate-pulse" />
     </div>
   )
   if (!user) return null
 
   return (
     <AccountLayout user={user}>
-      <div className="space-y-6">
+      <div className="account-editorial space-y-6">
         {/* Header */}
         <div>
           <h1 className="text-[14px] md:text-[15px] font-bold text-[#1A1A1A] tracking-tight">Favoritos</h1>
@@ -44,8 +44,8 @@ export default function FavoritosPage() {
         </div>
 
         {/* Empty State */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-16 text-center">
-          <div className="w-24 h-24 rounded-2xl bg-[#D4F576]/20 flex items-center justify-center mx-auto mb-6">
+        <div className="bg-[#F7F7F4] rounded-none border border-[#E9E9E4] p-16 text-center">
+          <div className="w-24 h-24 rounded-none bg-[#F2F2EF] flex items-center justify-center mx-auto mb-6">
             <Heart className="w-12 h-12 text-[#1A1A1A]" strokeWidth={1.5} />
           </div>
           <h2 className="text-[14px] md:text-[15px] font-bold text-[#1A1A1A] mb-2">Nenhum favorito ainda</h2>
@@ -54,7 +54,7 @@ export default function FavoritosPage() {
           </p>
           <Link
             href="/carros-a-venda"
-            className="inline-flex items-center gap-3 px-8 py-4 bg-[#00A36A] text-[#0A0A0A] rounded-2xl text-[14px] md:text-[15px] font-bold hover:bg-[#008E5D] transition-all shadow-lg shadow-[#00A36A]/20"
+            className="inline-flex items-center gap-3 px-8 py-4 bg-[#111110] text-white rounded-none text-[14px] md:text-[15px] font-bold hover:bg-black transition-all "
           >
             <Search className="w-5 h-5" />
             Explorar seminovos
@@ -62,11 +62,11 @@ export default function FavoritosPage() {
         </div>
 
         {/* Tips */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-6">
+        <div className="bg-[#F7F7F4] rounded-none border border-[#E9E9E4] p-6">
           <h3 className="text-[14px] md:text-[15px] font-bold text-[#1A1A1A] mb-4">Como funciona</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#D4F576]/20 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-none bg-[#F2F2EF] flex items-center justify-center shrink-0">
                 <Star className="w-5 h-5 text-[#1A1A1A]" strokeWidth={1.75} />
               </div>
               <div>
@@ -75,7 +75,7 @@ export default function FavoritosPage() {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#D4F576]/20 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-none bg-[#F2F2EF] flex items-center justify-center shrink-0">
                 <Sparkles className="w-5 h-5 text-[#1A1A1A]" strokeWidth={1.75} />
               </div>
               <div>
@@ -84,7 +84,7 @@ export default function FavoritosPage() {
               </div>
             </div>
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-[#D4F576]/20 flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-none bg-[#F2F2EF] flex items-center justify-center shrink-0">
                 <Heart className="w-5 h-5 text-[#1A1A1A]" strokeWidth={1.75} />
               </div>
               <div>

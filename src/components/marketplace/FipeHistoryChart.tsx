@@ -74,7 +74,7 @@ export default function FipeHistoryChart({ brand, model, version, year, currentF
             const isLatest = i === data.length - 1
             const pct = ((d.priceNum - minPrice) / range) * 100
             const barPct = 20 + (pct / 100) * 60
-            const barColor = barPct >= 70 ? '#D4F576' : barPct >= 50 ? '#16855C' : '#146B4A'
+            const barColor = barPct >= 70 ? '#3f3f3c' : barPct >= 50 ? '#6b6b68' : '#8a8a86'
 
             return (
               <div key={d.month} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -99,7 +99,7 @@ export default function FipeHistoryChart({ brand, model, version, year, currentF
                     style={{
                       height: '100%',
                       width: `${barPct + 20}%`,
-                      background: `linear-gradient(90deg, ${isLatest ? '#D4F576' : barColor}, ${isLatest ? '#E8FF7A' : barColor})`,
+                      background: `linear-gradient(90deg, ${isLatest ? '#111110' : barColor}, ${isLatest ? '#000000' : barColor})`,
                       borderRadius: 'var(--fipe-radius, 6px)',
                       display: 'flex',
                       alignItems: 'center',
