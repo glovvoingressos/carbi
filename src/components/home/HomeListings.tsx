@@ -208,6 +208,7 @@ export default function HomeListings({ listings, fetchError = false, emptyMessag
                   year={listing.year_model}
                   imageUrls={imageUrls}
                   alt={`${listing.brand} ${listing.model} ${listing.year_model}`}
+                  width={800}
                 />
               </div>
               <div className="cb-listing-card-body">

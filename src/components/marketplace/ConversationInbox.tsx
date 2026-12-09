@@ -38,7 +38,7 @@ const formatTime = (iso: string) => new Date(iso).toLocaleTimeString('pt-BR', { 
 const ease = [0.23, 1, 0.32, 1] as const
 
 function ConversationThumb({ images, title, className }: { images?: Array<{ url: string }> | null; title: string; className?: string }) {
-  const url = getCarImageCandidates([images?.[0]?.url || null])[0]
+  const url = getCarImageCandidates([images?.[0]?.url || null], 240)[0]
   return (
     <div className={`overflow-hidden bg-[#eeeeec] flex items-center justify-center shrink-0 ${className ?? 'w-14 h-14 rounded-2xl'}`}>
       {url ? (

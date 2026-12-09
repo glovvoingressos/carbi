@@ -120,6 +120,7 @@ export default function BuscasPage() {
                                   imageUrls={[l.image]}
                                   alt={`${l.brand} ${l.model} ${l.year_model}`}
                                   className="h-full w-full object-cover"
+                                  width={320}
                                 />
                               ) : (
                                 <div className="flex h-full w-full items-center justify-center text-[#857C6B]"><Car size={24} strokeWidth={1.25} /></div>

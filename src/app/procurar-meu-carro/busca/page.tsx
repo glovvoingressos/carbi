@@ -89,6 +89,7 @@ export default async function BuscaPage({ searchParams }: { searchParams: Promis
                       imageUrls={l.image ? [l.image] : []}
                       alt={`${l.brand} ${l.model} ${l.year_model}`}
                       className="h-full w-full object-cover"
+                      width={800}
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center bg-[#EDEBE6] text-[#857C6B]">

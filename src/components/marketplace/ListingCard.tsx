@@ -30,6 +30,7 @@ export default function ListingCard({ listing, priority = false, index = 0 }: { 
           alt={listing.title}
           className="absolute inset-0 w-full h-full object-cover"
           priority={priority}
+          width={800}
         />
         {isBelowFipe && (
           <span className="cbi-card-badge">

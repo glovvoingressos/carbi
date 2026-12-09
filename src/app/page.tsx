@@ -166,7 +166,7 @@ export default async function HomePage() {
                   imageUrls={heroImageUrls}
                   alt={`${heroListing.brand} ${heroListing.model} ${heroListing.year_model}`}
                   sizes="(max-width: 900px) 100vw, 62vw"
-                  
+                  width={1600}
                 />
               </div>
 

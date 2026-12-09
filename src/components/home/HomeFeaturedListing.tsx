@@ -76,6 +76,7 @@ export default function HomeFeaturedListing({ listing }: HomeFeaturedListingProp
               alt={listing.imageAlt}
               sizes="(max-width: 767px) 100vw, 50vw"
               className="hf-image"
+              width={1200}
             />
             <span className="hf-status">{sourceLabel}</span>
           </div>

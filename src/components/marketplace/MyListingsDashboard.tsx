@@ -177,7 +177,7 @@ function ListingCard({ listing, isSelected, onSelect }: { listing: DashboardList
     >
       <div className="flex gap-3">
         <div className="h-12 w-16 shrink-0 overflow-hidden rounded-[12px] bg-[#eeeeec]">
-          <MarketplaceListingImage brand={listing.brand} model={listing.model} year={listing.year_model} imageUrls={listing.images?.map((img) => img.public_url) || []} alt={listing.title} className="h-full w-full object-cover" />
+          <MarketplaceListingImage brand={listing.brand} model={listing.model} year={listing.year_model} imageUrls={listing.images?.map((img) => img.public_url) || []} alt={listing.title} className="h-full w-full object-cover" width={240} />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">

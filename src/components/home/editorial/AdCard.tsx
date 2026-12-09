@@ -22,6 +22,7 @@ export default function AdCard({ listing }: { listing: ListingPublic }) {
           year={listing.year_model}
           imageUrls={imageUrls}
           alt={`${listing.brand} ${listing.model} ${listing.year_model}`}
+          width={800}
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
         />
         <span className="e-ad-badge">{listing.year_model}</span>

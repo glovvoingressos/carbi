@@ -387,6 +387,7 @@ export default function VehicleDetailView({
                     imageUrls={item.images?.map((image) => image.url) || []}
                     alt={item.title}
                     className="h-full w-full object-cover"
+                    width={800}
                   />
                 </div>
                 <div className="fingen-detail-similar-body">

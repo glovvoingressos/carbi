@@ -103,6 +103,7 @@ export default function HomeTrucksCarousel({ listings }: HomeTrucksCarouselProps
                     year={listing.year_model}
                     imageUrls={listing.images?.map((img) => img.url) || []}
                     alt={`${listing.brand} ${listing.model} ${listing.year_model}`}
+                    width={800}
                   />
                 </div>
                 <div className="cb-listing-card-body">
