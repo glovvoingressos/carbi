@@ -6,7 +6,6 @@ import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight3, CloseCircle, Menu, Notification, User } from 'iconsax-react'
 import { IconsaxIcon } from '@/components/ui/iconsax-icon'
-import { getSupabaseBrowserClient, isSupabaseBrowserConfigured } from '@/lib/supabase-browser'
 import AnimatedNavLogo from '@/components/ui/AnimatedNavLogo'
 
 const LINKS = [
@@ -128,22 +127,44 @@ export default function Navbar() {
 
   // Auth state
   useEffect(() => {
-    if (!isSupabaseBrowserConfigured()) return
-    const supabase = getSupabaseBrowserClient()
+    let cancelled = false
+    let unsubscribe: (() => void) | undefined
+    let raf = 0
 
-    const checkAuth = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
-      setIsAuth(!!session)
-      if (session?.access_token) fetchUnreadCount(session.access_token)
-    }
-    checkAuth()
+    // Um frame depois da hidratação o DOM do servidor já está completo, então
+    // dá para saber se a página usa navegação editorial (e esconde este navbar).
+    // Só então vale baixar o cliente do Supabase e checar sessão.
+    raf = requestAnimationFrame(() => {
+      if (cancelled || document.querySelector('.editorial-mode')) return
 
-    const { data } = supabase.auth.onAuthStateChange((_event: string, updated: { access_token?: string } | null) => {
-      setIsAuth(!!updated)
-      if (updated?.access_token) fetchUnreadCount(updated.access_token)
-      else setUnreadCount(0)
+      ;(async () => {
+        const { getSupabaseBrowserClient, isSupabaseBrowserConfigured } = await import('@/lib/supabase-browser')
+        if (cancelled || !isSupabaseBrowserConfigured()) return
+
+        const supabase = getSupabaseBrowserClient()
+
+        const checkAuth = async () => {
+          const { data: { session } } = await supabase.auth.getSession()
+          if (cancelled) return
+          setIsAuth(!!session)
+          if (session?.access_token) fetchUnreadCount(session.access_token)
+        }
+        await checkAuth()
+
+        const { data } = supabase.auth.onAuthStateChange((_event: string, updated: { access_token?: string } | null) => {
+          setIsAuth(!!updated)
+          if (updated?.access_token) fetchUnreadCount(updated.access_token)
+          else setUnreadCount(0)
+        })
+        unsubscribe = () => data.subscription.unsubscribe()
+      })()
     })
-    return () => data.subscription.unsubscribe()
+
+    return () => {
+      cancelled = true
+      cancelAnimationFrame(raf)
+      unsubscribe?.()
+    }
   }, [])
 
   const isActive = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(href))
