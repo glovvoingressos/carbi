@@ -499,8 +499,8 @@
 }
 
 .truck-site .vehicle-detail-page .btn.btn-primary:hover {
-  background: var(--tk-amber);
-  color: var(--tk-ink);
+  background: #000000;
+  color: #ffffff;
 }
 
 .truck-site .vehicle-detail-page .ref-ad-thumb.active {
@@ -1230,14 +1230,14 @@
 }
 
 /* Catálogo de caminhões na direção editorial Carbi */
-.truck-site { --tk-amber: #d4f576; --tk-amber-dark: #52671a; --tk-steel: #f2f3f4; --tk-ink: #151515; }
-.truck-site .cbi-page { background: #eee; }
+.truck-site { --tk-amber: #111110; --tk-amber-dark: #111110; --tk-steel: #ffffff; --tk-ink: #111110; }
+.truck-site .cbi-page { background: #ffffff; }
 .truck-site .cbi-hero { background: transparent; }
 .truck-site .cbi-hero::after { display: none; }
 .truck-site .cbi-hero-title { font-family: var(--font-heading), sans-serif; font-size: clamp(48px,7vw,84px); font-weight: 400; text-transform: uppercase; }
 .truck-site .cbi-hero-title em { color: inherit; font-style: normal; }
-.truck-site .cbi-panel, .truck-site .cbi-card { background: #fff; border: 1px solid #e6e6e6; border-radius: 20px; }
-.truck-site .cbi-card-media { margin: 8px 8px 0; border-radius: 14px; overflow: hidden; }
+.truck-site .cbi-panel, .truck-site .cbi-card { background: #fff; border: 0; border-radius: 0; }
+.truck-site .cbi-card-media { margin: 0; border-radius: 0; overflow: hidden; }
 .truck-site .cbi-card-title { font-family: var(--font-heading), sans-serif; font-weight: 400; font-size: 24px; text-transform: uppercase; }
 .truck-site .cbi-search input, .truck-site .cbi-select { background: #fff; border: 1px solid #e1e1e1; border-radius: 14px; }
 @media (min-width: 1024px) { .truck-site .cbi-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; } }

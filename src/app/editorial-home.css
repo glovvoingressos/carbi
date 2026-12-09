@@ -12,7 +12,7 @@
   --e-faint: #6f6f6a;
   --e-line: rgba(17, 17, 16, 0.09);
   --e-line-strong: rgba(17, 17, 16, 0.2);
-  --e-accent: #d4f576;
+  --e-accent: #111110;
   --e-panel: #f9f9f9;
   --e-font: var(--font-sans), system-ui, sans-serif;
   --e-r: 28px;
@@ -344,6 +344,18 @@ body:has(.editorial-mode) .page-shell {
   object-position: center 56%;
 }
 
+.e-hero-image-zoom {
+  position: absolute;
+  inset: 0;
+  transform-origin: center 55%;
+  will-change: transform;
+}
+
+.e-hero-image-zoom img {
+  object-fit: cover;
+  object-position: center 56%;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .e-display-line > span {
     transform: translateY(110%);
@@ -409,6 +421,12 @@ body:has(.editorial-mode) .page-shell {
 
 .e-btn:hover svg {
   transform: translate(2px, -2px);
+}
+
+.e-btn--hero-cta {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 0;
 }
 
 .e-btn--accent {

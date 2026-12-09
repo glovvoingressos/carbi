@@ -39,7 +39,7 @@ describe('HomePage editorial', () => {
     const page = await HomePage()
     render(page)
 
-    expect(screen.getByRole('heading', { name: /O carro certo/i })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: /Conectamos/i })).toBeTruthy()
     expect(screen.getAllByRole('link', { name: /Explorar carros/ }).some((link) => link.getAttribute('href') === '/carros-a-venda')).toBe(true)
     expect(screen.getAllByRole('link', { name: /Anunciar grátis/ }).some((link) => link.getAttribute('href') === '/anunciar-carro')).toBe(true)
     expect(screen.getByRole('heading', { name: 'Três jeitos de começar.' })).toBeTruthy()

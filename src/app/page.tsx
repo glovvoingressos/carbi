@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import Image from 'next/image'
 import { ArrowRight, ArrowUpRight, Clock, ShieldCheck } from 'lucide-react'
 
 import { getLatestPublicListings } from '@/lib/marketplace-server'
@@ -11,6 +10,7 @@ import { heroFont } from '@/components/home/home-font'
 import EditorialNav from '@/components/home/editorial/EditorialNav'
 import EditorialMotion from '@/components/home/editorial/EditorialMotion'
 import EditorialPlate from '@/components/home/editorial/EditorialPlate'
+import HeroImageZoom from '@/components/home/editorial/HeroImageZoom'
 import PathsFocus from '@/components/home/editorial/PathsFocus'
 import AdCard from '@/components/home/editorial/AdCard'
 import InventoryGrid from '@/components/home/editorial/InventoryGrid'
@@ -77,7 +77,7 @@ export default async function HomePage() {
             <BlurText
               as="span"
               className="e-blur-line"
-              text="O carro certo"
+              text="Conectamos"
               trigger="load"
               animateBy="words"
               delay={80}
@@ -88,7 +88,18 @@ export default async function HomePage() {
             <BlurText
               as="span"
               className="e-blur-line"
-              text="sem letra miúda."
+              text="compradores"
+              trigger="load"
+              animateBy="words"
+              delay={80}
+              stepDuration={0.5}
+              blur={8}
+              distance={30}
+            />
+            <BlurText
+              as="span"
+              className="e-blur-line"
+              text="e vendedores."
               trigger="load"
               animateBy="words"
               delay={80}
@@ -99,7 +110,7 @@ export default async function HomePage() {
           </h1>
 
           <TextScramble className="e-hero-lead">
-            {'Carros usados com preço claro, FIPE na mesa e conversa direta com quem vende. Sem intermediário e sem expor seu telefone.'}
+            {'Carros usados com preço claro, FIPE na mesa e conversa direta entre quem compra e quem vende. Sem intermediário e sem expor seu telefone.'}
           </TextScramble>
 
           <div className="e-hero-row">
@@ -110,7 +121,7 @@ export default async function HomePage() {
                   <ArrowUpRight size={16} aria-hidden="true" />
                 </Link>
               </Magnet>
-              <Link href="/anunciar-carro" className="e-underline-link e-underline-link--muted">
+              <Link href="/anunciar-carro" className="e-btn e-btn--hero-cta">
                 Anunciar grátis
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
@@ -122,15 +133,10 @@ export default async function HomePage() {
           </div>
           </div>
 
-          <div className="e-hero-image">
-            <Image
-              src="/images/hero-editorial-range-rover.jpg"
-              alt="Range Rover branco em estúdio claro"
-              fill
-              priority
-              sizes="(max-width: 1400px) 100vw, 1400px"
-            />
-          </div>
+          <HeroImageZoom
+            src="/images/hero-editorial-range-rover.jpg"
+            alt="Range Rover branco em estúdio claro"
+          />
         </section>
 
         {/* PLACA */}
@@ -294,7 +300,7 @@ export default async function HomePage() {
         {/* CTA */}
         <section className="e-cta" data-reveal>
           <span className="e-pill">Comece agora</span>
-          <h2>O próximo carro <span className="e-lime">começa com uma boa conversa.</span></h2>
+          <h2>O próximo carro começa com uma boa conversa.</h2>
           <div className="e-actions">
             <Link href="/anunciar-carro" className="e-btn e-btn--accent">
               Anunciar meu carro

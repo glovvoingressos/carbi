@@ -1,88 +1,56 @@
 ---
 name: Carbi
-description: Marketplace moderno de seminovos com estética Fingen-inspired
+description: Marketplace editorial de seminovos com preço claro, FIPE e conversa direta
 colors:
-  primary: "#D4F576"
-  primary-hover: "#C8E64E"
-  forest: "#1A1A1A"
-  forest-hover: "#2D2D2D"
-  lavender: "#C9B8FF"
-  iris: "#5A47D1"
-  coral: "#FF6B52"
-  mint: "#39E09B"
-  marble: "#F5F5F5"
-  white: "#FFFFFF"
-  ink: "#1A1A1A"
-  text-secondary: "#3A3A3A"
-  text-tertiary: "#6F6F6F"
-  trust: "#16855C"
-  danger: "#DC2626"
-  warning: "#F59E0B"
-  background: "#F5F5F5"
-  surface: "#FFFFFF"
-  dark: "#1A1A1A"
+  ink: "#111110"
+  paper: "#FFFFFF"
+  panel: "#F9F9F9"
+  muted: "#6B6B68"
+  faint: "#8A8A86"
+  line: "rgba(17, 17, 16, 0.09)"
+  line-strong: "rgba(17, 17, 16, 0.20)"
+  fipe-below: "#1F7A4D"
+  fipe-above: "#B3261E"
 typography:
   display:
-    fontFamily: "DM Sans, system-ui, sans-serif"
-    fontSize: "clamp(36px, 8vw, 64px)"
-    fontWeight: 700
+    fontFamily: "TASA Orbiter, system-ui, sans-serif"
+    fontSize: "clamp(2.8rem, 5.2vw, 4.4rem)"
+    fontWeight: 300
+    lineHeight: 0.92
+    letterSpacing: "-0.05em"
+  headline:
+    fontFamily: "TASA Orbiter, system-ui, sans-serif"
+    fontSize: "clamp(2rem, 3.6vw, 3rem)"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "-0.045em"
+  title:
+    fontFamily: "TASA Orbiter, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 400
     lineHeight: 1.1
     letterSpacing: "-0.03em"
-  headline:
-    fontFamily: "DM Sans, system-ui, sans-serif"
-    fontSize: "clamp(28px, 6vw, 48px)"
-    fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: "-0.02em"
-  title:
-    fontFamily: "DM Sans, system-ui, sans-serif"
-    fontSize: "24px"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "-0.01em"
   body:
-    fontFamily: "DM Sans, system-ui, sans-serif"
-    fontSize: "16px"
+    fontFamily: "TASA Orbiter, system-ui, sans-serif"
+    fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.6
   label:
-    fontFamily: "Plus Jakarta Sans, DM Sans, system-ui, sans-serif"
-    fontSize: "13px"
-    fontWeight: 600
+    fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace"
+    fontSize: "0.6875rem"
+    fontWeight: 400
     lineHeight: 1.4
-    letterSpacing: "0.3px"
-  mono:
-    fontFamily: "Plus Jakarta Sans, DM Sans, system-ui, sans-serif"
-    fontSize: "13px"
-    fontWeight: 500
-  account-ui:
-    fontFamily: "DM Sans, system-ui, sans-serif"
-    fontSize: "15px"
+    letterSpacing: "0.01em"
+  accent:
+    fontFamily: "Anton, system-ui, sans-serif"
+    fontSize: "clamp(1.5rem, 2.5vw, 2rem)"
     fontWeight: 400
-    lineHeight: 1.45
-  account-mobile:
-    fontFamily: "DM Sans, system-ui, sans-serif"
-    fontSize: "14px"
-    fontWeight: 400
-    lineHeight: 1.45
-  account-helper:
-    fontFamily: "Plus Jakarta Sans, DM Sans, system-ui, sans-serif"
-    fontSize: "11px"
-    fontWeight: 500
-    lineHeight: 1.35
-  account-micro:
-    fontFamily: "Plus Jakarta Sans, DM Sans, system-ui, sans-serif"
-    fontSize: "10px"
-    fontWeight: 500
-    lineHeight: 1.3
+    lineHeight: 1
+    letterSpacing: "-0.01em"
 rounded:
-  xs: "10px"
-  sm: "14px"
-  md: "18px"
-  lg: "24px"
-  xl: "28px"
-  2xl: "32px"
-  full: "9999px"
+  surface: "0px"
+  pill: "999px"
+  circle: "50%"
 spacing:
   xs: "4px"
   sm: "8px"
@@ -91,180 +59,169 @@ spacing:
   xl: "32px"
   2xl: "48px"
   3xl: "64px"
+  section: "clamp(88px, 10vw, 140px)"
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-    padding: "12px 24px"
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.surface}"
+    padding: "0 22px"
+    height: "50px"
   button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-    padding: "12px 24px"
-  button-dark:
-    backgroundColor: "{colors.dark}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.full}"
-    padding: "12px 24px"
-  button-ghost:
+    backgroundColor: "#000000"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.surface}"
+    padding: "0 22px"
+    height: "50px"
+  link-underline:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-    padding: "12px 24px"
-    border: "1.5px solid rgba(0,0,0,0.12)"
-  search-bar:
-    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.surface}"
+    padding: "0 0 6px"
+  field:
+    backgroundColor: "transparent"
     textColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-    padding: "12px 16px"
-  card:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.xl}"
-    border: "1px solid rgba(0,0,0,0.06)"
-  card-dark:
-    backgroundColor: "{colors.dark}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.xl}"
+    rounded: "{rounded.surface}"
+    padding: "10px 0"
+  card-panel:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.surface}"
+    padding: "24px"
+  fipe-card:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.surface}"
+    padding: "24px"
+  fipe-badge-below:
+    backgroundColor: "{colors.fipe-below}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.surface}"
+    padding: "5px 10px"
+  fipe-badge-above:
+    backgroundColor: "{colors.fipe-above}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.surface}"
+    padding: "5px 10px"
 ---
 
 # Design System: Carbi
 
-## 1. Overview
+## Overview
 
-**Creative North Star: "Fintech Automotiva"**
+**Creative North Star: "A Revista de Garagem"**
 
-A Carbi combina a confiança e clareza de uma fintech com a paixão do universo automotivo. O design é inspirado no Fingen — clean, minimalista, com foco em dados e ações claras.
+A Carbi deve parecer uma revista de carros com a mesa de negociação aberta ao lado: o veículo é a história, os dados são as legendas, e o preço não esconde nada. A tela é branca, a tipografia é grande e direta, e o espaço em branco tem a mesma importância que a informação.
+
+A interface é editorial, não é uma grade genérica de marketplace. Imagens ocupam área real, títulos aparecem em TASA, rótulos pequenos usam monoespaçada e cada seção é separada por espaço e fios finos, não por cartões arredondados. O preto é a ação; o verde e o vermelho existem apenas para dizer se o anúncio está abaixo ou acima da FIPE.
 
 **Key Characteristics:**
-- Mobile-first com bottom navigation
-- Balance card com número grande e badge de mudança
-- Quick actions com ícones circulares
-- CTA button escuro com ícone chartreuse
-- Cards com Glare Card effect (hover tracking)
-- Grid pattern sutil no hero
-- Dark cards para dados e estatísticas
+- Branco como base, tinta `#111110` como voz, painel `#F9F9F9` como superfície de apoio.
+- Zero cantos arredondados em superfícies, botões, campos e cartões.
+- Nenhum lima, nenhum gradiente decorativo, nenhuma sombra de card.
+- Imagens grandes, tipografia TASA e legendas em monoespaçada minúscula.
+- Verde e vermelho são semânticos e exclusivos da comparação FIPE.
 
-## 2. Colors
+## Colors
+
+A paleta é quase toda neutra. O contraste vem da escala de cinzas e da imagem; a cor entra somente quando o dado exige uma leitura rápida.
 
 ### Primary
-- **Chartreuse** (#D4F576): Acento principal. CTAs, badges, indicadores positivos.
-- **Chartreuse Hover** (#C8E64E): Estado hover do acento.
-
-### Dark
-- **Ink/Dark** (#1A1A1A): Texto principal, fundos escuros, CTA buttons.
-- **Hover** (#2D2D2D): Estado hover de elementos escuros.
-
-### Secondary
-- **Lavender** (#C9B8FF): Cards de features, badges de estado.
-- **Iris** (#5A47D1): Links, ícones interativos.
-
-### Semantic
-- **Trust** (#16855C): Status verificado, indicadores positivos.
-- **Coral** (#FF6B52): Alertas, badges "abaixo da FIPE".
+- **Tinta Carbi** (`#111110`): títulos, texto principal, botões, fios fortes e foco. É a cor de ação e de leitura.
+- **Papel** (`#FFFFFF`): fundo de página, cards de anúncio, formulários e áreas de respiro.
 
 ### Neutral
-- **Background** (#F5F5F5): Fundo da página.
-- **Surface** (#FFFFFF): Cards, modais.
-- **Text Secondary** (#3A3A3A): Texto secundário.
-- **Text Tertiary** (#6F6F6F): Texto terciário, labels.
+- **Painel de apoio** (`#F9F9F9`): blocos de formulário, painel de placa, card FIPE e superfícies que precisam de separação sem borda pesada.
+- **Cinza de legenda** (`#6B6B68`): texto secundário, descrições e rótulos.
+- **Cinza de apoio** (`#8A8A86`): metadados, notas e texto terciário.
+- **Fio** (`rgba(17, 17, 16, 0.09)`): divisores, bordas de 1px e guias de gráfico.
+- **Fio forte** (`rgba(17, 17, 16, 0.20)`): fios de campos, sublinhados e limites de controles.
+
+### Semantic
+- **FIPE abaixo** (`#1F7A4D`): anúncio abaixo da tabela. Texto branco sobre o selo.
+- **FIPE acima** (`#B3261E`): anúncio acima da tabela. Texto branco sobre o selo.
 
 ### Named Rules
-**The Chartreuse Rule.** Acento chartreuse em ≤10% da tela. Sua raridade é o ponto.
+**The No Lime Rule.** O lima não faz parte da identidade atual. Ele não volta como acento, fundo, hover ou detalhe.
 
-**The Flat Rule.** Superfícies planas em repouso. Sombras só em hover/focus.
+**The FIPE Accent Rule.** Verde e vermelho só aparecem em comparações FIPE. Se não há comparação, a tela permanece neutra.
 
-## 3. Typography
+## Typography
 
-**Display Font:** DM Sans (700-800)
-**Body Font:** DM Sans (400-600)
-**Label/Mono Font:** Plus Jakarta Sans
+**Display Font:** TASA Orbiter (fallback system-ui, sans-serif)
+**Body Font:** TASA Orbiter (fallback system-ui, sans-serif)
+**Accent Display:** Anton (fallback system-ui, sans-serif)
+**Label/Mono Font:** ui-monospace, SFMono-Regular, Menlo, monospace
+
+**Character:** TASA carrega a voz editorial em títulos amplos e texto corrente; Anton é reservado para títulos densos de ficha/detalhe quando a leitura precisa de mais peso. A monoespaçada minúscula é a assinatura dos metadados: placa, ano, km, FIPE, passos e rótulos.
 
 ### Hierarchy
-- **Display** (700, clamp(36px, 8vw, 64px)): Hero headlines
-- **Headline** (700, clamp(28px, 6vw, 48px)): Section titles
-- **Title** (700, 24px): Card titles
-- **Body** (400, 16px): Paragraphs, descriptions
-- **Label** (600, 13px): Badges, tags, metadata
-- **Account UI** (400, 15px desktop / 14px mobile): Dense authenticated surfaces
-- **Account helper** (500, 11px): Secondary descriptions and navigation hints
-- **Account micro** (500, 10px): Compact status metadata
+- **Display** (TASA, 300, `clamp(2.8rem, 5.2vw, 4.4rem)`, 0.92): heros e títulos de abertura em caixa alta.
+- **Headline** (TASA, 400, `clamp(2rem, 3.6vw, 3rem)`, 1): títulos de seção e de etapa.
+- **Title** (TASA, 400, `1.5rem`, 1.1): modelo do anúncio, títulos de card e cabeçalhos de formulário.
+- **Body** (TASA, 400, `1rem`, 1.6): leitura corrente, máximo de 65–75ch.
+- **Label** (mono, 400, `0.6875rem`, 1.4, lowercase): metadados e rótulos de campo.
 
-## 4. Elevation
+### Named Rules
+**The Uppercase Display Rule.** Caixa alta é para display e hero. Títulos de seção, etapas e cards ficam em caixa normal; rótulos monoespaçados ficam em minúscula.
 
-### Shadow Vocabulary
-- **Subtle** (0 1px 2px rgba(0,0,0,0.04)): Cards em repouso
-- **Elevated** (0 4px 16px rgba(0,0,0,0.08)): Cards em hover
-- **Focus** (0 0 0 3px rgba(212,245,118,0.5)): Indicador de foco
+**The One Family Rule.** TASA é a voz principal. Anton só entra como display alternativo em fichas e detalhes densos; não misture as duas no mesmo bloco.
 
-### Glare Card Effect
-Cards de veículos usam o efeito Glare Card do Aceternity UI:
-- Brilho radial que segue o mouse
-- Transição suave de opacidade
-- Cria interatividade e profundidade
+## Layout
 
-## 5. Components
+O conteúdo vive em um container de até **1400px**, com gutters de **24px** no celular e **48px** no desktop. A home abre em duas colunas no desktop (texto à esquerda, imagem 4:3 à direita), com o texto em coluna de leitura e a imagem ocupando o restante. O grid de anúncios é de **4 colunas** no desktop, **3** em telas médias e **2** no celular.
 
-### Balance Card (Hero)
-- **Label:** "Seu próximo carro" (16px, secundário)
-- **Amount:** Número grande (clamp(36px, 8vw, 64px), bold)
-- **Change Badge:** Chartreuse, pill-shaped, com ícone TrendingUp
-- **Subtitle:** Texto descritivo (15px, secundário)
+As seções são separadas por ritmo vertical de **88–140px**, com metadados no topo e fios finos entre grupos. Formulários de fluxo usam a proporção **1.32fr / 0.68fr** (formulário + prévia ao vivo). A autenticação usa um painel de até **560px**, centrado, com campos de fio inferior.
 
-### Quick Actions
-- **Layout:** Flex, space-around
-- **Icon Button:** 56px circle, border sutil
-- **Label:** 13px, below icon
-- **Hover:** Background chartreuse, translateY(-2px)
+## Elevation & Depth
 
-### CTA Button
-- **Style:** Dark (#1A1A1A), full width
-- **Icon:** Chartreuse circle, 44px
-- **Arrow:** Right chevron
-- **Dots:** 3 dots indicadores abaixo
+O sistema é **plano por padrão**. Não há sombras de card, elevação no hover ou vidro fosco decorativo. Profundidade vem de três recursos: o painel `#F9F9F9` sobre o papel branco, fios de 1px e mudança de peso tipográfico.
 
-### Car Cards (Glare Effect)
-- **Border Radius:** 20px
-- **Border:** 1px solid rgba(0,0,0,0.06)
-- **Hover:** translateY(-4px), box-shadow
-- **Glare:** Radial gradient que segue o mouse
-- **Image:** 16:10 aspect ratio
-- **Badge:** Chartreuse pill para "abaixo FIPE"
-- **Favorite:** Heart icon, absolute position
+A única exceção é a janela de autenticação: um overlay branco translúcido com desfoque cobre o anúncio para dar foco ao cartão. Ele é modal, não é decoração do sistema.
 
-### Dark Cards (FIPE, Stats)
-- **Background:** #1A1A1A
-- **Border Radius:** 28px
-- **Text:** White
-- **Badge:** Semi-transparent bg
+### Named Rules
+**The Flat-By-Default Rule.** Se uma superfície precisa de sombra para parecer separada, a solução é espaço, fio ou painel tonal — não uma sombra.
 
-### Bottom Navigation
-- **Height:** 80px
-- **Items:** 5 (Home, Buscar, Anunciar, Chat, Perfil)
-- **Active:** Chartreuse icon + bg
-- **Inactive:** Gray icon
+## Shapes
 
-### Grid Pattern
-- **Background:** Subtle grid lines
-- **Color:** rgba(212,245,118,0.15)
-- **Mask:** Radial gradient
-- **Transform:** skew-y-12
+Superfícies, botões, campos, cards e painéis têm **raio 0**. Não há o “card kit” arredondado. As únicas formas curvas são funcionais: ícones circulares de ação, dots de etapa, pontos do gráfico FIPE e o selo/controle de filtros em formato pill. A borda é sempre fina, quando existe.
 
-## 6. Do's and Don'ts
+## Components
 
-### Do:
-- **Do** usar chartreuse como acento em ≤10% da tela
-- **Do** usar Glare Card effect nos cards de veículos
-- **Do** manter hierarchy clara com peso/tamanho
-- **Do** usar dark cards para dados e estatísticas
-- **Do** usar bottom navigation no mobile
-- **Do** usar grid pattern sutil no hero
-- **Do** manter superfícies planas em repouso
+### Buttons
+- **Shape:** retangular, raio 0.
+- **Primary:** fundo `#111110`, texto branco, altura 50px, padding lateral 22px; hover preto puro e deslocamento de 1px.
+- **Secondary / links:** sublinhado de 1px, texto de tinta; o link secundário usa fio mais claro. O CTA do hero “Anunciar grátis” é um botão preto quadrado.
+- **Focus:** outline de 3px na tinta, offset 3px.
 
-### Don't:
-- **Don** usar sombras decorativas — só em hover/focus
-- **Don't** poluir com múltiplos acentos
-- **Don't** copiar marketplaces genéricos
-- **Don't** usar glassmorphism como padrão
-- **Don't** usar gradient text
-- **Don't** usar border-left/right > 1px como acento
+### Fields
+- **Style:** fundo transparente, sem caixa; apenas fio inferior de 1px. Labels em mono minúscula.
+- **Focus:** o fio inferior vira tinta; sem anel/glow.
+- **Textarea:** caixa de 1px com raio 0, para leitura longa.
+
+### Cards / Containers
+- **Ad cards:** imagem 4:3 sem moldura, fundo branco, sem borda e sem sombra. Marca em mono minúscula, modelo em TASA, preço em TASA e metadados em mono de 12px.
+- **Support panels:** `#F9F9F9`, raio 0, padding 24px; usados para placa, formulário e FIPE.
+- **FIPE card:** painel `#F9F9F9` chapado, valor grande de 30px, gráfico de área com ponto do anúncio, escala pontilhada e rodapé mono. Sem raio e sem sombra.
+- **Auth:** cartão de 560px, raio 0, com fios e campos sublinhados; o modal usa overlay desfocado.
+
+### Badges
+- **FIPE:** fundo verde `#1F7A4D` ou vermelho `#B3261E`, texto branco, raio 0, mono de 10px. A cor só comunica abaixo/acima da tabela.
+
+## Do's and Don'ts
+
+**Do**
+- Use branco, tinta e painel `#F9F9F9` para criar hierarquia.
+- Deixe a imagem e o dado do carro liderarem; o texto é curadoria, não decoração.
+- Use TASA para display/headline/body e mono minúscula para metadados.
+- Separe seções com espaço e fios finos.
+- Use verde/vermelho apenas na comparação FIPE.
+- Mantenha raio 0 em superfícies e controles; círculos só para ações funcionais.
+
+**Don't**
+- Não use lima, lilás, gradientes decorativos ou glassmorphism.
+- Não use sombras de card ou elevação no hover.
+- Não arredonde cards, botões, campos ou painéis.
+- Não use DM Sans, Poppins, Barlow ou outra família fora de TASA/Anton.
+- Não use caixa alta em rótulos pequenos ou em títulos de seção.
+- Não transforme a página em uma grade de cards idênticos; o layout é editorial.

@@ -1,5 +1,7 @@
 # Design: redesign da home e do catálogo Carbi
 
+> **Status:** atualizado em 2026-12-09 para refletir o sistema editorial vigente em `DESIGN.md`. O plano original foi executado; esta versão registra a direção que ficou no ar.
+
 ## Intenção
 
 Refinar a Carbi para que a decisão de compra apareça com clareza e os próprios veículos sejam o foco. As referências enviadas apontam para superfícies claras, módulos compactos, imagens grandes, bastante espaço entre grupos e poucos elementos escuros ou coloridos usados como ênfase.
@@ -8,7 +10,7 @@ Refinar a Carbi para que a decisão de compra apareça com clareza e os próprio
 
 - Aplicar a nova direção visual primeiro à home e às áreas públicas de descoberta e inventário: home, busca/listagem de carros e caminhões e páginas públicas de anúncio.
 - Dar consistência aos cards, filtros, busca, comparação de preço FIPE, detalhes do veículo e navegação entre essas páginas.
-- Usar Anton em títulos, sempre em caixa alta, e TASA no corpo, substituindo Poppins e Barlow.
+- Usar TASA Orbiter em display, headlines e corpo; Anton apenas como display alternativo em fichas/detalhes densos. Substituir Poppins e Barlow.
 - Na grade de anúncios da home, mostrar dois cards por linha em celular e quatro em desktop, conforme pedido anterior.
 - Preservar conteúdo, rotas, filtros, ordenação, dados de anúncios, schema, indexação e comportamento atual.
 - Manter responsividade, foco visível, navegação por teclado e contraste WCAG AA.
@@ -17,20 +19,21 @@ Refinar a Carbi para que a decisão de compra apareça com clareza e os próprio
 
 ### Paleta
 
-- Névoa `#F2F3F4`: fundo das páginas e áreas de respiro.
-- Branco `#FFFFFF`: cards, filtros e superfícies de leitura.
-- Grafite `#151515`: títulos, controles e cards de destaque.
-- Lima `#D4F576`: acento para ação primária e estado selecionado.
-- Cinza de borda `#E3E5E6`: separadores e limites de controles.
+- Branco `#FFFFFF`: fundo das páginas e superfícies de leitura.
+- Tinta `#111110`: títulos, texto principal, botões, fios fortes e foco.
+- Painel `#F9F9F9`: blocos de formulário, painel de placa, card FIPE e superfícies de apoio.
+- Cinza de legenda `#6B6B68` e cinza de apoio `#8A8A86`: texto secundário, metadados e notas.
+- Fio `rgba(17,17,16,0.09)` e fio forte `rgba(17,17,16,0.20)`: divisores e limites.
+- Verde `#1F7A4D` e vermelho `#B3261E`: semântica exclusiva da comparação FIPE (abaixo/acima da tabela).
 
-O lima aparece em pontos pequenos e funcionais. Imagens dos veículos, dados de preço e estado de filtros têm prioridade visual. Gradientes e sombras decorativas ficam fora da direção; cartões repousam planos e sobem discretamente em hover/foco.
+Não há acento de marca cromático, lima, lilás ou gradiente decorativo. Imagens dos veículos, preço e estado de filtros têm prioridade visual. Cartões e painéis repousam planos, com raio 0 e sem sombra; a separação vem de espaço, painel tonal e fios.
 
 ### Tipografia
 
-- Títulos: Anton, peso 400, caixa alta, entrelinha curta e tamanho responsivo. Anton já tem presença suficiente; evitar peso sintético adicional.
-- Texto corrido, controles, filtros e metadados: TASA Orbiter, pesos 400–800.
-- A escolha de TASA Orbiter para corpo é uma decisão de implementação porque o pedido especificou TASA sem variante. A outra família TASA disponível, Explorer, fica fora desta fase.
-- A troca das variáveis globais de fonte afeta a tipografia de toda a plataforma agora. O redesenho de layout e superfície continua faseado; contas, publicação e administração não entram nesta fase.
+- Display, headlines e texto corrido: TASA Orbiter. O display usa peso 300, caixa alta e entrelinha curta; headlines e body usam peso 400.
+- Anton fica reservado como display alternativo para fichas e detalhes densos; não é a fonte padrão dos títulos da home.
+- Metadados, rótulos de campo, passos e legendas: monoespaçada do sistema em minúscula, com `0.01em` de espaçamento.
+- A troca das variáveis globais de fonte afeta a tipografia de toda a plataforma. O redesenho de layout e superfície continua faseado; contas, publicação e administração seguem a mesma linguagem, mas têm folhas de estilo próprias.
 
 ### Layout e componentes
 
@@ -49,7 +52,7 @@ Home celular:
 ```text
 ┌──────── navegação ────────┐
 │ imagem do veículo         │
-│ título Anton, caixa alta  │
+│ título TASA, caixa alta   │
 │ ação principal            │
 │ ações em blocos           │
 │ anúncio em destaque      │
@@ -59,7 +62,7 @@ Home celular:
 
 Catálogo desktop mantém filtros numa coluna própria e os anúncios numa grade de duas colunas, como na referência de estoque. No celular, busca e filtros permanecem fáceis de alcançar; cards continuam em duas colunas se legibilidade de preço, versão e FIPE for preservada. Caso o conteúdo não caiba, usar uma coluna no catálogo sem alterar a grade compacta da home.
 
-Cards dão mais área à foto, mostram modelo e preço sem truncamento e deixam ano, km, câmbio e FIPE legíveis. Filtros usam superfícies brancas, rótulos claros e estado ativo escuro. O preto fica concentrado em uma ação principal por grupo e em alguns módulos de destaque; não vira fundo geral.
+Cards dão mais área à foto, mostram modelo e preço sem truncamento e deixam ano, km, câmbio e FIPE legíveis. Filtros usam superfícies brancas, rótulos em mono minúscula e estado ativo escuro. O preto fica concentrado em uma ação principal por grupo e em alguns módulos de destaque; não vira fundo geral. Cards, botões e campos têm raio 0; sem sombras de card. O FIPE card é um painel `#F9F9F9` chapado, com valor de 30px, gráfico de área e verde/vermelho apenas na comparação.
 
 ## Abordagens consideradas
 
