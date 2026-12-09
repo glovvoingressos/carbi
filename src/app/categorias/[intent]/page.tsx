@@ -49,7 +49,7 @@ export default async function IntentHubPage({ params }: { params: Promise<{ inte
   const filteredListings = await getCategoryListings(resolved.intent)
 
   return (
-    <main className="fingen-shell">
+    <main className="fingen-shell ec-page">
       <BreadcrumbSchema items={[
         { name: 'Home', url: '/' },
         { name: 'Categorias', url: '/categorias/ate-50-mil' },

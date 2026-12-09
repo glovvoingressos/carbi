@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { getSupabaseRecoveryClient } from '@/lib/supabase-browser'
 import { getAuthCode } from '@/lib/auth-redirect'
+import '@/app/entrar/auth.css'
 
 export default function ResetPasswordPage() {
   const router = useRouter()
@@ -106,10 +107,10 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white border border-gray-200 rounded-2xl shadow-sm p-8 md:p-10">
+    <div className="auth-page-shell min-h-screen flex items-center justify-center p-4">
+      <div className="auth-card w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-[#1A1A1A]">Redefinir senha</h1>
+          <h1>Redefinir senha</h1>
           <p className="text-sm text-gray-500 mt-2">Digite sua nova senha</p>
         </div>
 

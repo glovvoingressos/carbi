@@ -87,7 +87,7 @@ export default function BlogPage() {
   const otherPosts = posts.filter(p => !p.featured)
 
   return (
-    <div className="fingen-page">
+    <div className="fingen-page ec-page">
       <main className="fingen-main">
         {/* Hero */}
         <section className="blog-hero">

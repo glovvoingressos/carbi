@@ -171,7 +171,7 @@ export default function QualCarroPage() {
   if (results) {
     const topResult = results[0]
     return (
-      <div className="fingen-shell">
+      <div className="fingen-shell ec-page">
         <div className="fingen-shell-content">
           <div className="fingen-shell-hero">
             <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-text-tertiary)', marginBottom: '4px' }}>Resultado</p>
@@ -203,10 +203,10 @@ export default function QualCarroPage() {
           </div>
 
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
-            <button onClick={reset} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '14px', fontWeight: 500, color: 'var(--color-text-secondary)', padding: '10px 20px', borderRadius: 'var(--radius-full)', background: 'var(--color-bg-elevated)', border: '1px solid var(--color-border)', cursor: 'pointer', transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease' }}>
+            <button onClick={reset} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '14px', fontWeight: 500, color: 'var(--color-text-secondary)', padding: '10px 20px', borderRadius: 0, background: 'var(--color-bg-elevated)', border: '1px solid rgba(17,17,16,0.14)', cursor: 'pointer', transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease' }}>
               <RotateCcw style={{ width: '16px', height: '16px' }} /> Refazer teste
             </button>
-            <Link href="/carros-a-venda" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '14px', fontWeight: 600, color: '#FFFFFF', padding: '10px 20px', borderRadius: 'var(--radius-full)', background: '#111110', textDecoration: 'none', transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease' }}>
+            <Link href="/carros-a-venda" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '14px', fontWeight: 600, color: '#FFFFFF', padding: '10px 20px', borderRadius: 0, background: '#111110', textDecoration: 'none', transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease' }}>
               Ver mais anúncios <ArrowRight style={{ width: '16px', height: '16px' }} />
             </Link>
           </div>
@@ -216,7 +216,7 @@ export default function QualCarroPage() {
   }
 
   return (
-    <div className="fingen-shell">
+    <div className="fingen-shell ec-page">
       <div className="fingen-shell-content" style={{ maxWidth: '560px' }}>
         <div className="fingen-shell-hero" style={{ paddingBottom: '16px' }}>
           <div className="fingen-breadcrumb">
@@ -228,12 +228,12 @@ export default function QualCarroPage() {
           <p>Responda 5 perguntas rápidas e receba uma recomendação personalizada.</p>
         </div>
         {catalogLoading && (
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px 16px', background: 'var(--color-bg-elevated)', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-lg)', marginBottom: '16px', fontSize: '13px', fontWeight: 600, color: 'var(--color-text-secondary)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', padding: '12px 16px', background: 'var(--color-bg-elevated)', border: '1px solid rgba(17,17,16,0.14)', borderRadius: 0, marginBottom: '16px', fontSize: '13px', fontWeight: 600, color: 'var(--color-text-secondary)' }}>
             <Loader2 style={{ width: '16px', height: '16px', animation: 'spin 1s linear infinite' }} /> Carregando anúncios...
           </div>
         )}
         {catalogError && (
-          <div style={{ padding: '12px 16px', background: 'var(--color-danger-bg)', border: '1px solid rgba(220,38,38,0.2)', borderRadius: 'var(--radius-lg)', marginBottom: '16px', fontSize: '13px', fontWeight: 600, color: 'var(--color-danger)' }}>
+          <div style={{ padding: '12px 16px', background: 'var(--color-danger-bg)', border: '1px solid rgba(220,38,38,0.2)', borderRadius: 0, marginBottom: '16px', fontSize: '13px', fontWeight: 600, color: 'var(--color-danger)' }}>
             {catalogError}
           </div>
         )}
@@ -242,14 +242,14 @@ export default function QualCarroPage() {
           <p style={{ fontSize: '13px', fontWeight: 500, color: 'var(--color-text-tertiary)' }}>Passo {step + 1} de {steps.length}</p>
           <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-text-primary)' }}>{steps[step]}</p>
         </div>
-        <div style={{ width: '100%', height: '6px', background: 'var(--color-bg-muted)', borderRadius: 'var(--radius-full)', marginBottom: '32px' }}>
-          <div style={{ height: '6px', background: 'var(--color-text-primary)', borderRadius: 'var(--radius-full)', transition: 'width 0.3s ease', width: `${((step + 1) / steps.length) * 100}%` }} />
+        <div style={{ width: '100%', height: '6px', background: 'var(--color-bg-muted)', borderRadius: 0, marginBottom: '32px' }}>
+          <div style={{ height: '6px', background: 'var(--color-text-primary)', borderRadius: 0, transition: 'width 0.3s ease', width: `${((step + 1) / steps.length) * 100}%` }} />
         </div>
 
         <div className="fingen-card-white" style={{ padding: '24px' }}>
           {step === 0 && (
             <>
-              <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '16px' }}>Qual é seu orçamento?</h2>
+              <h2 className="qual-step-title">Qual é seu orçamento?</h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '8px' }}>
                 {orcamentos.map((o) => (
                   <button
@@ -257,13 +257,13 @@ export default function QualCarroPage() {
                     onClick={() => setAnswers((prev) => ({ ...prev, orcamento: o }))}
                     style={{
                       padding: '14px',
-                      borderRadius: 'var(--radius-lg)',
+                      borderRadius: 0,
                       textAlign: 'left',
                       fontSize: '14px',
                       fontWeight: 600,
-                      border: answers.orcamento?.label === o.label ? '2px solid var(--color-text-primary)' : '1px solid var(--color-border)',
-                      background: answers.orcamento?.label === o.label ? 'var(--color-accent-soft)' : 'var(--color-bg-elevated)',
-                      color: answers.orcamento?.label === o.label ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+                      border: answers.orcamento?.label === o.label ? '1px solid #111110' : '1px solid rgba(17,17,16,0.14)',
+                      background: answers.orcamento?.label === o.label ? '#111110' : 'transparent',
+                      color: answers.orcamento?.label === o.label ? '#ffffff' : 'var(--ec-muted, #6b6b68)',
                       cursor: 'pointer',
                       transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
                     }}
@@ -277,7 +277,7 @@ export default function QualCarroPage() {
 
           {step === 1 && (
             <>
-              <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '16px' }}>Como você vai usar o carro?</h2>
+              <h2 className="qual-step-title">Como você vai usar o carro?</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {usos.map((uso) => (
                   <button
@@ -286,13 +286,13 @@ export default function QualCarroPage() {
                     style={{
                       width: '100%',
                       padding: '14px',
-                      borderRadius: 'var(--radius-lg)',
+                      borderRadius: 0,
                       textAlign: 'left',
                       fontSize: '14px',
                       fontWeight: 600,
-                      border: answers.usos.includes(uso) ? '2px solid var(--color-text-primary)' : '1px solid var(--color-border)',
-                      background: answers.usos.includes(uso) ? 'var(--color-accent-soft)' : 'var(--color-bg-elevated)',
-                      color: answers.usos.includes(uso) ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+                      border: answers.usos.includes(uso) ? '1px solid #111110' : '1px solid rgba(17,17,16,0.14)',
+                      background: answers.usos.includes(uso) ? '#111110' : 'transparent',
+                      color: answers.usos.includes(uso) ? '#ffffff' : 'var(--ec-muted, #6b6b68)',
                       cursor: 'pointer',
                       transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
                     }}
@@ -306,7 +306,7 @@ export default function QualCarroPage() {
 
           {step === 2 && (
             <>
-              <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '16px' }}>Quantas pessoas você costuma levar?</h2>
+              <h2 className="qual-step-title">Quantas pessoas você costuma levar?</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {passageiros.map((p) => (
                   <button
@@ -315,13 +315,13 @@ export default function QualCarroPage() {
                     style={{
                       width: '100%',
                       padding: '14px',
-                      borderRadius: 'var(--radius-lg)',
+                      borderRadius: 0,
                       textAlign: 'left',
                       fontSize: '14px',
                       fontWeight: 600,
-                      border: answers.passageiros === p ? '2px solid var(--color-text-primary)' : '1px solid var(--color-border)',
-                      background: answers.passageiros === p ? 'var(--color-accent-soft)' : 'var(--color-bg-elevated)',
-                      color: answers.passageiros === p ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+                      border: answers.passageiros === p ? '1px solid #111110' : '1px solid rgba(17,17,16,0.14)',
+                      background: answers.passageiros === p ? '#111110' : 'transparent',
+                      color: answers.passageiros === p ? '#ffffff' : 'var(--ec-muted, #6b6b68)',
                       cursor: 'pointer',
                       transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
                     }}
@@ -335,7 +335,7 @@ export default function QualCarroPage() {
 
           {step === 3 && (
             <>
-              <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '16px' }}>O que mais pesa na decisão?</h2>
+              <h2 className="qual-step-title">O que mais pesa na decisão?</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {prioridades.map((prioridade) => (
                   <button
@@ -344,13 +344,13 @@ export default function QualCarroPage() {
                     style={{
                       width: '100%',
                       padding: '14px',
-                      borderRadius: 'var(--radius-lg)',
+                      borderRadius: 0,
                       textAlign: 'left',
                       fontSize: '14px',
                       fontWeight: 600,
-                      border: answers.prioridade === prioridade.id ? '2px solid var(--color-text-primary)' : '1px solid var(--color-border)',
-                      background: answers.prioridade === prioridade.id ? 'var(--color-accent-soft)' : 'var(--color-bg-elevated)',
-                      color: answers.prioridade === prioridade.id ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+                      border: answers.prioridade === prioridade.id ? '1px solid #111110' : '1px solid rgba(17,17,16,0.14)',
+                      background: answers.prioridade === prioridade.id ? '#111110' : 'transparent',
+                      color: answers.prioridade === prioridade.id ? '#ffffff' : 'var(--ec-muted, #6b6b68)',
                       cursor: 'pointer',
                       transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
                     }}
@@ -364,7 +364,7 @@ export default function QualCarroPage() {
 
           {step === 4 && (
             <>
-              <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '16px' }}>Qual tipo de carro você quer?</h2>
+              <h2 className="qual-step-title">Qual tipo de carro você quer?</h2>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {tipos.map((tipo) => (
                   <button
@@ -373,13 +373,13 @@ export default function QualCarroPage() {
                     style={{
                       width: '100%',
                       padding: '14px',
-                      borderRadius: 'var(--radius-lg)',
+                      borderRadius: 0,
                       textAlign: 'left',
                       fontSize: '14px',
                       fontWeight: 600,
-                      border: answers.tipo === tipo ? '2px solid var(--color-text-primary)' : '1px solid var(--color-border)',
-                      background: answers.tipo === tipo ? 'var(--color-accent-soft)' : 'var(--color-bg-elevated)',
-                      color: answers.tipo === tipo ? 'var(--color-text-primary)' : 'var(--color-text-secondary)',
+                      border: answers.tipo === tipo ? '1px solid #111110' : '1px solid rgba(17,17,16,0.14)',
+                      background: answers.tipo === tipo ? '#111110' : 'transparent',
+                      color: answers.tipo === tipo ? '#ffffff' : 'var(--ec-muted, #6b6b68)',
                       cursor: 'pointer',
                       transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
                     }}
@@ -401,8 +401,8 @@ export default function QualCarroPage() {
                 alignItems: 'center',
                 gap: '8px',
                 padding: '10px 20px',
-                borderRadius: 'var(--radius-full)',
-                border: '1px solid var(--color-border)',
+                borderRadius: 0,
+                border: '1px solid rgba(17,17,16,0.14)',
                 background: 'var(--color-bg-elevated)',
                 fontSize: '14px',
                 fontWeight: 500,
@@ -422,7 +422,7 @@ export default function QualCarroPage() {
                 alignItems: 'center',
                 gap: '8px',
                 padding: '10px 20px',
-                borderRadius: 'var(--radius-full)',
+                borderRadius: 0,
                 background: 'var(--color-bg-inverse)',
                 color: 'var(--color-text-inverse)',
                 fontSize: '14px',

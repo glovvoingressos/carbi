@@ -45,7 +45,7 @@ const NUMBERS = [
 
 export default function SobrePage() {
   return (
-    <main className="cb-page">
+    <main className="cb-page ec-page">
       <section className="cb-section-pad">
         <div className="cb-wrap">
           <p className="cb-eyebrow">Sobre o Carbi</p>

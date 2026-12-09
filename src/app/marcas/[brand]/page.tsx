@@ -63,7 +63,7 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
 
   if (brandListings.length === 0) {
     return (
-      <div className="fingen-shell">
+      <div className="fingen-shell ec-page">
         <div className="fingen-shell-content" style={{ textAlign: 'center', paddingTop: '80px' }}>
           <h1 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '8px' }}>Marca não encontrada</h1>
           <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)', marginBottom: '24px' }}>Não foi possível encontrar anúncios ativos para a marca solicitada.</p>
@@ -74,7 +74,7 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
   }
 
   return (
-    <div className="fingen-shell">
+    <div className="fingen-shell ec-page">
       <div className="fingen-shell-content">
         <BreadcrumbSchema items={[
           { name: 'Home', url: '/' },

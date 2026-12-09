@@ -110,7 +110,7 @@ export default function NotificationsPage() {
   }, [token])
 
   if (!ready) return (
-    <div className="space-y-6 text-[14px] md:text-[15px]">
+    <div className="ec-page space-y-6 text-[14px] md:text-[15px]">
       <div className="h-10 bg-[#F2F2EF] rounded-none animate-pulse w-48" />
       <div className="space-y-3">
         {[1, 2, 3, 4, 5].map((i) => <NotificationSkeleton key={i} />)}
@@ -122,17 +122,17 @@ export default function NotificationsPage() {
   const unreadCount = notifications.filter(n => !n.read).length
 
   return (
-    <div className="account-editorial space-y-6">
+    <div className="account-editorial ec-page space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-[14px] md:text-[15px] font-bold text-[#1A1A1A] tracking-tight">Notificações</h1>
+          <h1 className="text-2xl font-normal tracking-tight text-[#111110]">Notificações</h1>
           <p className="text-sm text-gray-500 mt-1">
             {unreadCount > 0 ? `${unreadCount} não lida${unreadCount > 1 ? 's' : ''}` : 'Tudo lido'}
           </p>
         </div>
         {unreadCount > 0 && (
-          <button onClick={markAllRead} disabled={markingAll} className="flex items-center gap-2 px-5 py-2.5 rounded-none text-sm font-semibold text-[#1A1A1A] bg-[#D4F576] hover:bg-[#C8E64E] transition-colors shadow-sm">
+          <button onClick={markAllRead} disabled={markingAll} className="flex items-center gap-2 px-5 py-2.5 rounded-none text-sm font-medium text-white bg-[#111110] hover:bg-black transition-colors">
             {markingAll ? <Loader2 size={16} className="animate-spin" /> : <CheckCheck size={16} />}
             Marcar como lidas
           </button>

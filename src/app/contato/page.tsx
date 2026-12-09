@@ -62,7 +62,7 @@ const FAQS = [
 
 export default function ContatoPage() {
   return (
-    <main className="cb-page">
+    <main className="cb-page ec-page">
       <section className="cb-section-pad">
         <div className="cb-wrap">
           <p className="cb-eyebrow">Contato</p>

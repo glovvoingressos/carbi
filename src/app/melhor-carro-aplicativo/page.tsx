@@ -61,7 +61,7 @@ const ranking = [
 
 export default function AppRankingPage() {
   return (
-    <main className="fingen-shell">
+    <main className="fingen-shell ec-page">
       {/* Hero SEO */}
       <section className="fingen-dark-hero" style={{ textAlign: "center" }}>
         <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">

@@ -216,7 +216,7 @@ export default async function CarDetailPage({
     : { ...car, image: undefined, year_model: displayYear, engineType: undefined, transmission: undefined, fuel: undefined, fuelType: undefined, color: undefined }
 
   return (
-    <div className={`car-model-page ${heroFont.variable}`}>
+    <div className={`car-model-page ec-page ${heroFont.variable}`}>
       <div className="cmp-container">
       <VehicleSchema vehicle={schemaVehicle} />
       <BreadcrumbSchema items={[
@@ -500,7 +500,7 @@ export default async function CarDetailPage({
 
 function TiggoFamilyHub({ models }: { models: ReturnType<typeof groupCarsByModel> }) {
   return (
-    <div className={`car-model-page ${heroFont.variable}`}>
+    <div className={`car-model-page ec-page ${heroFont.variable}`}>
       <div className="cmp-container">
         <BreadcrumbSchema items={[
           { name: 'Home', url: '/' },

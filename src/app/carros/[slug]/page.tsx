@@ -157,7 +157,7 @@ export default async function CarrosSeoPage({
   const filterOptions = await getFilterOptions()
 
   return (
-    <main className="fingen-shell">
+    <main className="fingen-shell ec-page">
       <BreadcrumbSchema
         items={[
           { name: 'Home', url: '/' },

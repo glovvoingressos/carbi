@@ -51,7 +51,7 @@ export default async function ModelRankingDetailPage({
   })
 
   return (
-    <div className="cb-page">
+    <div className="cb-page ec-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(rankingSchema) }}

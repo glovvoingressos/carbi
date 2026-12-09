@@ -119,7 +119,7 @@ export default async function RankingsPage({ searchParams }: { searchParams: Sea
   const activeProfile = profiles.find((profile) => profile.id === profileId)
 
   return (
-    <main className="fingen-shell">
+    <main className="fingen-shell ec-page">
       <div className="fingen-shell-content">
         <div className="fingen-shell-hero">
           <div className="fingen-breadcrumb">

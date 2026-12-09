@@ -58,7 +58,7 @@ export default function RankingsHubView({
   ]
 
   return (
-    <main className="cb-page">
+    <main className="cb-page ec-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListSchema) }} />
       <section className="cb-hero">
         <div className="cb-wrap">

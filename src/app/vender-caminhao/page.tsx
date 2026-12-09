@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 export default function VenderCaminhaoPage() {
   return (
     <div className={`truck-site ${heroFont.variable}`}>
-      <main className="cbi-page">
+      <main className="cbi-page ec-page">
         <div className="cbi-main">
           <BreadcrumbSchema
             items={[

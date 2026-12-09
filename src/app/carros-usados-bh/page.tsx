@@ -28,7 +28,7 @@ export default async function CarrosUsadosBHPage() {
   if (total < MIN_INDEXABLE_INVENTORY) notFound()
 
   return (
-    <div className="fingen-shell">
+    <div className="fingen-shell ec-page">
       <section className="fingen-dark-hero">
         <div className="fingen-shell-content" style={{ textAlign: 'center' }}>
           <div className="fingen-breadcrumb" style={{ justifyContent: 'center', color: 'rgba(255,255,255,0.5)' }}>

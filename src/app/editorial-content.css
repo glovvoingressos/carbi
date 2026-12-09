@@ -1,0 +1,1587 @@
+/* ─────────────────────────────────────────────────────────────
+   Páginas de conteúdo e SEO no sistema editorial Carbi.
+   Escopo: .ec-page (páginas ainda não migradas) + componentes ec-*.
+   ───────────────────────────────────────────────────────────── */
+
+.ec-page {
+  --ec-ink: #111110;
+  --ec-muted: #6b6b68;
+  --ec-line: rgba(17, 17, 16, 0.09);
+  --ec-line-strong: rgba(17, 17, 16, 0.2);
+  --ec-panel: #f9f9f9;
+  background: #ffffff;
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.ec-page h1,
+.ec-page h2,
+.ec-page h3 {
+  margin: 0;
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  text-transform: none;
+}
+
+.ec-page h1 {
+  font-size: clamp(2.8rem, 5.2vw, 4.4rem);
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.ec-page h2 {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+}
+
+.ec-page h3 {
+  font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+  letter-spacing: -0.03em;
+}
+
+.ec-page p {
+  color: var(--ec-muted);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.ec-page :where(a, button, input, summary):focus-visible {
+  outline: 3px solid var(--ec-ink);
+  outline-offset: 3px;
+}
+
+.ec-page .cb-wrap,
+.ec-page .fingen-shell-content {
+  width: min(1400px, 100% - 48px);
+  max-width: none;
+  margin: 0 auto;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.ec-page .cb-section-pad,
+.ec-page .fingen-section {
+  padding: clamp(56px, 7vw, 96px) 0;
+}
+
+.ec-page .cb-section-alt,
+.ec-page .fingen-shell {
+  background: #ffffff;
+}
+
+.ec-page .cb-section-alt {
+  border-top: 1px solid var(--ec-line);
+}
+
+.ec-page .cb-eyebrow,
+.ec-page .fingen-section-label,
+.ec-page .fingen-breadcrumb,
+.ec-page .blog-card-category,
+.ec-page .blog-featured-category {
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+.ec-page .cb-lead {
+  max-width: 58ch;
+  margin-top: 18px;
+  color: var(--ec-muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+/* ── Estatísticas e pilares (sobre, contato, legais) ───────── */
+.ec-page .cb-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(24px, 4vw, 56px);
+  margin-top: 36px;
+  border-top: 1px solid var(--ec-line);
+}
+
+.ec-page .cb-stat-block {
+  padding: 20px 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.ec-page .cb-stat-block strong {
+  display: block;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2rem, 3vw, 2.6rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.ec-page .cb-stat-block span {
+  display: block;
+  margin-top: 8px;
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.ec-page .cb-pillars-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(24px, 4vw, 56px);
+  margin-top: 32px;
+  border-top: 1px solid var(--ec-line);
+}
+
+.ec-page .cb-pillar-card {
+  padding: 22px 0 18px;
+  border: 0;
+  border-top: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ec-page .cb-pillar-icon {
+  width: 38px;
+  height: 38px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: #f2f2ef;
+  color: var(--ec-ink);
+}
+
+.ec-page .cb-pillar-card p {
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.ec-page .cb-about-story {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+
+.ec-page .cb-about-story-body p {
+  margin: 0 0 16px;
+}
+
+.ec-page .cb-about-checklist {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ec-page .cb-about-checklist li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--ec-line);
+  color: var(--ec-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+/* ── Botões e links ────────────────────────────────────────── */
+.ec-page .cb-btn {
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ec-ink);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.ec-page .cb-btn-lime,
+.ec-page .cb-btn-arrow {
+  background: var(--ec-ink);
+  color: #ffffff;
+}
+
+.ec-page .cb-btn-ghost {
+  border: 0;
+  border-bottom: 1px solid var(--ec-line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ec-ink);
+}
+
+.ec-page .cb-cta-block {
+  padding: clamp(28px, 4vw, 48px) 0 0;
+  border: 0;
+  border-top: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* ── Contato ───────────────────────────────────────────────── */
+.ec-page .cb-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 clamp(24px, 4vw, 56px);
+  margin-top: 32px;
+  border-top: 1px solid var(--ec-line);
+}
+
+.ec-page .cb-contact-card {
+  padding: 22px 0;
+  border: 0;
+  border-top: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.ec-page .cb-contact-card-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f2f2ef;
+  color: var(--ec-ink);
+}
+
+.ec-page .cb-contact-card-label,
+.ec-page .cb-contact-card-note {
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.ec-page .cb-contact-card-value {
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1rem;
+}
+
+/* ── Legais ────────────────────────────────────────────────── */
+.ec-page .cb-legal-content {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.ec-page .cb-legal-content h2 {
+  margin: 40px 0 12px;
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+}
+
+.ec-page .cb-legal-content h3 {
+  margin: 28px 0 8px;
+}
+
+.ec-page .cb-legal-content p,
+.ec-page .cb-legal-content li {
+  color: var(--ec-muted);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.ec-page .cb-legal-toc {
+  padding: 20px 0;
+  border-top: 1px solid var(--ec-line);
+  border-bottom: 1px solid var(--ec-line);
+  background: transparent;
+}
+
+.ec-page .cb-legal-toc a {
+  color: var(--ec-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  text-transform: lowercase;
+}
+
+.ec-page .cb-legal-callout {
+  border: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: var(--ec-panel);
+}
+
+/* ── FAQ / blog ────────────────────────────────────────────── */
+.ec-page .cb-faq-item {
+  border: 0;
+  border-top: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ec-page .blog-hero {
+  padding: clamp(48px, 6vw, 80px) 0 40px;
+  border-bottom: 1px solid var(--ec-line);
+  background: #ffffff;
+  text-align: left;
+}
+
+.ec-page .blog-hero-inner {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ec-page .blog-hero-title {
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2.8rem, 5.2vw, 4.4rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.ec-page .blog-hero-sub {
+  max-width: 56ch;
+  margin-top: 18px;
+  color: var(--ec-muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.ec-page .blog-featured-card,
+.ec-page .blog-card {
+  border: 0;
+  border-top: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ec-page .blog-featured-icon,
+.ec-page .blog-card-icon {
+  border-radius: 50% !important;
+  background: #f2f2ef !important;
+  color: var(--ec-ink) !important;
+}
+
+.ec-page .blog-featured-category,
+.ec-page .blog-card-category {
+  color: var(--ec-muted) !important;
+  background: transparent !important;
+}
+
+.ec-page .blog-grid-title {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  text-transform: none;
+}
+
+.ec-page .blog-cta-card {
+  border: 0;
+  border-top: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: var(--ec-panel);
+  box-shadow: none;
+}
+
+.ec-page .blog-cta-btn {
+  border-radius: 0;
+  background: var(--ec-ink);
+  color: #ffffff;
+}
+
+/* ── Páginas SEO com fingen-* ───────────────────────────────── */
+.ec-page .fingen-shell,
+.ec-page .fingen-page,
+.ec-page .fingen-main {
+  background: #ffffff;
+}
+
+.ec-page .fingen-shell-hero {
+  padding: clamp(36px, 5vw, 64px) 0 clamp(24px, 3vw, 40px);
+}
+
+.ec-page .fingen-dark-hero {
+  background: transparent !important;
+  color: var(--ec-ink) !important;
+  text-align: left !important;
+  padding: clamp(36px, 5vw, 64px) 0 clamp(24px, 3vw, 40px) !important;
+}
+
+.ec-page .fingen-dark-hero :where(h1, p, span, div) {
+  color: var(--ec-ink) !important;
+}
+
+.ec-page .fingen-breadcrumb a,
+.ec-page .fingen-breadcrumb span {
+  color: var(--ec-muted) !important;
+}
+
+.ec-page .fingen-card-white {
+  padding: 24px 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--ec-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.ec-page .fingen-grid-3,
+.ec-page .fingen-grid-4 {
+  gap: 0 clamp(24px, 4vw, 56px) !important;
+}
+
+.ec-page .fingen-section-title {
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  font-size: clamp(2rem, 3.6vw, 3rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.045em !important;
+  text-transform: none !important;
+}
+
+.ec-page .fingen-section-label {
+  margin-bottom: 12px;
+}
+
+.ec-page .fingen-card-dark {
+  border-radius: 0 !important;
+  background: var(--ec-panel) !important;
+  color: var(--ec-ink) !important;
+}
+
+.ec-page .fingen-card-dark :where(h2, p) {
+  color: var(--ec-ink) !important;
+}
+
+/* ── Componentes SEO editoriais ────────────────────────────── */
+.ec-seo-hero {
+  padding: clamp(40px, 5vw, 72px) 0 clamp(28px, 4vw, 48px);
+  border-bottom: 1px solid var(--ec-line);
+}
+
+.ec-seo-hero .ec-seo-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 26px;
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.ec-seo-hero .ec-seo-breadcrumb a {
+  color: var(--ec-muted);
+}
+
+.ec-seo-hero h1 {
+  max-width: 18ch;
+  margin: 0;
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2.8rem, 5.2vw, 4.4rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.ec-seo-hero p {
+  max-width: 56ch;
+  margin: 20px 0 0;
+  color: var(--ec-muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.ec-seo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px;
+  margin-top: 30px;
+}
+
+.ec-seo-btn {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ec-ink);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.ec-seo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--ec-line-strong);
+  color: var(--ec-ink);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.ec-section {
+  padding: clamp(56px, 7vw, 96px) 0;
+  border-top: 1px solid var(--ec-line);
+}
+
+.ec-section .ec-section-inner {
+  width: min(1400px, 100% - 48px);
+  margin: 0 auto;
+}
+
+.ec-section h2 {
+  max-width: 22ch;
+  margin: 0;
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.ec-section p,
+.ec-section li {
+  color: var(--ec-muted);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.ec-section .ec-section-label {
+  display: block;
+  margin-bottom: 16px;
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.ec-grid {
+  display: grid;
+  gap: 0 clamp(24px, 4vw, 56px);
+  margin-top: 30px;
+  border-top: 1px solid var(--ec-line);
+}
+
+.ec-grid--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ec-grid--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.ec-card {
+  padding: 22px 0 18px;
+  border-top: 1px solid var(--ec-line);
+}
+
+.ec-card h3 {
+  margin: 0 0 6px;
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.ec-card p {
+  margin: 0;
+  color: var(--ec-muted);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.ec-faq {
+  margin-top: 28px;
+  border-top: 1px solid var(--ec-line);
+}
+
+.ec-faq details {
+  border-bottom: 1px solid var(--ec-line);
+}
+
+.ec-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 18px 0;
+  color: var(--ec-ink);
+  font-size: 1rem;
+  line-height: 1.4;
+  list-style: none;
+  cursor: pointer;
+}
+
+.ec-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.ec-faq summary::after {
+  content: "+";
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1rem;
+}
+
+.ec-faq details[open] summary::after {
+  content: "−";
+  color: var(--ec-ink);
+}
+
+.ec-faq p {
+  max-width: 78ch;
+  margin: 0;
+  padding: 0 0 20px;
+  color: var(--ec-muted);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.ec-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: clamp(48px, 6vw, 80px) 0;
+  border-top: 1px solid var(--ec-line);
+}
+
+.ec-cta h2 {
+  max-width: 20ch;
+  font-size: clamp(2.2rem, 4.8vw, 4rem);
+  font-weight: 300;
+  text-transform: uppercase;
+}
+
+.ec-cta p {
+  max-width: 50ch;
+  margin: 0;
+}
+
+.ec-cta .ec-seo-btn {
+  margin-top: 4px;
+}
+
+/* ── Responsivo ────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .ec-page .cb-about-story,
+  .ec-page .cb-pillars-grid,
+  .ec-page .cb-contact-grid,
+  .ec-grid--3,
+  .ec-grid--4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ec-page .cb-stats-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .ec-page .cb-wrap,
+  .ec-page .fingen-shell-content,
+  .ec-section .ec-section-inner {
+    width: calc(100% - 32px);
+  }
+
+  .ec-page h1,
+  .ec-seo-hero h1,
+  .ec-page .blog-hero-title {
+    font-size: clamp(2.4rem, 10.5vw, 3.6rem);
+  }
+
+  .ec-page .cb-stats-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Seções SEO com imagem e cards editoriais ──────────────── */
+.ec-section-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+
+.ec-section-split.is-reversed {
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+}
+
+.ec-section-split.is-reversed .ec-section-copy {
+  order: 2;
+}
+
+.ec-section-split.is-reversed .ec-section-media {
+  order: 1;
+}
+
+.ec-section-sub {
+  max-width: 52ch;
+  margin: 16px 0 0;
+  color: var(--ec-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.ec-section-body {
+  max-width: 68ch;
+  margin-top: 18px;
+}
+
+.ec-section-body p {
+  margin: 0 0 14px;
+}
+
+.ec-section-media {
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: #f2f2ef;
+}
+
+.ec-section-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ec-card-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 14px;
+  place-items: center;
+  border-radius: 50%;
+  background: #f2f2ef;
+  color: var(--ec-ink);
+}
+
+.ec-card-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.ec-editorial-note {
+  max-width: 82ch;
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  line-height: 1.6;
+}
+
+@media (max-width: 900px) {
+  .ec-section-split,
+  .ec-section-split.is-reversed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ec-section-split.is-reversed .ec-section-copy,
+  .ec-section-split.is-reversed .ec-section-media {
+    order: initial;
+  }
+}
+
+.ec-page .brand-card-name {
+  margin: 0 0 8px;
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+.ec-page .brand-card-count {
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+/* ── Qual carro / resultados ───────────────────────────────── */
+.ec-page .qual-step-title {
+  margin: 0 0 16px;
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.ec-page .cbi-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ec-page .cbi-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.ec-page .cbi-card-media {
+  margin: 0;
+  border-radius: 0;
+  aspect-ratio: 4 / 3;
+  background: #f2f2ef;
+}
+
+.ec-page .cbi-card-media img,
+.ec-page .cbi-card-media > div {
+  border-radius: 0;
+}
+
+.ec-page .cbi-card-body {
+  padding: 12px 0 0;
+}
+
+.ec-page .cbi-card-brand {
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.ec-page .cbi-card-title {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-transform: none;
+}
+
+.ec-page .cbi-card-price {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.ec-page .cbi-card-specs {
+  margin-top: 6px;
+  padding-top: 0;
+  border-top: 0;
+  gap: 4px 10px;
+}
+
+.ec-page .cbi-card-specs span {
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+}
+
+/* ── Busca inteligente (procurar meu carro) ────────────────── */
+.ec-page .buyer-hero {
+  overflow: visible;
+  padding: clamp(36px, 5vw, 64px) 0 clamp(28px, 4vw, 44px);
+  border: 0;
+  border-bottom: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ec-ink);
+}
+
+.ec-page .buyer-hero::before {
+  display: none;
+}
+
+.ec-page .buyer-hero-eyebrow {
+  margin-bottom: 16px;
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.ec-page .buyer-hero-title {
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2.6rem, 5vw, 4.2rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.ec-page .buyer-hero-desc {
+  max-width: 52ch;
+  color: var(--ec-muted);
+  font-size: 1.05rem;
+}
+
+.ec-page .buyer-hero-form {
+  max-width: 680px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--ec-line-strong);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ec-page .buyer-hero-input {
+  padding: 12px 0;
+  border-radius: 0;
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.ec-page .buyer-hero-submit {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 0;
+  background: var(--ec-ink);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.ec-page .buyer-hero-submit:hover {
+  background: #000000;
+}
+
+.ec-page .buyer-hero-example {
+  color: var(--ec-muted);
+}
+
+.ec-page .buyer-hero-example strong {
+  color: var(--ec-ink);
+}
+
+.ec-page .buyer-card {
+  padding: 24px 0;
+  border: 0;
+  border-top: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ec-page .buyer-card h2 {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.ec-page .buyer-card-sub,
+.ec-page .buyer-field label {
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.ec-page .buyer-criteria-item {
+  padding: 14px 0;
+  border: 0;
+  border-top: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+.ec-page .buyer-criteria-item-label {
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.ec-page .buyer-criteria-item-value {
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 500;
+}
+
+.ec-page .buyer-chip {
+  padding: 9px 14px;
+  border: 1px solid var(--ec-line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ec-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.ec-page .buyer-chip:hover {
+  border-color: var(--ec-ink);
+  color: var(--ec-ink);
+}
+
+.ec-page .buyer-chip-active {
+  border-color: var(--ec-ink);
+  background: var(--ec-ink);
+  color: #ffffff;
+}
+
+.ec-page .buyer-field input,
+.ec-page .buyer-field select {
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--ec-line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.ec-page .buyer-field input:focus,
+.ec-page .buyer-field select:focus {
+  border-color: var(--ec-ink);
+  box-shadow: none;
+}
+
+/* ── Vender caminhão ───────────────────────────────────────── */
+.ec-page .tk-sell-hero {
+  padding: clamp(32px, 5vw, 64px) 0;
+  border: 0;
+  border-bottom: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ec-ink);
+}
+
+.ec-page .tk-sell-hero::after {
+  display: none;
+}
+
+.ec-page .tk-sell-kicker {
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.ec-page .tk-sell-title {
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2.6rem, 5vw, 4.4rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.ec-page .tk-sell-lead {
+  max-width: 56ch;
+  color: var(--ec-muted);
+}
+
+.ec-page .tk-sell-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.ec-page .tk-btn-amber,
+.ec-page .tk-btn {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 0;
+  background: var(--ec-ink);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.ec-page .tk-btn-outline {
+  border: 0;
+  border-bottom: 1px solid var(--ec-line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ec-ink);
+}
+
+.ec-page .tk-section-title {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  text-transform: none;
+}
+
+.ec-page .tk-advantage {
+  border-radius: 0;
+  background: transparent;
+  border-top: 1px solid var(--ec-line);
+}
+
+.ec-page .tk-advantage-icon {
+  border-radius: 50%;
+  background: #f2f2ef;
+  color: var(--ec-ink);
+}
+
+.ec-page .tk-advantage h3 {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* ── Página de modelo (comparador) ─────────────────────────── */
+.ec-page .cmp-container {
+  width: min(1400px, 100% - 48px);
+  max-width: none;
+  margin: 0 auto;
+  padding: clamp(32px, 4vw, 56px) 0 96px;
+}
+
+.ec-page .cmp-breadcrumb {
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.ec-page .cmp-title {
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.ec-page .card,
+.ec-page .card-elevated {
+  padding: 24px 0;
+  border: 0;
+  border-top: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.ec-page .cmp-hero {
+  border-top: 1px solid var(--ec-line);
+  background: transparent;
+  border-radius: 0;
+}
+
+.ec-page .cmp-hero-photo {
+  border-radius: 0;
+  background: #f2f2ef;
+}
+
+.ec-page .cmp-price-panel {
+  padding: 24px;
+  border: 0;
+  border-top: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: #f9f9f9;
+}
+
+.ec-page .btn-primary {
+  border-radius: 0;
+  background: var(--ec-ink);
+  color: #ffffff;
+}
+
+.ec-page .badge {
+  border-radius: 0;
+  background: #f2f2ef;
+  color: var(--ec-ink);
+}
+
+.ec-page .cmp-family-card {
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--ec-line);
+  background: transparent;
+}
+
+/* O shell público acompanha o fundo branco das páginas editoriais. */
+body:has(.ec-page) .page-shell,
+html:has(.ec-page) {
+  background: #ffffff;
+}
+
+/* ── Ajustes finais de heróis legados ──────────────────────── */
+.ec-page .fingen-shell-hero,
+.ec-page .fingen-dark-hero > .fingen-shell-content {
+  text-align: left !important;
+}
+
+.ec-page .fingen-dark-hero .fingen-breadcrumb,
+.ec-page .fingen-shell-hero .fingen-breadcrumb {
+  justify-content: flex-start !important;
+}
+
+.ec-page .fingen-dark-hero a.fingen-cta,
+.ec-page .fingen-dark-hero .fingen-cta {
+  border-radius: 0 !important;
+  background: var(--ec-ink) !important;
+  color: #ffffff !important;
+}
+
+/* ── Páginas legais: fios no lugar dos cards ───────────────── */
+.ec-page .cb-legal-wrap {
+  max-width: none;
+}
+
+.ec-page .cb-legal-content {
+  max-width: 820px;
+  margin-top: 28px;
+}
+
+.ec-page .cb-legal-block {
+  padding: 24px 0;
+  border: 0;
+  border-top: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: transparent;
+  scroll-margin-top: 100px;
+}
+
+.ec-page .cb-legal-block h2 {
+  margin: 0 0 10px;
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  text-transform: none;
+}
+
+.ec-page .cb-legal-block p {
+  color: var(--ec-muted);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+/* ── Checks do anúncio de caminhão ─────────────────────────── */
+.ec-page .tk-sell-checks {
+  gap: 0 28px;
+  margin-top: 24px;
+  border-top: 1px solid var(--ec-line);
+}
+
+.ec-page .tk-sell-checks li {
+  padding: 12px 0;
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.ec-page .tk-sell-checks svg {
+  color: var(--ec-ink);
+}
+
+/* Controles legados com raio inline: o editorial é quadrado. */
+.ec-page [style*="border-radius: var(--radius-full)"],
+.ec-page [style*="border-radius: var(--radius-lg)"],
+.ec-page [style*="border-radius: var(--radius-xl)"],
+.ec-page [style*="border-radius: var(--radius-md)"],
+.ec-page [style*="border-radius: var(--radius-sm)"] {
+  border-radius: 0 !important;
+}
+
+/* Acentos lima antigos que ainda aparecem em selos inline. */
+.ec-page [style*="background: var(--color-accent-soft)"],
+.ec-page [style*="background: var(--color-accent)"] {
+  background: #f2f2ef !important;
+  color: var(--ec-ink) !important;
+}
+
+.ec-page .cb-pill {
+  padding: 8px 14px;
+  border: 1px solid var(--ec-line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ec-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.ec-page .cb-pill-active {
+  border-color: var(--ec-ink);
+  background: var(--ec-ink);
+  color: #ffffff;
+}
+
+.ec-page .cb-table,
+.ec-page .cb-rankings-table-wrap {
+  border-radius: 0;
+  border-color: var(--ec-line);
+}
+
+.ec-page .cb-table-row {
+  border-color: var(--ec-line);
+}
+
+.ec-page .cb-table-row:hover {
+  background: #f9f9f9;
+}
+
+/* A página de modelo tem CSS próprio; fixa o grid e impede a foto de invadir o texto. */
+.ec-page.car-model-page {
+  padding-bottom: 72px;
+  background: #ffffff;
+}
+
+.ec-page .cmp-hero {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr) !important;
+  min-height: 0 !important;
+  overflow: hidden;
+}
+
+.ec-page .cmp-hero .cmp-hero-photo {
+  min-width: 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  height: 100%;
+  overflow: hidden;
+}
+
+.ec-page .cmp-hero .cmp-hero-photo img {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
+  object-fit: contain;
+}
+
+.ec-page .cmp-hero .cmp-hero-copy {
+  min-width: 0;
+}
+
+.ec-page .cmp-hero .cmp-title {
+  max-width: 100%;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.ec-page.car-model-page .card,
+.ec-page.car-model-page .card-elevated,
+.ec-page .cmp-price-panel {
+  border-radius: 0 !important;
+}
+
+@media (max-width: 767px) {
+  .ec-page .cmp-hero {
+    display: flex !important;
+    flex-direction: column;
+  }
+
+  .ec-page .cmp-hero .cmp-hero-photo {
+    height: auto;
+    aspect-ratio: 2.3 / 1;
+    order: 2;
+  }
+
+  .ec-page .cmp-hero .cmp-hero-copy {
+    order: 1;
+  }
+}
+
+/* O comparador de modelo usa utilitários arredondados em vários blocos. */
+.ec-page.car-model-page [class*="rounded"] {
+  border-radius: 0 !important;
+}
+
+/* ── Catálogo SEO (carros, marcas, categorias) ────────────── */
+.ec-page .cbi-page {
+  background: #ffffff;
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.ec-page .cbi-hero {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.ec-page .cbi-hero::after {
+  display: none;
+}
+
+.ec-page .cbi-hero-title {
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  font-weight: 400 !important;
+  font-size: clamp(2.8rem, 5.2vw, 4.4rem) !important;
+  letter-spacing: -0.05em !important;
+  line-height: 0.95 !important;
+  text-transform: uppercase !important;
+}
+
+.ec-page .cbi-hero-sub {
+  max-width: 54ch;
+  color: var(--ec-muted);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.ec-page .cbi-search input,
+.ec-page .cbi-select {
+  height: 44px;
+  border: 0;
+  border-bottom: 1px solid var(--ec-line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ec-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.9375rem;
+}
+
+.ec-page .cbi-search input:focus,
+.ec-page .cbi-select:focus {
+  border-color: var(--ec-ink);
+  box-shadow: none;
+  outline: 0;
+}
+
+.ec-page .cbi-filter-btn {
+  height: 44px;
+  border: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: #f9f9f9;
+  color: var(--ec-ink);
+  font-size: 0.8125rem;
+}
+
+.ec-page .cbi-filter-btn:hover {
+  border-color: var(--ec-ink);
+}
+
+.ec-page .cbi-filter-count,
+.ec-page .cbi-quick-filter.is-active,
+.ec-page .cbi-toggle.on,
+.ec-page .cbi-check.on .box {
+  background: var(--ec-ink);
+  color: #ffffff;
+  border-color: var(--ec-ink);
+}
+
+.ec-page .cbi-quick-label,
+.ec-page .cbi-fsection h4 {
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.ec-page .cbi-quick-filter {
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  background: #f2f2ef;
+  color: var(--ec-muted);
+  font-size: 0.8125rem;
+}
+
+.ec-page .cbi-quick-filter:hover {
+  background: #e9e9e5;
+  color: var(--ec-ink);
+}
+
+.ec-page .cbi-panel {
+  border: 1px solid var(--ec-line);
+  border-radius: 0;
+  background: #f9f9f9;
+  box-shadow: none;
+}
+
+.ec-page .cbi-side-title {
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.ec-page .cbi-clear {
+  color: var(--ec-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  text-transform: lowercase;
+}
+
+.ec-page .cbi-fsection {
+  border-top-color: var(--ec-line);
+}
+
+.ec-page .cbi-toggle,
+.ec-page .cbi-check,
+.ec-page .cbi-field {
+  border-radius: 0;
+}
+
+.ec-page .cbi-toggle,
+.ec-page .cbi-field {
+  border: 0;
+  border-bottom: 1px solid var(--ec-line-strong);
+  background: transparent;
+}
+
+.ec-page .cbi-check .box {
+  border-radius: 0;
+}
+
+.ec-page .cb-listing-fipe-inline {
+  border-radius: 0 !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+
+.ec-page .cb-listing-fipe-inline.is-good {
+  background: #1f7a4d !important;
+  color: #ffffff !important;
+}
+
+.ec-page .cb-listing-fipe-inline.is-bad {
+  background: #b3261e !important;
+  color: #ffffff !important;
+}
+
+@media (max-width: 640px) {
+  .ec-page .cbi-main {
+    padding: 28px 14px 72px;
+  }
+
+  .ec-page .cbi-hero-title {
+    font-size: clamp(2.4rem, 10.5vw, 3.6rem) !important;
+  }
+}

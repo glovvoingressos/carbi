@@ -36,7 +36,7 @@ export default async function BuscaPage({ searchParams }: { searchParams: Promis
   await Promise.all(unread.map((m) => resetMatchRead(search.id, m.id)))
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-10">
+    <div className="ec-page mx-auto w-full max-w-4xl px-4 py-10">
       <div className="mb-8">
         <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#1A1A1A] px-3 py-1.5 text-xs font-bold tracking-widest text-[#D4F576]">
           <BellRing size={13} /> PROCURE MEU CARRO
