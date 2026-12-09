@@ -1509,3 +1509,36 @@ main.vehicle-detail-page {
   border-color: #111110;
   opacity: 1;
 }
+
+/* Ações do topo alinhadas exatamente às bordas da galeria/resumo. */
+.vehicle-detail-page .fingen-detail-header {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-inline: auto;
+  padding: 12px 0 8px;
+}
+
+.vehicle-detail-page .fingen-detail-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.vehicle-detail-page .fingen-detail-back,
+.vehicle-detail-page .fingen-detail-action-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  line-height: 0;
+}
+
+@media (min-width: 768px) {
+  .vehicle-detail-page .fingen-detail-header {
+    width: min(1320px, 100%);
+    padding: 16px 16px 10px;
+  }
+}

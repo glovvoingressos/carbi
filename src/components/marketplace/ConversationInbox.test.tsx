@@ -18,6 +18,7 @@ vi.mock('@/lib/supabase-browser', () => ({
 }))
 const conversations = ['first', 'second'].map((id) => ({
   id, last_message_preview: 'Tenho interesse', is_unread: true,
+  counterparty_role: 'seller', counterparty_name: 'Marina Vendedora',
   vehicle_listings_public: { slug: id, title: `Veículo ${id}`, price: 90000, city: 'São Paulo', state: 'SP', images: [] },
 }))
 beforeEach(() => {
@@ -35,9 +36,10 @@ it('preserves the conversation deep link, read receipt, realtime subscription an
   await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/marketplace/conversations/second/messages', expect.anything()))
   await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/marketplace/conversations/second/read', expect.objectContaining({ method: 'POST' })))
   expect(mocks.on).toHaveBeenCalledWith('postgres_changes', expect.objectContaining({ filter: 'conversation_id=eq.second' }), expect.any(Function))
+  expect(screen.getAllByText('Conversando com Marina Vendedora')).toHaveLength(2)
   // Both responsive renderings retain the requested chat. Mobile opens it immediately.
   expect(screen.getAllByRole('link', { name: /Ver anúncio/ })).toHaveLength(2)
-  const input = screen.getAllByRole('textbox', { name: 'Mensagem' })[0]
+  const input = screen.getAllByRole('textbox', { name: 'Mensagem para o vendedor' })[0]
   fireEvent.change(input, { target: { value: 'Olá, ainda disponível?' } })
   fireEvent.keyDown(input, { key: 'Enter' })
   await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/marketplace/conversations/second/messages', expect.objectContaining({

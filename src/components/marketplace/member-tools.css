@@ -796,3 +796,13 @@
     min-height: calc(100dvh - 320px);
   }
 }
+
+.member-tools-chat-counterparty {
+  margin-top: 2px;
+  color: #6b6b68;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-transform: none;
+}

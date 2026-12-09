@@ -13,6 +13,8 @@ import './member-tools.css'
 
 interface ConversationItem {
   id: string
+  counterparty_role: 'buyer' | 'seller'
+  counterparty_name: string | null
   last_message_preview: string | null
   is_unread: boolean
   vehicle_listings_public: {
@@ -326,6 +328,9 @@ export default function ConversationInbox() {
           <p className="member-tools-conversation-meta">
             {selectedConversation.vehicle_listings_public.city}/{selectedConversation.vehicle_listings_public.state} · {formatBRL(Number(selectedConversation.vehicle_listings_public.price))}
           </p>
+          <p className="member-tools-chat-counterparty">
+            Conversando com {selectedConversation.counterparty_name || (selectedConversation.counterparty_role === 'seller' ? 'o vendedor' : 'o comprador')}
+          </p>
         </div>
         <Link href={`/anuncios/${selectedConversation.vehicle_listings_public.slug}`} className="member-tools-button member-tools-button-quiet member-tools-chat-link">
           Ver anúncio <ArrowUpRight className="w-4 h-4" strokeWidth={2} />
@@ -362,7 +367,8 @@ export default function ConversationInbox() {
         <div className="member-tools-composer-row">
           <input type="text" value={messageText} onChange={(e) => setMessageText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void sendMessage() } }}
-            placeholder="Olá! Tenho interesse no seu veículo. Ele ainda está disponível?" className="member-tools-message-input" aria-label="Mensagem" />
+            placeholder={`Escreva sua mensagem para ${selectedConversation.counterparty_role === 'seller' ? 'o vendedor' : 'o comprador'}…`}
+            className="member-tools-message-input" aria-label={`Mensagem para ${selectedConversation.counterparty_role === 'seller' ? 'o vendedor' : 'o comprador'}`} />
           <button type="button" disabled={sending || !messageText.trim()} onClick={() => void sendMessage()}
             className="member-tools-button member-tools-send" aria-label="Enviar">
             {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" strokeWidth={1.75} />}
