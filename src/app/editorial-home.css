@@ -2128,3 +2128,39 @@ body:has(#editorial-home) .page-shell {
   display: flex;
   width: 100%;
 }
+
+/* Desktop: hero da home em duas colunas — texto à esquerda, imagem à direita */
+@media (min-width: 1024px) {
+  .e-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    grid-template-rows: auto auto auto;
+    column-gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+
+  #editorial-home .e-hero .e-display {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: clamp(2.6rem, 4.6vw, 4.8rem);
+  }
+
+  #editorial-home .e-hero .e-hero-lead {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .e-hero .e-hero-row {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .e-hero .e-hero-image {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: start;
+    margin-top: 0;
+    aspect-ratio: 4 / 3;
+    max-height: none;
+  }
+}
