@@ -14,6 +14,7 @@ import EditorialPlate from '@/components/home/editorial/EditorialPlate'
 import PathsFocus from '@/components/home/editorial/PathsFocus'
 import AdCard from '@/components/home/editorial/AdCard'
 import InventoryGrid from '@/components/home/editorial/InventoryGrid'
+import BlurText from '@/components/react-bits/BlurText'
 import './editorial-home.css'
 
 export const dynamic = 'force-dynamic'
@@ -69,8 +70,28 @@ export default async function HomePage() {
         {/* HERO */}
         <section className="e-hero" aria-labelledby="e-title">
           <h1 id="e-title" className="e-display">
-            <span className="e-display-line"><span>O carro certo</span></span>
-            <span className="e-display-line"><span>sem complicação</span></span>
+            <BlurText
+              as="span"
+              className="e-blur-line"
+              text="O carro certo"
+              trigger="load"
+              animateBy="words"
+              delay={80}
+              stepDuration={0.5}
+              blur={8}
+              distance={30}
+            />
+            <BlurText
+              as="span"
+              className="e-blur-line"
+              text="sem complicação"
+              trigger="load"
+              animateBy="words"
+              delay={80}
+              stepDuration={0.5}
+              blur={8}
+              distance={30}
+            />
           </h1>
 
           <p className="e-hero-lead">

@@ -1,8 +1,10 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { SlidersHorizontal } from 'lucide-react'
+
+import CountUp from '@/components/react-bits/CountUp'
 
 import type { ListingPublic } from '@/lib/marketplace'
 import AdCard from './AdCard'
@@ -52,42 +54,6 @@ const priceFormatter = new Intl.NumberFormat('pt-BR', {
 
 function priceLabel(value: number) {
   return priceFormatter.format(value)
-}
-
-function AnimatedNumber({ value }: { value: number }) {
-  const [display, setDisplay] = useState(value)
-  const current = useRef(value)
-
-  useEffect(() => {
-    const from = current.current
-    const to = value
-    if (from === to) return
-
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
-      current.current = to
-      setDisplay(to)
-      return
-    }
-
-    const started = performance.now()
-    let frame = 0
-
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - started) / 360)
-      const eased = 1 - Math.pow(1 - progress, 3)
-      setDisplay(Math.round(from + (to - from) * eased))
-      if (progress < 1) {
-        frame = window.requestAnimationFrame(tick)
-      } else {
-        current.current = to
-      }
-    }
-
-    frame = window.requestAnimationFrame(tick)
-    return () => window.cancelAnimationFrame(frame)
-  }, [value])
-
-  return <>{display}</>
 }
 
 function matchesCategory(listing: ListingPublic, category: CategoryId) {
@@ -289,8 +255,8 @@ export default function InventoryGrid({ listings }: { listings: ListingPublic[] 
 
           <p className="e-inventory-note">
             <span aria-hidden="true">
-              Mostrando <AnimatedNumber value={visible.length} /> de{' '}
-              <AnimatedNumber value={filtered.length} /> anúncios
+              Mostrando <CountUp to={visible.length} duration={0.5} separator="." /> de{' '}
+              <CountUp to={filtered.length} duration={0.7} separator="." /> anúncios
               {summary ? ` · ${summary}` : ''}.
             </span>
             <span className="sr-only" aria-live="polite">

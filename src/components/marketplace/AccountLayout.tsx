@@ -27,6 +27,7 @@ interface AccountLayoutProps {
   /** Caminho alternativo para resolver o item ativo da navegação. Só o preview de desenvolvimento usa. */
   activePath?: string
 }
+const accountNumberFormat = new Intl.NumberFormat('pt-BR')
 const navigation = [
   { href: '/minha-conta', label: 'Visão geral', icon: LayoutDashboard },
   { href: '/minha-conta/anuncios', label: 'Meus anúncios', icon: Car },
@@ -45,7 +46,6 @@ const tabs = [
 ]
 // Um só formatador para todos os números da conta: o sidebar mostrava "1137"
 // enquanto o painel de desempenho ao lado mostrava "1.137".
-const accountNumberFormat = new Intl.NumberFormat('pt-BR')
 
 function Avatar({ user, className = '' }: { user: AccountLayoutProps['user']; className?: string }) {
   const [failedSource, setFailedSource] = useState<string | null>(null)

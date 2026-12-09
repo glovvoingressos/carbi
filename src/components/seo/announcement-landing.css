@@ -380,7 +380,7 @@
 }
 
 .announce-eyebrow {
-  margin: 0 0 28px;
+  margin: 0 0 44px;
   color: #6b6b68;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.8125rem;
@@ -773,6 +773,7 @@
 
 /* Especificidade: o parágrafo do hero antigo era branco; garante o texto no claro */
 .announce-hero__copy > .announce-eyebrow {
+  margin: 0 0 44px;
   color: #6b6b68;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.8125rem;
@@ -787,4 +788,10 @@
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 1.1rem;
   line-height: 1.7;
+}
+
+
+.announce-blur-line {
+  display: flex;
+  width: 100%;
 }

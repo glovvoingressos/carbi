@@ -2130,3 +2130,9 @@ body:has(#editorial-home) .page-shell {
     animation: none;
   }
 }
+
+
+.e-blur-line {
+  display: flex;
+  width: 100%;
+}

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ArrowDown, ArrowRight, BadgeCheck, Camera, ClipboardCheck } from 'lucide-react'
 import { heroFont } from '@/components/home/home-font'
 import PlateBannerLookup from '@/components/marketplace/PlateBannerLookup'
+import BlurText from '@/components/react-bits/BlurText'
 import './announcement-landing.css'
 
 const benefits = [
@@ -62,9 +63,30 @@ export default function AnnouncementLanding() {
       <div className="announce-page__frame">
         <section className="announce-hero" aria-labelledby="announce-title">
           <div className="announce-hero__copy">
-            <p className="announce-eyebrow">anunciar carro — grátis</p>
+            <p className="announce-eyebrow">grátis por tempo limitado</p>
             <h1 id="announce-title">
-              Seu carro, pronto<br />para novas mãos.
+              <BlurText
+                as="span"
+                className="announce-blur-line"
+                text="Seu carro, pronto"
+                trigger="load"
+                animateBy="words"
+                delay={80}
+                stepDuration={0.45}
+                blur={8}
+                distance={30}
+              />
+              <BlurText
+                as="span"
+                className="announce-blur-line"
+                text="para novas mãos."
+                trigger="load"
+                animateBy="words"
+                delay={80}
+                stepDuration={0.45}
+                blur={8}
+                distance={30}
+              />
             </h1>
             <p className="announce-hero__sub">
               Comece pela placa, complete os detalhes e revise tudo antes de publicar.
