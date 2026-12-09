@@ -1276,7 +1276,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                   <div className="space-y-4">
                     <div>
                       <p className="fingen-flow-field-label">Preencher manualmente</p>
-                      <p className="mt-1 text-[13px] text-[#767676]">Não conseguimos consultar a placa? Informe os dados básicos para continuar.</p>
+                      <p className="mt-1 text-[13px] text-[#3f3f3c]">Não conseguimos consultar a placa? Informe os dados básicos para continuar.</p>
                     </div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {[
@@ -1303,7 +1303,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                     <button type="button" onClick={continueManualVehicleEntry} className="fingen-flow-btn-primary w-full">
                       Continuar <ArrowRight className="w-4 h-4" />
                     </button>
-                    <button type="button" onClick={() => { setManualVehicleMode(false); setError(null) }} className="w-full text-center text-[13px] text-[#767676] font-medium hover:text-[#1A1A1A]">
+                    <button type="button" onClick={() => { setManualVehicleMode(false); setError(null) }} className="w-full text-center text-[13px] text-[#3f3f3c] font-medium hover:text-[#1A1A1A]">
                       Voltar para consulta por placa
                     </button>
                   </div>
@@ -1350,7 +1350,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                     <button type="button" onClick={handleSubStepNext} className="fingen-flow-btn-primary w-full mt-2">
                       Continuar <ArrowRight className="w-4 h-4" />
                     </button>
-                    <button type="button" onClick={startManualVehicleEntry} className="w-full text-center text-[13px] text-[#767676] font-medium hover:text-[#1A1A1A]">
+                    <button type="button" onClick={startManualVehicleEntry} className="w-full text-center text-[13px] text-[#3f3f3c] font-medium hover:text-[#1A1A1A]">
                       Preencher dados manualmente
                     </button>
                   </>
@@ -1365,7 +1365,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                   <p className="fingen-flow-field-label">Dados do veículo</p>
                   <span className="fingen-flow-badge-accent text-[11px]">Verifique</span>
                 </div>
-                <p className="text-[13px] text-[#767676]">Revise os dados abaixo. Altere o que precisar.</p>
+                <p className="text-[13px] text-[#3f3f3c]">Revise os dados abaixo. Altere o que precisar.</p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                    <div>
                      <label htmlFor="vehicle-brand" className="listing-flow-field-label">Marca</label>
@@ -1422,7 +1422,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                   <span className="truncate">Continuar para preço e fotos</span>
                   <ArrowRight className="h-4 w-4 shrink-0" />
                 </button>
-                <button type="button" onClick={() => setListingSubStep(1)} className="w-full text-center text-[13px] text-[#767676] font-medium mt-1 hover:text-[#1A1A1A]">
+                <button type="button" onClick={() => setListingSubStep(1)} className="w-full text-center text-[13px] text-[#3f3f3c] font-medium mt-1 hover:text-[#1A1A1A]">
                   Voltar e consultar outra placa
                 </button>
               </div>
@@ -1445,7 +1445,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                  {([['truck_type', 'Tipo de caminhão'], ['load_capacity', 'Capacidade de carga (kg)'], ['axles', 'Eixos'], ['truck_body_type', 'Carroceria'], ['cabin_type', 'Cabine'], ['pbt', 'PBT (kg)'], ['cmt', 'CMT (kg)'], ['truck_category', 'Categoria']] as const).map(([field, label]) => (
                    <input key={field} className="fingen-flow-input" placeholder={label} value={form[field]} onChange={(e) => handleInput(field, e.target.value)} aria-label={label} />
                  ))}
-                 <p className="sm:col-span-2 text-xs text-[#767676]">Você pode preencher manualmente os dados que não vierem na consulta da placa.</p>
+                 <p className="sm:col-span-2 text-xs text-[#3f3f3c]">Você pode preencher manualmente os dados que não vierem na consulta da placa.</p>
                </div>
              )}
             <div className="lf-card lf-fields-grid">
@@ -1807,7 +1807,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                 ) : (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <label className="text-xs font-medium text-[#767676]" htmlFor="account-name">Nome completo</label>
+                      <label className="text-xs font-medium text-[#3f3f3c]" htmlFor="account-name">Nome completo</label>
                       <input
                         id="account-name"
                         className="fingen-flow-input mt-1"
@@ -1821,7 +1821,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                       {accountErrors.name ? <p id="account-name-error" className="listing-field-error">{accountErrors.name}</p> : null}
                     </div>
                     <div>
-                      <label className="text-xs font-medium text-[#767676]" htmlFor="account-phone">Telefone</label>
+                      <label className="text-xs font-medium text-[#3f3f3c]" htmlFor="account-phone">Telefone</label>
                       <input
                         id="account-phone"
                         className="fingen-flow-input mt-1"
@@ -1836,7 +1836,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                       {accountErrors.phone ? <p id="account-phone-error" className="listing-field-error">{accountErrors.phone}</p> : null}
                     </div>
                     <div>
-                      <label className="text-xs font-medium text-[#767676]" htmlFor="account-cpf">CPF</label>
+                      <label className="text-xs font-medium text-[#3f3f3c]" htmlFor="account-cpf">CPF</label>
                       <input
                         id="account-cpf"
                         className="fingen-flow-input mt-1"
@@ -1855,7 +1855,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                       </p>
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="text-xs font-medium text-[#767676]" htmlFor="account-email">E-mail</label>
+                      <label className="text-xs font-medium text-[#3f3f3c]" htmlFor="account-email">E-mail</label>
                       <input
                         id="account-email"
                         type="email"
@@ -1870,7 +1870,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                       {accountErrors.email ? <p id="account-email-error" className="listing-field-error">{accountErrors.email}</p> : null}
                     </div>
                     <div>
-                      <label className="text-xs font-medium text-[#767676]" htmlFor="account-password">Senha</label>
+                      <label className="text-xs font-medium text-[#3f3f3c]" htmlFor="account-password">Senha</label>
                       <input
                         id="account-password"
                         type="password"
@@ -1883,10 +1883,10 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                         aria-describedby={accountErrors.password ? 'account-password-error' : undefined}
                       />
                       {accountErrors.password ? <p id="account-password-error" className="listing-field-error">{accountErrors.password}</p> : null}
-                      <p className="mt-1 text-[11px] leading-relaxed text-[#767676]">Use 8+ caracteres, com uma letra maiúscula, um número e um símbolo.</p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-[#3f3f3c]">Use 8+ caracteres, com uma letra maiúscula, um número e um símbolo.</p>
                     </div>
                     <div>
-                      <label className="text-xs font-medium text-[#767676]" htmlFor="account-confirm">Confirmar senha</label>
+                      <label className="text-xs font-medium text-[#3f3f3c]" htmlFor="account-confirm">Confirmar senha</label>
                       <input
                         id="account-confirm"
                         type="password"

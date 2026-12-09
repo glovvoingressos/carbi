@@ -2627,3 +2627,17 @@
 .lf-apple .lf-hero-chips .lf-pill svg {
   color: #111110;
 }
+
+
+/* Contraste do conteúdo do formulário */
+.lf-apple .lf-form-card .lf-card-caption {
+  color: #3f3f3c;
+}
+
+.lf-apple .lf-form-card .lf-step-head .tfp-section-sub {
+  color: #3f3f3c;
+}
+
+.lf-apple .lf-form-card .fingen-flow-substep-card {
+  color: #111110;
+}
