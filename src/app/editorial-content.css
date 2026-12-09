@@ -1585,3 +1585,8 @@ html:has(.ec-page) {
     font-size: clamp(2.4rem, 10.5vw, 3.6rem) !important;
   }
 }
+
+/* Utilitários arredondados em páginas de conteúdo seguem o raio 0. */
+.ec-page :where(.rounded-sm, .rounded, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl) {
+  border-radius: 0 !important;
+}
