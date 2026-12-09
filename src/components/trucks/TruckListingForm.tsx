@@ -495,7 +495,7 @@ export default function TruckListingForm() {
         const storagePath = `${session.user.id}/${created.id}/${String(i + 1).padStart(2, '0')}-${Date.now()}-${safeName}`
         const { error: uploadError } = await supabase.storage
           .from('vehicle-listings')
-          .upload(storagePath, file, { upsert: false, contentType: file.type })
+          .upload(storagePath, file, { upsert: false, contentType: file.type, cacheControl: '31536000' })
         if (uploadError) throw new Error(`Falha no upload de imagem: ${uploadError.message}`)
         uploadedPaths = [...uploadedPaths, storagePath]
         const { data: urlData } = supabase.storage.from('vehicle-listings').getPublicUrl(storagePath)

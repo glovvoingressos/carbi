@@ -1147,7 +1147,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
 
           const { error: uploadError } = await supabase.storage
             .from('vehicle-listings')
-            .upload(storagePath, image.file, { upsert: false, contentType: image.file.type })
+            .upload(storagePath, image.file, { upsert: false, contentType: image.file.type, cacheControl: '31536000' })
 
           if (uploadError) {
             throw new Error(`Falha no upload de imagem: ${uploadError.message}`)
