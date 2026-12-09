@@ -1271,3 +1271,194 @@ main.vehicle-detail-page {
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
+
+/* ── Comparativo FIPE: widget com gráfico e número pontilhado ── */
+.vehicle-detail-page .fipe-compare {
+  --fipe-accent: #1f7a4d;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: clamp(18px, 3vw, 36px);
+  align-items: center;
+  margin-top: 18px;
+  padding: 20px 0 22px;
+  border-bottom: 1px solid rgba(17, 17, 16, 0.08);
+  color: #111110;
+}
+
+.vehicle-detail-page .fipe-compare.is-bad {
+  --fipe-accent: #b3261e;
+}
+
+.vehicle-detail-page .fipe-compare-copy {
+  min-width: 0;
+}
+
+.vehicle-detail-page .fipe-compare-eyebrow {
+  display: block;
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fipe-compare-value {
+  display: flex;
+  align-items: baseline;
+  gap: 1px;
+  margin: 8px 0 2px;
+  color: var(--fipe-accent);
+  font-family: var(--font-display-anton), sans-serif;
+  font-size: clamp(3.2rem, 5.6vw, 4.8rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+}
+
+.vehicle-detail-page .fipe-compare-number-dotted {
+  color: var(--fipe-accent);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 0.9;
+  background-image: radial-gradient(circle at 2px 2px, currentColor 1.8px, transparent 2.15px);
+  background-size: 6px 6px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.vehicle-detail-page .fipe-compare-value-sign,
+.vehicle-detail-page .fipe-compare-value-suffix {
+  color: var(--fipe-accent);
+  font-size: 0.58em;
+  line-height: 1;
+}
+
+.vehicle-detail-page .fipe-compare-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fipe-accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fipe-compare-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 18px;
+}
+
+.vehicle-detail-page .fipe-compare-values span {
+  display: block;
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fipe-compare-values strong {
+  display: block;
+  margin-top: 3px;
+  color: #111110;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-detail-page .fipe-compare-reference {
+  margin: 10px 0 0;
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fipe-compare-chart {
+  min-width: 0;
+  color: var(--fipe-accent);
+}
+
+.vehicle-detail-page .fipe-compare-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.vehicle-detail-page .fipe-compare-baseline {
+  stroke: rgba(17, 17, 16, 0.16);
+  stroke-width: 1;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+}
+
+.vehicle-detail-page .fipe-compare-line {
+  stroke: var(--fipe-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.28;
+}
+
+.vehicle-detail-page .fipe-compare-line-dots {
+  stroke: var(--fipe-accent);
+  stroke-width: 3.5;
+  stroke-dasharray: 0.1 8;
+  stroke-linecap: round;
+}
+
+.vehicle-detail-page .fipe-compare-dot {
+  fill: var(--fipe-accent);
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.vehicle-detail-page .fipe-compare-dot--asking {
+  stroke-width: 3;
+}
+
+.vehicle-detail-page .fipe-compare-chart-label {
+  fill: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fipe-compare-chart-value {
+  fill: #111110;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 640px) {
+  .vehicle-detail-page .fipe-compare {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding-top: 16px;
+  }
+
+  .vehicle-detail-page .fipe-compare-chart {
+    order: -1;
+  }
+
+  .vehicle-detail-page .fipe-compare-value {
+    font-size: clamp(2.8rem, 13vw, 3.8rem);
+  }
+}

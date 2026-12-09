@@ -54,9 +54,9 @@ export default function RouteLoader() {
       }
     }
 
-    return () => {
-      if (timer.current) window.clearTimeout(timer.current)
-    }
+    // O timer da introdução não é limpo no cleanup: em desenvolvimento o
+    // React executa o efeito duas vezes e o segundo ciclo vê a sessão já
+    // marcada, mas precisa deixar o primeiro timer concluir o fade-out.
   }, [])
 
   useEffect(() => {

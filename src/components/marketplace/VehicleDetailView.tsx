@@ -290,6 +290,8 @@ export default function VehicleDetailView({
             version={listing.version}
             year={listing.year_model}
             currentFipePrice={fipePrice}
+            askingPrice={price}
+            referenceMonth={listing.fipe_reference_month}
           />
         )}
 

@@ -6,6 +6,7 @@ import { Loader2, TrendingDown } from 'lucide-react'
 import { formatBRL } from '@/data/cars'
 import AnimatedContent from '@/components/react-bits/AnimatedContent'
 import CountUp from '@/components/react-bits/CountUp'
+import FipeComparisonWidget from './FipeComparisonWidget'
 
 interface Props {
   brand: string
@@ -13,6 +14,8 @@ interface Props {
   version?: string | null
   year: number
   currentFipePrice: number
+  askingPrice: number
+  referenceMonth?: string | null
 }
 
 interface DataPoint {
@@ -21,7 +24,7 @@ interface DataPoint {
   priceNum: number
 }
 
-export default function FipeHistoryChart({ brand, model, version, year, currentFipePrice }: Props) {
+export default function FipeHistoryChart({ brand, model, version, year, currentFipePrice, askingPrice, referenceMonth }: Props) {
   const [data, setData] = useState<DataPoint[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -70,6 +73,14 @@ export default function FipeHistoryChart({ brand, model, version, year, currentF
           <span style={{ fontSize: 11, color: 'var(--fipe-muted, rgba(255,255,255,0.4))' }}>últimos {data.length} registros</span>
         ) : null}
       </div>
+
+      {currentFipePrice > 0 && askingPrice > 0 ? (
+        <FipeComparisonWidget
+          fipePrice={currentFipePrice}
+          askingPrice={askingPrice}
+          referenceMonth={referenceMonth}
+        />
+      ) : null}
 
       {data.length > 0 ? (
         <AnimatedContent
