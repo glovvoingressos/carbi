@@ -4,6 +4,7 @@ import { ArrowDown, ArrowRight, BadgeCheck, Camera, ClipboardCheck } from 'lucid
 import { heroFont } from '@/components/home/home-font'
 import PlateBannerLookup from '@/components/marketplace/PlateBannerLookup'
 import BlurText from '@/components/react-bits/BlurText'
+import { AnimatedShinyText } from '@/components/magicui/animated-shiny-text'
 import './announcement-landing.css'
 
 const benefits = [
@@ -63,7 +64,7 @@ export default function AnnouncementLanding() {
       <div className="announce-page__frame">
         <section className="announce-hero" aria-labelledby="announce-title">
           <div className="announce-hero__copy">
-            <p className="announce-eyebrow">grátis por tempo limitado</p>
+            <p className="announce-eyebrow"><AnimatedShinyText>grátis por tempo limitado</AnimatedShinyText></p>
             <h1 id="announce-title">
               <BlurText
                 as="span"

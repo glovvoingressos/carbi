@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { SlidersHorizontal } from 'lucide-react'
 
-import CountUp from '@/components/react-bits/CountUp'
+import { BorderBeam } from '@/components/magicui/border-beam'
 
 import type { ListingPublic } from '@/lib/marketplace'
 import AdCard from './AdCard'
@@ -134,29 +134,34 @@ export default function InventoryGrid({ listings }: { listings: ListingPublic[] 
       <div className="e-filter-bar">
         <div className="e-chips" role="group" aria-label="Categorias">
           {categories.map((item) => (
-            <button
+            <motion.button
               key={item.id}
               type="button"
               className={`e-chip ${category === item.id ? 'is-active' : ''}`}
               aria-pressed={category === item.id}
               onClick={() => setCategory(item.id)}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 28 }}
             >
               {item.label}
-            </button>
+            </motion.button>
           ))}
         </div>
 
-        <button
+        <motion.button
           type="button"
           className="e-filter-toggle"
           aria-expanded={filtersOpen}
           aria-controls="e-advanced-filters"
           onClick={() => setFiltersOpen((open) => !open)}
+          whileTap={{ scale: 0.97 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
         >
           <SlidersHorizontal size={15} aria-hidden="true" />
           Filtros
           {advancedCount > 0 ? <span className="e-filter-count">{advancedCount}</span> : null}
-        </button>
+        </motion.button>
       </div>
 
       <AnimatePresence initial={false}>
@@ -169,6 +174,7 @@ export default function InventoryGrid({ listings }: { listings: ListingPublic[] 
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
           >
+            <BorderBeam size={84} duration={9} borderWidth={1} />
             <div className="e-filter-panel">
               <label className="e-filter-field">
                 <span>marca</span>
@@ -245,6 +251,7 @@ export default function InventoryGrid({ listings }: { listings: ListingPublic[] 
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.98 }}
+                  whileHover={{ y: -4 }}
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <AdCard listing={listing} />
@@ -255,8 +262,8 @@ export default function InventoryGrid({ listings }: { listings: ListingPublic[] 
 
           <p className="e-inventory-note">
             <span aria-hidden="true">
-              Mostrando <CountUp to={visible.length} duration={0.5} separator="." /> de{' '}
-              <CountUp to={filtered.length} duration={0.7} separator="." /> anúncios
+              Mostrando {visible.length} de{' '}
+              {filtered.length} anúncios
               {summary ? ` · ${summary}` : ''}.
             </span>
             <span className="sr-only" aria-live="polite">

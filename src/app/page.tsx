@@ -15,6 +15,9 @@ import PathsFocus from '@/components/home/editorial/PathsFocus'
 import AdCard from '@/components/home/editorial/AdCard'
 import InventoryGrid from '@/components/home/editorial/InventoryGrid'
 import BlurText from '@/components/react-bits/BlurText'
+import { TextScramble } from '@/components/core/text-scramble'
+import Magnet from '@/components/react-bits/Magnet'
+import { AnimatedShinyText } from '@/components/magicui/animated-shiny-text'
 import './editorial-home.css'
 
 export const dynamic = 'force-dynamic'
@@ -94,17 +97,18 @@ export default async function HomePage() {
             />
           </h1>
 
-          <p className="e-hero-lead">
-            Uma curadoria de carros usados com preço claro, referência FIPE e conversa
-            direta com quem vende.
-          </p>
+          <TextScramble className="e-hero-lead">
+            {'Uma curadoria de carros usados com preço claro, referência FIPE e conversa direta com quem vende.'}
+          </TextScramble>
 
           <div className="e-hero-row">
             <div className="e-hero-actions">
-              <Link href="/carros-a-venda" className="e-underline-link">
-                Ver carros
-                <ArrowUpRight size={16} aria-hidden="true" />
-              </Link>
+              <Magnet padding={40} magnetStrength={6} wrapperClassName="e-magnet">
+                <Link href="/carros-a-venda" className="e-underline-link">
+                  Ver carros
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              </Magnet>
               <Link href="/anunciar-carro" className="e-underline-link e-underline-link--muted">
                 Anunciar grátis
                 <ArrowRight size={16} aria-hidden="true" />
@@ -112,7 +116,7 @@ export default async function HomePage() {
             </div>
             <span className="e-hero-note">
               <Clock size={13} aria-hidden="true" />
-              anúncio grátis por tempo limitado
+              <AnimatedShinyText>anúncio grátis por tempo limitado</AnimatedShinyText>
             </span>
           </div>
 

@@ -968,6 +968,7 @@ body:has(#editorial-home) .page-shell {
 }
 
 .e-filter-wrap {
+  position: relative;
   overflow: hidden;
   margin-bottom: 24px;
   border: 1px solid rgba(255, 255, 255, 0.72);
@@ -1255,7 +1256,7 @@ body:has(#editorial-home) .page-shell {
   margin: 0;
   color: #8a8a86;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.625rem;
+  font-size: 12px;
   letter-spacing: 0.01em;
   line-height: 1.45;
 }
