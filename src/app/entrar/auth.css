@@ -491,11 +491,12 @@
 .auth-page-shell .auth-card .auth-terms,
 .auth-modal .auth-card .auth-terms {
   max-width: 42ch;
-  margin-top: 20px;
+  margin: 20px auto 0;
   color: #8a8a86;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.625rem;
   line-height: 1.7;
+  text-align: center;
 }
 
 .auth-page-shell .auth-card .auth-terms a,
@@ -513,8 +514,11 @@
 /* Etapas do cadastro */
 .auth-page-shell .auth-step-dot,
 .auth-modal .auth-step-dot {
+  display: flex;
   width: 34px;
   height: 34px;
+  align-items: center;
+  justify-content: center;
   border: 1px solid rgba(17, 17, 16, 0.18);
   border-radius: 50%;
   background: #ffffff;
@@ -522,6 +526,7 @@
   font-family: var(--font-sans), system-ui, sans-serif;
   font-size: 0.8125rem;
   font-weight: 400;
+  line-height: 1;
 }
 
 .auth-page-shell .auth-step-dot.is-active,

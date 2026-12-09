@@ -76,19 +76,11 @@ function firstName(name: string | null | undefined) {
   return parts[0] || 'Vendedor particular'
 }
 
-function getFipeLabel(status: VehicleDetailViewProps['comparison']['status']) {
-  if (status === 'below') return 'Abaixo da FIPE'
-  if (status === 'near') return 'Na média da FIPE'
-  if (status === 'above') return 'Acima da FIPE'
-  return 'FIPE indisponível'
-}
-
 export default function VehicleDetailView({
   listing,
   sellerInfo,
   relatedListings,
   enrichment,
-  comparison,
   currentFipePrice,
   currentFipeReferenceMonth,
 }: VehicleDetailViewProps) {
@@ -130,7 +122,6 @@ export default function VehicleDetailView({
   const price = Number(listing.price)
   const diffValue = fipePrice ? price - fipePrice : null
   const diffPercent = fipePrice ? (diffValue! / fipePrice) * 100 : null
-  const fipeStatus = getFipeLabel(comparison.status)
   const dealPercentLabel = diffPercent == null ? null : `${diffPercent > 0 ? '+' : ''}${diffPercent.toFixed(1).replace('.', ',')}%`
 
   const detailItems = [
@@ -260,28 +251,6 @@ export default function VehicleDetailView({
 
       {/* Below: the rest of the listing, full width */}
       <div className="fingen-detail-rest">
-        {/* FIPE Comparison */}
-        {fipePrice && (
-          <section className="fingen-detail-card-dark">
-            <div className="fingen-detail-dark-header">
-              <h3>Comparativo FIPE</h3>
-              <span className={`fingen-detail-dark-badge ${comparison.status === 'below' ? 'success' : ''}`}>
-                {fipeStatus}
-              </span>
-            </div>
-            <div className="fingen-detail-dark-value">{formatBRL(fipePrice)}</div>
-            <div className="fingen-detail-dark-label">Tabela FIPE · referência {currentFipeReferenceMonth || listing.fipe_reference_month || 'não informada'}</div>
-            {diffValue !== null && (
-              <div className="fingen-detail-dark-diff">
-                <span className={diffValue <= 0 ? 'positive' : 'negative'}>
-                  {diffValue <= 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
-                  {diffValue > 0 ? '+' : ''}{formatBRL(diffValue)}
-                </span>
-              </div>
-            )}
-          </section>
-        )}
-
         {/* FIPE History Chart */}
         {fipePrice && (
           <FipeHistoryChart

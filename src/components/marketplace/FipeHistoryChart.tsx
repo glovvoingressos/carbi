@@ -1,9 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import { motion, useReducedMotion } from 'motion/react'
-import { ArrowRight2, TrendDown, TrendUp } from 'iconsax-react'
+import { TrendDown, TrendUp } from 'iconsax-react'
 
 import CountUp from '@/components/react-bits/CountUp'
 import { NumberTicker } from '@/components/magicui/number-ticker'
@@ -134,10 +133,6 @@ export default function FipeHistoryChart({
             {isBelow ? 'abaixo da fipe' : 'acima da fipe'} · <NumberTicker value={percent} decimalPlaces={1} />%
           </span>
         </div>
-
-        <Link href="/qual-carro" className="fipe-history-link" aria-label="Consultar tabela FIPE">
-          <IconsaxIcon icon={ArrowRight2} size={18} aria-hidden="true" />
-        </Link>
       </div>
 
       <div className="fipe-history-chart" style={{ color: accent }}>
