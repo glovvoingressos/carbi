@@ -72,13 +72,14 @@
   left: 18px;
   bottom: 18px;
   padding: 8px 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(17, 17, 16, 0.12);
+  border-radius: 0;
+  background: #ffffff;
   color: var(--color-text-secondary);
   font-size: 11px;
   font-weight: 500;
-  backdrop-filter: blur(10px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .cmp-hero-copy {
@@ -321,4 +322,132 @@
   .cmp-title {
     font-size: 36px;
   }
+}
+
+/* Card de catálogo no sistema editorial */
+.car-card {
+  display: flex;
+  flex-direction: column;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #111110;
+  cursor: pointer;
+}
+
+.car-card-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #f2f2ef;
+}
+
+.car-card-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.car-card:hover .car-card-image {
+  transform: scale(1.03);
+}
+
+.car-card-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 5px 9px;
+  background: #ffffff;
+  color: #111110;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.5625rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.car-card-save {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid rgba(17, 17, 16, 0.12);
+  border-radius: 0;
+  background: #ffffff;
+  color: #111110;
+}
+
+.car-card-save:hover {
+  border-color: #111110;
+}
+
+.car-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 12px;
+}
+
+.car-card-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.car-card-title {
+  margin: 0;
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.car-card-version {
+  margin: 0;
+  color: #6b6b68;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.car-card-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  text-transform: lowercase;
+}
+
+.car-card-note {
+  margin: 2px 0 0;
+  color: #6b6b68;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.car-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(17, 17, 16, 0.09);
+  color: #111110;
+  font-size: 0.8125rem;
 }

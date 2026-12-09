@@ -729,9 +729,7 @@
 /* ── CTA fixo no celular ───────────────────────────────────── */
 .lf-apple.car-flow .lf-mobile-cta {
   border-top: 1px solid var(--car-line);
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: #ffffff;
 }
 
 /* ── Mobile ────────────────────────────────────────────────── */

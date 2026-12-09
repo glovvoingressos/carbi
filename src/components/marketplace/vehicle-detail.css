@@ -1459,3 +1459,53 @@ main.vehicle-detail-page {
     font-size: 30px;
   }
 }
+
+/* Galeria no sistema editorial: sem lima, sem vidro, cantos retos */
+.vehicle-detail-page .ref-ad-gallery-tag,
+.vehicle-detail-page .ref-ad-gallery-fipe-tag {
+  border-radius: 0;
+  background: #ffffff;
+  color: #111110;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  padding: 6px 10px;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .ref-ad-gallery-count {
+  border-radius: 0;
+  background: #111110;
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  padding: 6px 10px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.vehicle-detail-page .ref-ad-gallery-arrow {
+  border: 1px solid rgba(17, 17, 16, 0.14);
+  background: #ffffff;
+  color: #111110;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .ref-ad-gallery-arrow:hover {
+  background: #f2f2ef;
+}
+
+.vehicle-detail-page .ref-ad-thumb {
+  border: 1px solid rgba(17, 17, 16, 0.12);
+  border-radius: 0;
+  background: #f2f2ef;
+  opacity: 1;
+}
+
+.vehicle-detail-page .ref-ad-thumb.active {
+  border-color: #111110;
+  opacity: 1;
+}
