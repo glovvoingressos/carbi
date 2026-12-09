@@ -88,7 +88,7 @@ export default async function HomePage() {
             <BlurText
               as="span"
               className="e-blur-line"
-              text="sem complicação"
+              text="sem letra miúda."
               trigger="load"
               animateBy="words"
               delay={80}
@@ -99,7 +99,7 @@ export default async function HomePage() {
           </h1>
 
           <TextScramble className="e-hero-lead">
-            {'Uma curadoria de carros usados com preço claro, referência FIPE e conversa direta com quem vende.'}
+            {'Carros usados com preço claro, FIPE na mesa e conversa direta com quem vende. Sem intermediário e sem expor seu telefone.'}
           </TextScramble>
 
           <div className="e-hero-row">
