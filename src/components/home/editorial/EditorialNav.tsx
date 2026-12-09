@@ -12,7 +12,19 @@ const links = [
   { href: '/qual-carro', label: 'FIPE' },
 ]
 
-export default function EditorialNav() {
+type EditorialNavProps = {
+  announceHref?: string
+  announceLabel?: string
+  searchHref?: string
+  searchLabel?: string
+}
+
+export default function EditorialNav({
+  announceHref = '/anunciar-carro',
+  announceLabel = 'Anunciar',
+  searchHref = '/carros-a-venda',
+  searchLabel = 'Buscar carros',
+}: EditorialNavProps) {
   const [open, setOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
 
@@ -40,11 +52,11 @@ export default function EditorialNav() {
       </nav>
 
       <div className="e-nav-actions">
-        <Link href="/carros-a-venda" className="e-nav-search" aria-label="Buscar carros">
+        <Link href={searchHref} className="e-nav-search" aria-label={searchLabel}>
           <Search size={16} aria-hidden="true" />
         </Link>
         <Link href="/entrar" className="e-nav-login">Entrar</Link>
-        <Link href="/anunciar-carro" className="e-nav-cta">Anunciar</Link>
+        <Link href={announceHref} className="e-nav-cta">{announceLabel}</Link>
       </div>
 
       <button
@@ -66,10 +78,10 @@ export default function EditorialNav() {
               {link.label}
             </Link>
           ))}
-          <Link href="/carros-a-venda" onClick={() => setOpen(false)}>Buscar carros</Link>
+          <Link href={searchHref} onClick={() => setOpen(false)}>{searchLabel}</Link>
           <Link href="/entrar" onClick={() => setOpen(false)}>Entrar</Link>
-          <Link href="/anunciar-carro" className="e-nav-mobile-cta" onClick={() => setOpen(false)}>
-            Anunciar
+          <Link href={announceHref} className="e-nav-mobile-cta" onClick={() => setOpen(false)}>
+            {announceLabel}
           </Link>
         </div>
       ) : null}

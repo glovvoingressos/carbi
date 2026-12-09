@@ -2,9 +2,9 @@
 
 import { useEffect } from 'react'
 
-export default function EditorialMotion() {
+export default function EditorialMotion({ rootId = 'editorial-home' }: { rootId?: string }) {
   useEffect(() => {
-    const root = document.getElementById('editorial-home')
+    const root = document.getElementById(rootId)
     if (!root) return
 
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false
@@ -55,7 +55,7 @@ export default function EditorialMotion() {
       window.removeEventListener('scroll', onScroll)
       if (frame) window.cancelAnimationFrame(frame)
     }
-  }, [])
+  }, [rootId])
 
   return null
 }

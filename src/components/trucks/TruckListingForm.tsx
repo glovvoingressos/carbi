@@ -3,9 +3,15 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type MouseEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { AlertCircle, ArrowRight, Camera, Check, Loader2, X } from 'lucide-react'
+import { motion } from 'motion/react'
+import { ArrowRight, Camera, CloseCircle, Refresh2, TickCircle, Truck, Warning2 } from 'iconsax-react'
 import ListingStepper from '@/components/marketplace/ListingStepper'
 import PlateInput from '@/components/marketplace/PlateInput'
+import Magnet from '@/components/react-bits/Magnet'
+import CountUp from '@/components/react-bits/CountUp'
+import { AnimatedShinyText } from '@/components/magicui/animated-shiny-text'
+import { IconsaxIcon } from '@/components/ui/iconsax-icon'
+import { formatBRL } from '@/data/cars'
 import {
   ACCOUNT_INITIAL,
   ACCOUNT_INPUT_IDS,
@@ -137,7 +143,7 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
     <div>
       <label htmlFor={id} className="listing-flow-field-label">{label}</label>
       {children}
-      {error ? <p className="listing-field-error mt-1 flex items-center gap-1"><AlertCircle size={13} aria-hidden="true" />{error}</p> : null}
+      {error ? <p className="listing-field-error mt-1 flex items-center gap-1"><IconsaxIcon icon={Warning2} size={13} aria-hidden="true" />{error}</p> : null}
     </div>
   )
 }
@@ -563,18 +569,34 @@ export default function TruckListingForm() {
   }
 
   if (!draftReady) {
-    return <p className="flex items-center gap-2 py-8 text-sm text-[#5f5f5c]" role="status"><Loader2 size={17} className="animate-spin" aria-hidden="true" /> Recuperando seu anúncio…</p>
+    return <p className="flex items-center gap-2 py-8 text-sm text-[#5f5f5c]" role="status"><IconsaxIcon icon={Refresh2} size={17} className="animate-spin" aria-hidden="true" /> Recuperando seu anúncio…</p>
   }
 
+  const previewPrice = digits(form.price)
+  const previewMileage = digits(form.mileage)
+  const previewLoad = digits(form.loadCapacity)
+  const previewType = TRUCK_CATEGORIES.find((category) => category.slug === form.truckType)?.name
+  const cover = photos[0]?.preview
+  const previewMeta = [form.yearModel, previewMileage > 0 ? `${previewMileage.toLocaleString('pt-BR')} km` : null].filter(Boolean).join(' · ')
+
   return (
-    <>
-      <form className="space-y-6 w-full pb-4" onSubmit={handleSubmit} aria-busy={saving} noValidate>
+    <div className="truck-flow-layout">
+      <div className="truck-flow-form-col">
+      <form className="truck-flow-form" onSubmit={handleSubmit} aria-busy={saving} noValidate>
       <ListingStepper
         currentStep={step}
         showAccountStep={needsAccount || step === 4}
+        variant="pill"
         onStepChange={(target) => { if (target < step) goTo(target) }}
       />
 
+      <motion.div
+        key={step}
+        className="truck-flow-step"
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+      >
       {step === 1 ? (
         <div className="space-y-6">
           <div>
@@ -582,7 +604,7 @@ export default function TruckListingForm() {
             <p className="tfp-section-sub">Consulte a placa para preencher os dados ou preencha manualmente.</p>
           </div>
 
-          <div className="fingen-flow-substep-card p-3 sm:p-5">
+          <div className="fingen-flow-substep-card truck-flow-plate p-3 sm:p-5">
             <PlateInput onPlateFound={handlePlateFound} />
           </div>
 
@@ -686,23 +708,23 @@ export default function TruckListingForm() {
             </div>
           </div>
 
-          <div className="fingen-flow-substep-card p-3 sm:p-5 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="fingen-flow-substep-card truck-flow-photos p-3 sm:p-5 space-y-3">
+            <div className="truck-flow-photos-head">
               <p className="fingen-flow-field-label">Fotos ({photos.length}/{MAX_PHOTOS})</p>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#111] px-4 py-2 text-[13px] font-semibold text-white">
-                <Camera size={16} aria-hidden="true" /> Adicionar fotos
+              <label className="truck-flow-add-photo">
+                <IconsaxIcon icon={Camera} size={16} aria-hidden="true" /> Adicionar fotos
                 <input type="file" accept={PHOTO_TYPES.join(',')} multiple className="sr-only" onChange={addPhotos} />
               </label>
             </div>
-            {errors.photos ? <p className="listing-field-error flex items-center gap-1"><AlertCircle size={13} aria-hidden="true" />{errors.photos}</p> : null}
+            {errors.photos ? <p className="listing-field-error flex items-center gap-1"><IconsaxIcon icon={Warning2} size={13} aria-hidden="true" />{errors.photos}</p> : null}
             {photos.length > 0 ? (
               <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                 {photos.map((photo, index) => (
-                  <li key={photo.preview} className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#efefec]">
+                  <li key={photo.preview} className="truck-flow-photo">
                     <img src={photo.preview} alt={`Foto ${index + 1} do caminhão`} className="h-full w-full object-cover" />
-                    {index === 0 ? <span className="absolute left-2 top-2 rounded-full bg-[#111] px-2 py-0.5 text-[10px] font-bold text-white">Capa</span> : null}
-                    <button type="button" onClick={() => removePhoto(index)} aria-label={`Remover foto ${index + 1}`} className="absolute right-2 top-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-[#111]">
-                      <X size={14} aria-hidden="true" />
+                    {index === 0 ? <span className="truck-flow-photo-cover">capa</span> : null}
+                    <button type="button" onClick={() => removePhoto(index)} aria-label={`Remover foto ${index + 1}`} className="truck-flow-photo-remove">
+                      <IconsaxIcon icon={CloseCircle} size={15} aria-hidden="true" />
                     </button>
                   </li>
                 ))}
@@ -877,6 +899,7 @@ export default function TruckListingForm() {
           </p>
         </div>
       ) : null}
+      </motion.div>
 
       {/* Erro da publicação/conta: aparece na revisão e na etapa 4. */}
       {formError && step !== 3 ? (
@@ -886,36 +909,81 @@ export default function TruckListingForm() {
         </div>
       ) : null}
 
-      <div className="mt-10 border-t border-[#EAEAEA] pt-8">
-        <div className="flex flex-col-reverse justify-between gap-4 sm:flex-row">
+      <div className="truck-flow-actions">
+        <div className="truck-flow-actions-row">
           {step > 1 ? (
-            <button type="button" onClick={() => goTo(step - 1)} className="tfp-btn-secondary" disabled={saving}>
+            <button type="button" onClick={() => goTo(step - 1)} className="tfp-btn-secondary truck-flow-back-btn" disabled={saving}>
               Voltar
             </button>
-          ) : <div />}
+          ) : <span />}
 
-          {step < 3 ? (
-            <button type="submit" className="tfp-btn-primary listing-next-step-button" disabled={saving}>
-              Próxima etapa <ArrowRight size={17} aria-hidden="true" />
-            </button>
-          ) : step === 3 && needsAccount ? (
-            <button type="submit" className="tfp-btn-primary listing-next-step-button" disabled={saving}>
-              Próxima etapa <ArrowRight size={17} aria-hidden="true" />
-            </button>
-          ) : step === 4 ? (
-            <button type="submit" className="tfp-btn-primary listing-final-submit-button" disabled={saving}>
-              {saving ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <Check size={17} aria-hidden="true" />}
-              {saving ? 'Publicando…' : 'Criar conta e publicar'}
-            </button>
-          ) : (
-            <button type="submit" className="tfp-btn-primary listing-final-submit-button" disabled={saving}>
-              {saving ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <Check size={17} aria-hidden="true" />}
-              {saving ? 'Publicando…' : 'Publicar anúncio grátis'}
-            </button>
-          )}
+          <Magnet padding={26} magnetStrength={4} wrapperClassName="truck-flow-cta-magnet">
+            {step < 3 ? (
+              <button type="submit" className="tfp-btn-primary magic-shimmer listing-next-step-button" disabled={saving}>
+                Próxima etapa <IconsaxIcon icon={ArrowRight} size={17} aria-hidden="true" />
+              </button>
+            ) : step === 3 && needsAccount ? (
+              <button type="submit" className="tfp-btn-primary magic-shimmer listing-next-step-button" disabled={saving}>
+                Próxima etapa <IconsaxIcon icon={ArrowRight} size={17} aria-hidden="true" />
+              </button>
+            ) : step === 4 ? (
+              <button type="submit" className="tfp-btn-primary magic-shimmer listing-final-submit-button" disabled={saving}>
+                {saving ? <IconsaxIcon icon={Refresh2} size={17} className="animate-spin" aria-hidden="true" /> : <IconsaxIcon icon={TickCircle} size={17} aria-hidden="true" />}
+                {saving ? 'Publicando…' : 'Criar conta e publicar'}
+              </button>
+            ) : (
+              <button type="submit" className="tfp-btn-primary magic-shimmer listing-final-submit-button" disabled={saving}>
+                {saving ? <IconsaxIcon icon={Refresh2} size={17} className="animate-spin" aria-hidden="true" /> : <IconsaxIcon icon={TickCircle} size={17} aria-hidden="true" />}
+                {saving ? 'Publicando…' : 'Publicar anúncio grátis'}
+              </button>
+            )}
+          </Magnet>
         </div>
       </div>
       </form>
-    </>
+      </div>
+
+      <aside className="truck-flow-aside" aria-label="Prévia do anúncio">
+        <div className="truck-flow-preview">
+          <div className="truck-flow-preview-head">
+            <span className="truck-flow-preview-live"><span aria-hidden="true" /><AnimatedShinyText>prévia ao vivo</AnimatedShinyText></span>
+            <span className="truck-flow-preview-step">{String(step).padStart(2, '0')} / 04</span>
+          </div>
+
+          <div className="truck-flow-preview-media">
+            {cover ? <img src={cover} alt="Primeira foto do caminhão" /> : <IconsaxIcon icon={Truck} size={38} variant="Linear" aria-hidden="true" />}
+          </div>
+
+          <div className="truck-flow-preview-body">
+            <span className="truck-flow-preview-brand">{form.brand || 'marca'}</span>
+            <h2>{form.model || 'Modelo do caminhão'}</h2>
+            <p>{previewMeta || 'Ano e quilometragem aparecem aqui'}</p>
+            <strong>
+              {previewPrice > 0
+                ? <CountUp to={previewPrice} prefix="R$ " separator="." duration={0.6} />
+                : 'Preço a definir'}
+            </strong>
+          </div>
+
+          <dl className="truck-flow-preview-specs">
+            <div><dt>tipo</dt><dd>{previewType || '—'}</dd></div>
+            <div><dt>eixos</dt><dd>{form.axles || '—'}</dd></div>
+            <div><dt>carga</dt><dd>{previewLoad > 0 ? `${previewLoad.toLocaleString('pt-BR')} kg` : '—'}</dd></div>
+            <div><dt>local</dt><dd>{form.city ? `${form.city}${form.state ? ` / ${form.state}` : ''}` : '—'}</dd></div>
+          </dl>
+
+          {fipe.price ? (
+            <div className="truck-flow-preview-fipe">
+              <span>FIPE {fipe.reference ? `· ${fipe.reference}` : ''}</span>
+              <strong>{formatBRL(fipe.price)}</strong>
+            </div>
+          ) : null}
+
+          <p className="truck-flow-preview-note">
+            Publicação gratuita no plano. Você pode editar o anúncio depois.
+          </p>
+        </div>
+      </aside>
+    </div>
   )
 }

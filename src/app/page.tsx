@@ -65,7 +65,7 @@ export default async function HomePage() {
   const heroImageUrls = heroListing?.images?.map((image) => image.url) ?? []
 
   return (
-    <div className={`e-page ${heroFont.variable}`} id="editorial-home">
+    <div className={`e-page editorial-mode ${heroFont.variable}`} id="editorial-home">
       <EditorialNav />
       <EditorialMotion />
 

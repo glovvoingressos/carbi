@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'motion/react'
-import { Bell, Menu, X, ChevronRight, User } from 'lucide-react'
+import { ArrowRight3, CloseCircle, Menu, Notification, User } from 'iconsax-react'
+import { IconsaxIcon } from '@/components/ui/iconsax-icon'
 import { getSupabaseBrowserClient, isSupabaseBrowserConfigured } from '@/lib/supabase-browser'
 import Logo from '@/components/ui/Logo'
 
@@ -167,7 +168,7 @@ export default function Navbar() {
           <div className="navbar-actions">
             {isAuth && (
               <Link href="/notificacoes" className="navbar-icon-btn" aria-label="Notificações">
-                <Bell size={18} strokeWidth={1.75} />
+                <IconsaxIcon icon={Notification} size={18} />
                 {unreadCount > 0 && <span className="navbar-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>}
               </Link>
             )}
@@ -179,11 +180,11 @@ export default function Navbar() {
 
           <div className="navbar-mobile-actions-row">
             <Link href="/notificacoes" className="navbar-icon-btn navbar-icon-btn--mobile" aria-label="Notificações">
-              <Bell size={18} strokeWidth={1.75} />
+              <IconsaxIcon icon={Notification} size={18} />
               {unreadCount > 0 && <span className="navbar-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>}
             </Link>
             <Link href={isAuth ? '/minha-conta' : '/entrar'} className="navbar-icon-btn navbar-icon-btn--mobile" aria-label={isAuth ? 'Minha conta' : 'Entrar'}>
-              <User size={18} strokeWidth={1.75} />
+              <IconsaxIcon icon={User} size={18} />
             </Link>
             <button
               ref={menuToggleRef}
@@ -194,7 +195,7 @@ export default function Navbar() {
               aria-expanded={open}
               aria-controls="navbar-mobile-menu"
             >
-              {open ? <X size={20} /> : <Menu size={20} />}
+              {open ? <IconsaxIcon icon={CloseCircle} size={20} /> : <IconsaxIcon icon={Menu} size={20} />}
             </button>
           </div>
         </div>
@@ -234,7 +235,7 @@ export default function Navbar() {
               {navLinks.map((l) => (
                 <Link key={l.href} href={l.href} className={`navbar-mobile-link ${isActive(l.href) ? 'navbar-mobile-link--active' : ''}`}>
                   <span>{l.label}</span>
-                  <ChevronRight size={16} />
+                  <IconsaxIcon icon={ArrowRight3} size={16} />
                 </Link>
               ))}
               {isAuth && (

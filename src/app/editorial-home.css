@@ -3,7 +3,7 @@
    Branco/cinza claro, tipografia TASA, painéis grandes, menos cards.
    ───────────────────────────────────────────────────────────── */
 
-#editorial-home {
+.editorial-mode {
   --e-bg: #ffffff;
   --e-surface: #ffffff;
   --e-soft: #ffffff;
@@ -23,25 +23,25 @@
   font-family: var(--e-font);
 }
 
-body:has(#editorial-home) {
+body:has(.editorial-mode) {
   background: #ffffff;
 }
 
-html:has(#editorial-home) {
+html:has(.editorial-mode) {
   scroll-padding-top: 100px;
 }
 
-body:has(#editorial-home) .navbar {
+body:has(.editorial-mode) .navbar {
   display: none;
 }
 
-body:has(#editorial-home) .page-shell {
+body:has(.editorial-mode) .page-shell {
   padding-top: 0;
 }
 
-#editorial-home h1,
-#editorial-home h2,
-#editorial-home h3 {
+.editorial-mode h1,
+.editorial-mode h2,
+.editorial-mode h3 {
   margin: 0;
   color: var(--e-ink);
   font-family: var(--e-font);
@@ -51,18 +51,18 @@ body:has(#editorial-home) .page-shell {
   text-transform: none;
 }
 
-#editorial-home p {
+.editorial-mode p {
   color: var(--e-muted);
   font-size: 1rem;
   line-height: 1.6;
 }
 
-#editorial-home :where(a, button, input):focus-visible {
+.editorial-mode :where(a, button, input):focus-visible {
   outline: 3px solid var(--e-ink);
   outline-offset: 3px;
 }
 
-#editorial-home .e-nav :where(a, button):focus-visible {
+.editorial-mode .e-nav :where(a, button):focus-visible {
   outline-color: #ffffff;
 }
 
@@ -235,7 +235,7 @@ body:has(#editorial-home) .page-shell {
   text-align: left;
 }
 
-#editorial-home .e-display {
+.editorial-mode .e-display {
   max-width: 100%;
   margin: 0;
   color: var(--e-ink);
@@ -258,7 +258,7 @@ body:has(#editorial-home) .page-shell {
   display: block;
 }
 
-#editorial-home .e-hero-lead {
+.editorial-mode .e-hero-lead {
   max-width: 48ch;
   margin: 30px 0 0;
   color: var(--e-muted);
@@ -318,7 +318,7 @@ body:has(#editorial-home) .page-shell {
   color: var(--e-ink);
 }
 
-#editorial-home .e-hero-note {
+.editorial-mode .e-hero-note {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -820,7 +820,7 @@ body:has(#editorial-home) .page-shell {
   text-transform: lowercase;
 }
 
-#editorial-home .e-path h3 {
+.editorial-mode .e-path h3 {
   max-width: 18ch;
   margin: 4px 0 0;
   color: var(--e-ink);
@@ -828,7 +828,7 @@ body:has(#editorial-home) .page-shell {
   line-height: 1.08;
 }
 
-#editorial-home .e-path p {
+.editorial-mode .e-path p {
   max-width: 34ch;
   margin: 0;
   color: var(--e-muted);
@@ -1252,7 +1252,7 @@ body:has(#editorial-home) .page-shell {
   line-height: 1.15;
 }
 
-#editorial-home .e-ad-meta {
+.editorial-mode .e-ad-meta {
   margin: 0;
   color: #6b6b68;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -1305,11 +1305,11 @@ body:has(#editorial-home) .page-shell {
   color: var(--e-ink);
 }
 
-#editorial-home .e-plate-copy h2 .e-muted {
+.editorial-mode .e-plate-copy h2 .e-muted {
   color: var(--e-muted);
 }
 
-#editorial-home .e-plate-copy p {
+.editorial-mode .e-plate-copy p {
   color: var(--e-muted);
 }
 
@@ -1653,12 +1653,12 @@ body:has(#editorial-home) .page-shell {
   text-transform: uppercase;
 }
 
-#editorial-home .e-cta h2 {
+.editorial-mode .e-cta h2 {
   color: var(--e-ink);
   text-transform: uppercase;
 }
 
-#editorial-home .e-cta h2 .e-lime {
+.editorial-mode .e-cta h2 .e-lime {
   color: inherit;
   background: none;
 }
@@ -1703,15 +1703,15 @@ body:has(#editorial-home) .page-shell {
 }
 
 /* Destaque */
-#editorial-home .e-featured {
+.editorial-mode .e-featured {
   background: transparent;
 }
 
-#editorial-home .e-featured-media {
+.editorial-mode .e-featured-media {
   background: #f2f2ef;
 }
 
-#editorial-home .e-featured-brand {
+.editorial-mode .e-featured-brand {
   color: #8a8a86;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.75rem;
@@ -1719,7 +1719,7 @@ body:has(#editorial-home) .page-shell {
   text-transform: lowercase;
 }
 
-#editorial-home .e-featured-copy dt {
+.editorial-mode .e-featured-copy dt {
   color: #8a8a86;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.75rem;
@@ -1727,11 +1727,11 @@ body:has(#editorial-home) .page-shell {
   text-transform: lowercase;
 }
 
-#editorial-home .e-featured-foot strong {
+.editorial-mode .e-featured-foot strong {
   color: var(--e-ink);
 }
 
-#editorial-home .e-featured-copy .e-btn {
+.editorial-mode .e-featured-copy .e-btn {
   min-height: 0;
   padding: 0 0 5px;
   border-bottom: 1px solid var(--e-ink);
@@ -1740,7 +1740,7 @@ body:has(#editorial-home) .page-shell {
   color: var(--e-ink);
 }
 
-#editorial-home .e-featured-copy .e-btn:hover {
+.editorial-mode .e-featured-copy .e-btn:hover {
   background: transparent;
   border-color: #000000;
   transform: none;
@@ -1769,39 +1769,39 @@ body:has(#editorial-home) .page-shell {
 }
 
 /* Faixa de caminhões */
-#editorial-home .e-trucks-band {
+.editorial-mode .e-trucks-band {
   margin-top: 0;
   padding: clamp(88px, 10vw, 140px) 0 0;
   border-radius: 0;
   background: transparent;
 }
 
-#editorial-home .e-trucks-band .e-ad-media {
+.editorial-mode .e-trucks-band .e-ad-media {
   background: #ffffff;
 }
 
 /* Chat como mockup de app */
-#editorial-home .e-chat {
+.editorial-mode .e-chat {
   margin-top: 0;
   padding: clamp(88px, 10vw, 140px) 0 0;
   border-radius: 0;
   background: transparent;
 }
 
-#editorial-home .e-chat h2 {
+.editorial-mode .e-chat h2 {
   color: var(--e-ink);
 }
 
-#editorial-home .e-chat h2 .e-muted {
+.editorial-mode .e-chat h2 .e-muted {
   color: inherit;
   background: none;
 }
 
-#editorial-home .e-chat .e-chat-copy {
+.editorial-mode .e-chat .e-chat-copy {
   color: var(--e-muted);
 }
 
-#editorial-home .e-chat .e-btn {
+.editorial-mode .e-chat .e-btn {
   min-height: 0;
   padding: 0 0 5px;
   border-bottom: 1px solid var(--e-ink);
@@ -1810,13 +1810,13 @@ body:has(#editorial-home) .page-shell {
   color: var(--e-ink);
 }
 
-#editorial-home .e-chat .e-btn:hover {
+.editorial-mode .e-chat .e-btn:hover {
   background: transparent;
   border-color: #000000;
   transform: none;
 }
 
-#editorial-home .e-chat-ui {
+.editorial-mode .e-chat-ui {
   width: 100%;
   max-width: 430px;
   justify-self: end;
@@ -1827,7 +1827,7 @@ body:has(#editorial-home) .page-shell {
   box-shadow: 0 40px 90px -40px #000000;
 }
 
-#editorial-home .e-chat-ui::before {
+.editorial-mode .e-chat-ui::before {
   content: "";
   width: 74px;
   height: 5px;
@@ -1836,47 +1836,47 @@ body:has(#editorial-home) .page-shell {
   background: rgba(255, 255, 255, 0.22);
 }
 
-#editorial-home .e-chat-top {
+.editorial-mode .e-chat-top {
   padding: 10px 4px 14px;
   border-bottom-color: rgba(255, 255, 255, 0.12);
 }
 
-#editorial-home .e-chat-top strong {
+.editorial-mode .e-chat-top strong {
   color: #ffffff;
 }
 
-#editorial-home .e-chat-top small {
+.editorial-mode .e-chat-top small {
   color: rgba(255, 255, 255, 0.5);
 }
 
-#editorial-home .e-avatar {
+.editorial-mode .e-avatar {
   background: rgba(255, 255, 255, 0.16);
 }
 
-#editorial-home .e-bubble--them {
+.editorial-mode .e-bubble--them {
   border-color: rgba(255, 255, 255, 0.1);
   background: #1b1b1b;
   color: #ffffff;
 }
 
-#editorial-home .e-bubble--me {
+.editorial-mode .e-bubble--me {
   background: #ffffff;
   color: var(--e-ink);
 }
 
-#editorial-home .e-chat-input {
+.editorial-mode .e-chat-input {
   border-color: rgba(255, 255, 255, 0.14);
   background: #0b0b0b;
   color: rgba(255, 255, 255, 0.48);
 }
 
-#editorial-home .e-chat-send {
+.editorial-mode .e-chat-send {
   background: #ffffff;
   color: var(--e-ink);
 }
 
 /* Ranking com posição em lima */
-#editorial-home .e-ranking li:first-child .e-rank-pos {
+.editorial-mode .e-ranking li:first-child .e-rank-pos {
   display: inline-flex;
   min-height: 26px;
   align-items: center;
@@ -1892,7 +1892,7 @@ body:has(#editorial-home) .page-shell {
   margin-bottom: 0;
 }
 
-#editorial-home .e-cta .e-btn {
+.editorial-mode .e-cta .e-btn {
   min-height: 0;
   padding: 0 0 5px;
   border-bottom: 1px solid var(--e-ink);
@@ -1901,7 +1901,7 @@ body:has(#editorial-home) .page-shell {
   color: var(--e-ink);
 }
 
-#editorial-home .e-cta .e-btn:hover {
+.editorial-mode .e-cta .e-btn:hover {
   background: transparent;
   border-color: #000000;
   transform: none;
@@ -1909,13 +1909,13 @@ body:has(#editorial-home) .page-shell {
 
 /* ── Movimento ──────────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {
-  #editorial-home.e-motion-ready [data-reveal] {
+  .editorial-mode.e-motion-ready [data-reveal] {
     opacity: 0;
     transform: translateY(28px);
     transition: opacity 800ms cubic-bezier(0.22, 1, 0.36, 1), transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  #editorial-home.e-motion-ready [data-reveal].is-visible {
+  .editorial-mode.e-motion-ready [data-reveal].is-visible {
     opacity: 1;
     transform: none;
   }
@@ -1974,7 +1974,7 @@ body:has(#editorial-home) .page-shell {
     grid-template-columns: 1fr;
   }
 
-  #editorial-home .e-chat-ui {
+  .editorial-mode .e-chat-ui {
     max-width: none;
     justify-self: stretch;
   }
@@ -2011,7 +2011,7 @@ body:has(#editorial-home) .page-shell {
     margin-left: auto;
   }
 
-  #editorial-home .e-display {
+  .editorial-mode .e-display {
     font-size: clamp(2.5rem, 9.6vw, 4.2rem);
   }
 
@@ -2029,7 +2029,7 @@ body:has(#editorial-home) .page-shell {
 }
 
 @media (max-width: 640px) {
-  #editorial-home {
+  .editorial-mode {
     padding-top: 88px;
   }
 
@@ -2100,8 +2100,8 @@ body:has(#editorial-home) .page-shell {
     margin-bottom: 8px;
   }
 
-  #editorial-home .e-trucks-band,
-  #editorial-home .e-chat {
+  .editorial-mode .e-trucks-band,
+  .editorial-mode .e-chat {
     padding: 24px 18px;
   }
 
@@ -2139,13 +2139,13 @@ body:has(#editorial-home) .page-shell {
     align-items: start;
   }
 
-  #editorial-home .e-hero .e-display {
+  .editorial-mode .e-hero .e-display {
     grid-column: 1;
     grid-row: 1;
     font-size: clamp(2.6rem, 4.6vw, 4.8rem);
   }
 
-  #editorial-home .e-hero .e-hero-lead {
+  .editorial-mode .e-hero .e-hero-lead {
     grid-column: 1;
     grid-row: 2;
   }
