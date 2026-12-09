@@ -3,30 +3,29 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 
-const INTRO_KEY = 'carbi-intro-seen'
-const MIN_ROUTE_TIME = 430
-const INTRO_TIME = 2900
+// A transição cobre o primeiro paint da próxima rota. Ela some assim que a
+// rota monta — não espera imagens nem o restante da página. O teto existe só
+// como rede de segurança para uma navegação que não completa.
+const MIN_ROUTE_TIME = 180
+const MAX_ROUTE_TIME = 2000
+const POP_STATE_TIME = 800
 
 /**
- * Transição de páginas com a marca animada.
+ * Transição de páginas com a marca.
  *
- * - Primeira abertura da sessão: mostra a animação completa por ~2,9 s.
- * - Navegação interna: mostra a marca enquanto o próximo conteúdo chega.
- * - Voltar/avançar do navegador também dispara o estado de carregamento.
+ * - Navegação interna: mostra a marca até a próxima rota montar (teto de 2 s).
+ * - Voltar/avançar do navegador: mesma lógica, com teto de 800 ms.
+ * - Sem introdução na primeira visita: o conteúdo aparece direto.
  */
 export default function RouteLoader() {
   const pathname = usePathname()
   const [active, setActive] = useState(false)
-  const [instance, setInstance] = useState(0)
   const pending = useRef(false)
   const startedAt = useRef(0)
   const timer = useRef<number | null>(null)
   const reduceMotion = useRef(false)
 
-  const show = () => {
-    setInstance((value) => value + 1)
-    setActive(true)
-  }
+  const show = () => setActive(true)
 
   const hideAfter = (ms: number) => {
     if (timer.current) window.clearTimeout(timer.current)
@@ -35,28 +34,6 @@ export default function RouteLoader() {
 
   useEffect(() => {
     reduceMotion.current = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-
-    let seen = false
-    try {
-      seen = sessionStorage.getItem(INTRO_KEY) === '1'
-    } catch {
-      // Storage bloqueado: a introdução ainda pode aparecer nesta visita.
-    }
-
-    if (!seen && !reduceMotion.current) {
-      show()
-      startedAt.current = performance.now()
-      hideAfter(INTRO_TIME)
-      try {
-        sessionStorage.setItem(INTRO_KEY, '1')
-      } catch {
-        // Sem sessionStorage, a introdução aparece de novo na próxima abertura.
-      }
-    }
-
-    // O timer da introdução não é limpo no cleanup: em desenvolvimento o
-    // React executa o efeito duas vezes e o segundo ciclo vê a sessão já
-    // marcada, mas precisa deixar o primeiro timer concluir o fade-out.
   }, [])
 
   useEffect(() => {
@@ -87,7 +64,11 @@ export default function RouteLoader() {
 
       pending.current = true
       startedAt.current = performance.now()
-      if (!reduceMotion.current) show()
+      if (reduceMotion.current) return
+
+      // Teto rígido: nunca segura a tela além disso, mesmo com rota lenta.
+      show()
+      hideAfter(MAX_ROUTE_TIME)
     }
 
     const onPopState = () => {
@@ -95,7 +76,7 @@ export default function RouteLoader() {
       pending.current = true
       startedAt.current = performance.now()
       show()
-      hideAfter(900)
+      hideAfter(POP_STATE_TIME)
     }
 
     document.addEventListener('click', onClick, true)
@@ -110,7 +91,8 @@ export default function RouteLoader() {
     if (!pending.current) return
     pending.current = false
     const elapsed = performance.now() - startedAt.current
-    hideAfter(Math.max(0, MIN_ROUTE_TIME - elapsed) + 120)
+    // A rota montou: some no próximo frame, sem esperar imagens ou o resto da página.
+    hideAfter(Math.max(0, MIN_ROUTE_TIME - elapsed) + 50)
   }, [pathname])
 
   return (
@@ -123,13 +105,9 @@ export default function RouteLoader() {
     >
       {active ? (
         <span className="route-loader-inner">
-          <img
-            key={instance}
-            src={`/carbi-animated.svg?t=${instance}`}
-            alt=""
-            aria-hidden="true"
-            className="route-loader-mark"
-          />
+          <span className="route-loader-mark" aria-hidden="true">
+            carbi<span className="route-loader-dot">.</span>
+          </span>
           <span className="route-loader-label">carregando</span>
         </span>
       ) : null}

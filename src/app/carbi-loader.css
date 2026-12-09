@@ -1,4 +1,4 @@
-/* Marca animada usada nas transições de página e na primeira abertura. */
+/* Marca usada nas transições de página. */
 
 .route-loader {
   position: fixed;
@@ -10,7 +10,7 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 240ms ease, visibility 240ms ease;
+  transition: opacity 160ms ease, visibility 160ms ease;
 }
 
 .route-loader.is-active {
@@ -23,22 +23,40 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
 }
 
 .route-loader-mark {
-  display: block;
-  width: clamp(150px, 18vw, 230px);
-  height: auto;
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2.25rem, 7vw, 3.5rem);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+.route-loader-dot {
+  color: #111110;
 }
 
 .route-loader-label {
-  color: #6b6b68;
+  color: #8a8a86;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.625rem;
   letter-spacing: 0.02em;
   line-height: 1;
   text-transform: lowercase;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .route-loader-mark {
+    animation: route-loader-breathe 1200ms ease-in-out infinite;
+  }
+}
+
+@keyframes route-loader-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,34 +1,17 @@
-'use client'
-
-import { useEffect, useRef, useState } from 'react'
-import { usePathname } from 'next/navigation'
-
 type AnimatedNavLogoProps = {
   height?: number
   className?: string
 }
 
 /**
- * Logo animada da Carbi. Recomeça a cada troca de rota para acompanhar a
- * transição de página, sem precisar recarregar o documento inteiro.
+ * Logo da Carbi. O SVG anima uma única vez ao carregar e depois fica estável.
+ * A URL é fixa para o navegador reaproveitar o arquivo em cache em toda
+ * navegação — sem rebaixar o logo nem reiniciar a animação a cada rota.
  */
 export default function AnimatedNavLogo({ height = 22, className = '' }: AnimatedNavLogoProps) {
-  const pathname = usePathname()
-  const firstRender = useRef(true)
-  const [play, setPlay] = useState(0)
-
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false
-      return
-    }
-    setPlay((value) => value + 1)
-  }, [pathname])
-
   return (
     <img
-      key={play}
-      src={`/carbi-animated.svg?v=${play}`}
+      src="/carbi-animated.svg"
       alt="Carbi"
       width={Math.round(height * (980 / 320))}
       height={height}
