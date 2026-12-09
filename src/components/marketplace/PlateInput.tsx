@@ -112,7 +112,7 @@ export default function PlateInput({ onPlateFound }: PlateInputProps) {
       </div>
 
       <div className="bg-white rounded-none border border-[#E9E9E4] p-4">
-        <div className="flex items-center gap-2 mb-3 p-2.5 rounded-none bg-[#F7F7F4] border border-[#E9E9E4]">
+        <div className="flex items-center gap-2 mb-3 p-2.5 rounded-none bg-[#F9F9F9] border border-[#E9E9E4]">
           <AlertCircle className="w-3.5 h-3.5 text-[#3f3f3c] shrink-0" />
           <p className="text-xs text-[#3f3f3c]" style={{ fontSize: '12px' }}>A placa é usada apenas para preencher os dados do veículo. Ela <strong>não será publicada</strong> no anúncio.</p>
         </div>

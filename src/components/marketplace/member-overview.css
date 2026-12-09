@@ -183,7 +183,7 @@
 .member-overview-panel {
   padding: 24px;
   border-radius: 0;
-  background: #f7f7f4;
+  background: #f9f9f9;
 }
 
 .member-overview h2,
@@ -298,7 +298,7 @@
 
 .member-overview-next-action {
   border-top: 1px solid rgba(17, 17, 16, 0.09);
-  background: #f7f7f4;
+  background: #f9f9f9;
   color: #111110;
 }
 
@@ -382,7 +382,7 @@
 
 .member-overview-notice {
   border-radius: 0;
-  background: #f7f7f4;
+  background: #f9f9f9;
   color: #111110;
 }
 

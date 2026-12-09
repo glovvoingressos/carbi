@@ -6,9 +6,9 @@
    ═══════════════════════════════════════════════════════════════ */
 
 .lf-apple {
-  --lf-bg: #f7f7f4;
+  --lf-bg: #ffffff;
   --lf-surface: #ffffff;
-  --lf-surface-soft: #f7f7f4;
+  --lf-surface-soft: #f9f9f9;
   --lf-ink: #111110;
   --lf-ink-2: #3f3f3c;
   --lf-muted: #6b6b68;
@@ -682,7 +682,7 @@
 .lf-apple .fingen-flow-upload-area {
   border: 1.5px dashed rgba(17, 17, 16, 0.2);
   border-radius: var(--lf-radius-lg);
-  background: #f7f7f4;
+  background: #f9f9f9;
   transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
 
@@ -1160,7 +1160,7 @@
   margin-top: 14px;
   padding: 14px 16px;
   border-radius: var(--lf-radius-md);
-  background: #f7f7f4;
+  background: #f9f9f9;
   color: #3f3f3c;
   font-size: 12px;
   font-weight: 600;
@@ -1485,13 +1485,13 @@
 }
 
 .lf-apple .plate-input button[type="button"]:disabled {
-  background: #f7f7f4;
+  background: #f9f9f9;
   color: #8e8e93;
 }
 
 .lf-apple .plate-input .bg-amber-50 {
   border-color: #e5e5ea;
-  background: #f7f7f4;
+  background: #f9f9f9;
   color: #3f3f3c;
 }
 
@@ -2411,7 +2411,7 @@
 .lf-apple {
   --lf-bg: #ffffff;
   --lf-surface: #ffffff;
-  --lf-surface-soft: #f7f7f4;
+  --lf-surface-soft: #f9f9f9;
   --lf-ink: #111110;
   --lf-ink-2: #3f3f3c;
   --lf-muted: #6b6b68;
@@ -2567,7 +2567,7 @@
 .lf-apple .lf-form-card {
   border: 0;
   border-radius: 0;
-  background: #f7f7f4;
+  background: #f9f9f9;
   box-shadow: none;
 }
 

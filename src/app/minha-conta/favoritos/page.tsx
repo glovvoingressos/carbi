@@ -44,7 +44,7 @@ export default function FavoritosPage() {
         </div>
 
         {/* Empty State */}
-        <div className="bg-[#F7F7F4] rounded-none border border-[#E9E9E4] p-16 text-center">
+        <div className="bg-[#F9F9F9] rounded-none border border-[#E9E9E4] p-16 text-center">
           <div className="w-24 h-24 rounded-none bg-[#F2F2EF] flex items-center justify-center mx-auto mb-6">
             <Heart className="w-12 h-12 text-[#1A1A1A]" strokeWidth={1.5} />
           </div>
@@ -62,7 +62,7 @@ export default function FavoritosPage() {
         </div>
 
         {/* Tips */}
-        <div className="bg-[#F7F7F4] rounded-none border border-[#E9E9E4] p-6">
+        <div className="bg-[#F9F9F9] rounded-none border border-[#E9E9E4] p-6">
           <h3 className="text-[14px] md:text-[15px] font-bold text-[#1A1A1A] mb-4">Como funciona</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div className="flex items-start gap-3">

@@ -109,7 +109,7 @@ export default function BuscasPage() {
                       const l = m.listing
                       if (!l) return null
                       return (
-                        <article key={m.id} className="rounded-none border border-[#E9E9E4] bg-[#F7F7F4] p-4">
+                        <article key={m.id} className="rounded-none border border-[#E9E9E4] bg-[#F9F9F9] p-4">
                           <div className="mb-3 flex gap-3">
                             <div className="h-20 w-28 shrink-0 overflow-hidden rounded-none bg-[#F2F2EF]">
                               {l.image ? (

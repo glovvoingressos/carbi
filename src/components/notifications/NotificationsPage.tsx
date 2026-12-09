@@ -30,7 +30,7 @@ function relativeTime(dateStr: string) {
 
 function NotificationSkeleton() {
   return (
-    <div className="flex items-start gap-4 p-5 rounded-none bg-[#F7F7F4] border border-[#E9E9E4] animate-pulse">
+    <div className="flex items-start gap-4 p-5 rounded-none bg-[#F9F9F9] border border-[#E9E9E4] animate-pulse">
       <div className="w-12 h-12 rounded-none bg-[#F2F2EF]" />
       <div className="flex-1 space-y-3">
         <div className="h-4 bg-[#F2F2EF] rounded w-3/4" />
@@ -161,7 +161,7 @@ export default function NotificationsPage() {
                     exit={{ opacity: 0, y: -8 }}
                     onClick={() => { if (!read) markRead(n.id); if (n.link) window.location.href = n.link }}
                     className={`w-full text-left flex items-start gap-5 p-5 rounded-none border transition-all cursor-pointer ${
-                      read ? 'bg-[#F7F7F4] border-[#E9E9E4] hover:border-[#c9c9c2]' : 'bg-[#F7F7F4] border-[#111110]/20'
+                      read ? 'bg-[#F9F9F9] border-[#E9E9E4] hover:border-[#c9c9c2]' : 'bg-[#F9F9F9] border-[#111110]/20'
                     }`}
                   >
                     <div className={`w-12 h-12 rounded-none flex items-center justify-center shrink-0 ${cfg.bgClass} ${cfg.colorClass}`}>

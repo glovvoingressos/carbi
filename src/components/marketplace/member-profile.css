@@ -168,7 +168,7 @@
 .member-shell .mp-surface {
   border: 1px solid rgba(17, 17, 16, 0.09);
   border-radius: 0;
-  background: #f7f7f4;
+  background: #f9f9f9;
 }
 
 .member-shell .mp-panel-heading h2,
@@ -287,13 +287,13 @@
 
 .member-shell .mp-note {
   border-radius: 0;
-  background: #f7f7f4;
+  background: #f9f9f9;
   color: #111110;
 }
 
 .member-shell .mp-note-green,
 .member-shell .mp-note-lavender {
-  background: #f7f7f4;
+  background: #f9f9f9;
   color: #111110;
 }
 
@@ -309,7 +309,7 @@
 .member-shell .mp-feedback-error {
   border: 1px solid rgba(17, 17, 16, 0.09);
   border-radius: 0;
-  background: #f7f7f4;
+  background: #f9f9f9;
   color: #111110;
 }
 
@@ -337,7 +337,7 @@
 }
 
 .member-shell .mp-settings-row:hover {
-  background: #f7f7f4;
+  background: #f9f9f9;
 }
 
 .member-shell .mp-session-row {
