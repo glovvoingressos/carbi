@@ -938,11 +938,16 @@ main.vehicle-detail-page {
   text-transform: lowercase;
 }
 
-.vehicle-detail-page .fingen-detail-price-badge.is-good,
+.vehicle-detail-page .fingen-detail-price-badge.is-good {
+  border-color: #1f7a4d;
+  background: #1f7a4d;
+  color: #ffffff;
+}
+
 .vehicle-detail-page .fingen-detail-price-badge.is-bad {
-  border-color: rgba(17, 17, 16, 0.12);
-  background: #ffffff;
-  color: #111110;
+  border-color: #b3261e;
+  background: #b3261e;
+  color: #ffffff;
 }
 
 .vehicle-detail-page .fingen-detail-specs-row span {

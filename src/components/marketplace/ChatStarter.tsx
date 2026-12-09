@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { MessageCircle, Loader2 } from 'lucide-react'
 import { getSupabaseBrowserClient, isSupabaseBrowserConfigured } from '@/lib/supabase-browser'
 import AuthCard from '@/components/marketplace/AuthCard'
+import AuthModal from '@/components/marketplace/AuthModal'
 
 export default function ChatStarter({
   listingId,
@@ -58,7 +59,11 @@ export default function ChatStarter({
   }
 
   if (showAuth) {
-    return <AuthCard onAuthenticated={() => setShowAuth(false)} />
+    return (
+      <AuthModal onClose={() => setShowAuth(false)}>
+        <AuthCard onAuthenticated={() => setShowAuth(false)} />
+      </AuthModal>
+    )
   }
 
   return (

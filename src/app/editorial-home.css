@@ -1283,11 +1283,11 @@ body:has(.editorial-mode) .page-shell {
 }
 
 .e-ad-foot .is-good {
-  color: #4c6b2e;
+  color: #1f7a4d;
 }
 
 .e-ad-foot .is-bad {
-  color: #8a4a38;
+  color: #b3261e;
 }
 
 /* ── Placa ──────────────────────────────────────────────────── */
@@ -2149,11 +2149,7 @@ body:has(.editorial-mode) .page-shell {
   .e-hero .e-hero-image {
     grid-column: 2;
     margin-top: 0;
-    aspect-ratio: 5 / 4;
+    aspect-ratio: 4 / 3;
     max-height: none;
-  }
-
-  .e-hero-image--powder img {
-    object-position: center 52%;
   }
 }

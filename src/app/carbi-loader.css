@@ -1,0 +1,48 @@
+/* Marca animada usada nas transições de página e na primeira abertura. */
+
+.route-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 240ms ease, visibility 240ms ease;
+}
+
+.route-loader.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.route-loader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.route-loader-mark {
+  display: block;
+  width: clamp(150px, 18vw, 230px);
+  height: auto;
+}
+
+.route-loader-label {
+  color: #6b6b68;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: lowercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-loader {
+    display: none;
+  }
+}

@@ -13,7 +13,7 @@ vi.mock('next/link', () => ({
     <a href={href} {...props}>{children}</a>
   ),
 }))
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => '/' }))
 vi.mock('@/components/marketplace/MarketplaceListingImage', () => ({
   default: ({ alt, imageUrls }: { alt: string; imageUrls?: string[] }) => (
     <img src={imageUrls?.[0] ?? ''} alt={alt} />

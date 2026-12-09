@@ -122,10 +122,10 @@ export default async function HomePage() {
           </div>
           </div>
 
-          <div className="e-hero-image e-hero-image--powder">
+          <div className="e-hero-image">
             <Image
-              src="/images/hero-editorial-range-rover-powder.jpg"
-              alt="Range Rover branco em estúdio, com efeito de tinta em pó ao redor"
+              src="/images/hero-editorial-range-rover.jpg"
+              alt="Range Rover branco em estúdio claro"
               fill
               priority
               sizes="(max-width: 1400px) 100vw, 1400px"

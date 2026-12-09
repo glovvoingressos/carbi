@@ -1923,16 +1923,16 @@
 }
 
 .truck-site .vehicle-detail-page .fingen-detail-price-badge.is-good,
-.truck-site .vehicle-detail-page .fingen-detail-price-badge.is-bad,
 .truck-site .vehicle-detail-page .fingen-detail-dark-badge.success,
 .truck-site .vehicle-detail-page .fingen-detail-dark-diff .positive {
-  background: #f2f2ef;
-  color: #111110;
+  background: #1f7a4d;
+  color: #ffffff;
 }
 
+.truck-site .vehicle-detail-page .fingen-detail-price-badge.is-bad,
 .truck-site .vehicle-detail-page .fingen-detail-dark-diff .negative {
-  background: #fdf6f5;
-  color: #8a2d22;
+  background: #b3261e;
+  color: #ffffff;
 }
 
 .truck-site .vehicle-detail-page .fingen-detail-optional-item svg,

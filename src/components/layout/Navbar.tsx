@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight3, CloseCircle, Menu, Notification, User } from 'iconsax-react'
 import { IconsaxIcon } from '@/components/ui/iconsax-icon'
 import { getSupabaseBrowserClient, isSupabaseBrowserConfigured } from '@/lib/supabase-browser'
-import Logo from '@/components/ui/Logo'
+import AnimatedNavLogo from '@/components/ui/AnimatedNavLogo'
 
 const LINKS = [
   { href: '/carros-a-venda', label: 'Comprar' },
@@ -154,7 +154,7 @@ export default function Navbar() {
       <nav className={`navbar ${hidden ? 'navbar--hidden' : ''}`} aria-label="Navegação principal">
         <div className="navbar-inner">
           <Link href="/" className="navbar-logo">
-            <Logo height={64} />
+            <AnimatedNavLogo height={36} />
           </Link>
 
           <div className="navbar-links">

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Menu, Search, X } from 'lucide-react'
-import Logo from '@/components/ui/Logo'
+import AnimatedNavLogo from '@/components/ui/AnimatedNavLogo'
 
 const links = [
   { href: '/carros-a-venda', label: 'Comprar' },
@@ -42,7 +42,7 @@ export default function EditorialNav({
   return (
     <header className="e-nav">
       <Link href="/" className="e-nav-brand" aria-label="Carbi">
-        <Logo height={42} />
+        <AnimatedNavLogo height={34} />
       </Link>
 
       <nav className="e-nav-links" aria-label="Principal">

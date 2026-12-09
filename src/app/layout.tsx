@@ -4,8 +4,10 @@ import './globals.css'
 import './site-footer.css'
 import './editorial-shell.css'
 import './magicui.css'
+import './carbi-loader.css'
 import './noise.css'
 import ClientShell from '@/components/layout/ClientShell'
+import RouteLoader from '@/components/layout/RouteLoader'
 import { OrganizationSchema, WebSiteSchema } from '@/components/seo/JSONLD'
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics'
 import { cn } from "@/lib/utils";
@@ -67,6 +69,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={cn(fontHeading.variable, fontSans.variable, "font-sans")}>
       <body className={fontSans.className}>
+        <RouteLoader />
         <GoogleAnalytics />
         <WebSiteSchema />
         <OrganizationSchema />
