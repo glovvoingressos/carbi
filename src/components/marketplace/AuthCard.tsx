@@ -168,7 +168,12 @@ export default function AuthCard({ onAuthenticated, redirectTo, defaultMode = 'l
           if (meta.full_name) syncData.full_name = meta.full_name
           if (meta.phone) syncData.phone = meta.phone
           if (meta.cpf) syncData.cpf = meta.cpf
-          await supabase.from('users').upsert(syncData, { onConflict: 'id' }).catch(() => {})
+          // Espelho do perfil é best-effort: nunca pode impedir o redirecionamento.
+          try {
+            await supabase.from('users').upsert(syncData, { onConflict: 'id' })
+          } catch {
+            // ignora falha de sincronização; o login já aconteceu
+          }
         }
         onAuthenticated?.()
         router.replace(safeRedirectTo)
