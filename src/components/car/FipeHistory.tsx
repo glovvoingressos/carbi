@@ -21,24 +21,24 @@ export default function FipeHistory({ history }: FipeHistoryProps) {
   const latestPrice = history[0].priceNum
 
   return (
-    <div className="bg-white border border-[#EAEAE8] rounded-2xl overflow-hidden">
-      <div className="bg-[#0A0A0A] text-white p-6 md:p-8 flex items-center justify-between">
+    <div className="cmp-fipe-history">
+      <div className="cmp-fipe-history-head">
         <div className="flex items-center gap-4">
-          <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-white">
+          <div className="cmp-fipe-history-icon">
             <Calendar className="w-5 h-5" strokeWidth={1.5} />
           </div>
           <div>
-            <h3 className="text-[18px] font-semibold text-white tracking-tight">Histórico de valor</h3>
-            <p className="text-[12px] text-white/50 tracking-tight">Trajetória de valor (6 anos)</p>
+            <h3 className="cmp-fipe-history-title">Histórico de valor</h3>
+            <p className="cmp-fipe-history-sub">Trajetória de valor (6 anos)</p>
           </div>
         </div>
-        <div className="hidden md:flex items-center gap-2 px-3 py-1.5 bg-white/10 rounded-full">
-          <TrendingUp className="w-3.5 h-3.5 text-white/70" strokeWidth={1.75} />
-            <span className="text-[11px] text-white/70 tracking-tight">FIPE</span>
+        <div className="cmp-fipe-history-tag">
+          <TrendingUp className="w-3.5 h-3.5" strokeWidth={1.75} />
+          <span>FIPE</span>
         </div>
       </div>
 
-      <div className="p-6 md:p-8">
+      <div className="cmp-fipe-history-body">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {history.map((item, i) => {
             const isLatest = i === 0
@@ -47,34 +47,23 @@ export default function FipeHistory({ history }: FipeHistoryProps) {
             return (
               <div
                 key={item.year}
-                className={`relative p-4 rounded-xl transition-colors ${
-                  isLatest ? 'bg-[#0A0A0A] text-white' : 'bg-[#FAFAF9] border border-[#EAEAE8] hover:border-[#D4D4D4]'
-                }`}
+                className={`cmp-fipe-history-card${isLatest ? ' is-current' : ''}`}
               >
-                {isLatest && (
-                  <div className="absolute -top-2 -right-2 bg-white text-[#0A0A0A] text-[9px] font-semibold px-2 py-0.5 rounded-full tracking-tight">
-                    Atual
-                  </div>
-                )}
+                {isLatest && <span className="cmp-fipe-history-now">Atual</span>}
 
-                <p className={`eyebrow mb-1 ${isLatest ? 'text-white/50' : ''}`}>{item.year}</p>
-                <p className={`text-[15px] font-semibold tracking-tight mb-2 ${isLatest ? 'text-white' : 'text-[#0A0A0A]'}`}>
+                <p className="cmp-fipe-history-year">{item.year}</p>
+                <p className="cmp-fipe-history-value">
                   {formatBRL(item.priceNum).replace('R$', '').trim()}
                 </p>
 
                 {!isLatest && diff && (
-                  <div className="flex items-center gap-1">
+                  <div className={`cmp-fipe-history-delta ${item.priceNum > latestPrice ? 'is-down' : 'is-up'}`}>
                     {item.priceNum > latestPrice ? (
-                      <div className="flex items-center gap-0.5 text-[10px] text-[#525252]">
-                        <ArrowDownRight className="w-3 h-3" strokeWidth={2} />
-                        <span>-{diff}%</span>
-                      </div>
+                      <ArrowDownRight className="w-3 h-3" strokeWidth={2} />
                     ) : (
-                      <div className="flex items-center gap-0.5 text-[10px] text-[#10B981]">
-                        <ArrowUpRight className="w-3 h-3" strokeWidth={2} />
-                        <span>+{Math.abs(parseFloat(diff))}%</span>
-                      </div>
+                      <ArrowUpRight className="w-3 h-3" strokeWidth={2} />
                     )}
+                    <span>{item.priceNum > latestPrice ? '-' : '+'}{Math.abs(parseFloat(diff))}%</span>
                   </div>
                 )}
               </div>
@@ -82,7 +71,7 @@ export default function FipeHistory({ history }: FipeHistoryProps) {
           })}
         </div>
 
-        <p className="mt-6 text-[12px] text-[#A3A3A3] tracking-tight">
+        <p className="cmp-fipe-history-note">
           Referência {history[0].referenceMonth}. Valores por ano-modelo da versão consultada; a disponibilidade depende da correspondência exata na FIPE.
         </p>
       </div>

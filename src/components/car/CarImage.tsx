@@ -132,25 +132,16 @@ export default function CarImage({
         />
       )}
 
-      {/* Premium Fallback UI (Se tudo falhar) */}
+      {/* Fallback sóbrio: mesma linguagem editorial do restante do site */}
       {(hasFinalError || !activeSrc) && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center p-4 bg-gradient-to-br from-gray-100 to-gray-200">
-           <div className="relative mb-3 flex items-center justify-center">
-              <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white/60 backdrop-blur-md border border-white/70 rounded-full absolute animate-pulse" />
-              <div className="w-10 h-10 sm:w-14 sm:h-14 bg-white border border-white/70 shadow-sm rounded-xl flex items-center justify-center text-[#0A0A0A] rotate-[2deg] z-10">
-                 <span className="font-black text-xl sm:text-2xl uppercase tracking-tight">{brand?.charAt(0)}</span>
-              </div>
-           </div>
-           
-           <div className="flex flex-col items-center gap-1.5 z-10">
-              <p className="text-[10px] sm:text-[11px] font-semibold text-[#0A0A0A] uppercase tracking-[0.15em] text-center leading-tight bg-white/80 px-3 py-1.5 rounded-full border border-white/80">
-                Imagem indisponível
-              </p>
-              <p className="text-[9px] font-bold text-[#8A95A8] uppercase tracking-widest text-center mt-1">
-                 Fonte real não encontrada
-              </p>
-           </div>
-           <div className="absolute bottom-[-10%] left-[-10%] w-[120%] h-24 bg-white blur-3xl rounded-full skew-x-12 pointer-events-none" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#F2F2EF] p-4">
+          <div className="flex h-10 w-10 items-center justify-center border border-black/10 bg-white">
+            <span className="text-lg font-semibold uppercase tracking-tight text-[#111110]">{brand?.charAt(0)}</span>
+          </div>
+          <div className="flex flex-col items-center gap-1 text-center">
+            <span className="text-[11px] font-medium tracking-tight text-[#111110]">Imagem indisponível</span>
+            <span className="text-[10px] tracking-tight text-[#5F5F5C]">Arquivo não encontrado para este ano</span>
+          </div>
         </div>
       )}
     </div>

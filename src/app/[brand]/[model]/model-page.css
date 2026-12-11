@@ -399,7 +399,7 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  color: #8a8a86;
+  color: #6b6b68;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.625rem;
   letter-spacing: 0.01em;
@@ -427,7 +427,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 12px;
-  color: #8a8a86;
+  color: #6b6b68;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.625rem;
   text-transform: lowercase;
@@ -450,4 +450,157 @@
   border-top: 1px solid rgba(17, 17, 16, 0.09);
   color: #111110;
   font-size: 0.8125rem;
+}
+
+/* ── Histórico FIPE — contraste alto ───────────────────────── */
+.cmp-fipe-history {
+  overflow: hidden;
+  border: 1px solid rgba(17, 17, 16, 0.09);
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.cmp-fipe-history .cmp-fipe-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px;
+  background: #111110;
+  color: #ffffff;
+}
+
+.cmp-fipe-history .cmp-fipe-history-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.cmp-fipe-history .cmp-fipe-history-title {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.cmp-fipe-history .cmp-fipe-history-sub {
+  margin: 4px 0 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.cmp-fipe-history .cmp-fipe-history-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.cmp-fipe-history .cmp-fipe-history-body {
+  padding: 24px;
+}
+
+.cmp-fipe-history .cmp-fipe-history-card {
+  position: relative;
+  padding: 16px;
+  border: 1px solid rgba(17, 17, 16, 0.09);
+  border-radius: 12px;
+  background: #f9f9f9;
+}
+
+.cmp-fipe-history .cmp-fipe-history-card.is-current {
+  border-color: #111110;
+  background: #111110;
+  color: #ffffff;
+}
+
+.cmp-fipe-history .cmp-fipe-history-year {
+  margin: 0 0 6px;
+  color: #5f5f5c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.cmp-fipe-history .cmp-fipe-history-card.is-current .cmp-fipe-history-year {
+  color: rgba(255, 255, 255, 0.76);
+}
+
+.cmp-fipe-history .cmp-fipe-history-value {
+  margin: 0 0 8px;
+  color: #111110;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.cmp-fipe-history .cmp-fipe-history-card.is-current .cmp-fipe-history-value {
+  color: #ffffff;
+}
+
+.cmp-fipe-history .cmp-fipe-history-delta {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.cmp-fipe-history .cmp-fipe-history-delta.is-up {
+  color: #1f7a4d;
+}
+
+.cmp-fipe-history .cmp-fipe-history-delta.is-down {
+  color: #525252;
+}
+
+.cmp-fipe-history .cmp-fipe-history-now {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  padding: 2px 8px;
+  border: 1px solid rgba(17, 17, 16, 0.12);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111110;
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+
+.cmp-fipe-history .cmp-fipe-history-note {
+  margin: 24px 0 0;
+  color: #6b6b68;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 767px) {
+  .cmp-fipe-history .cmp-fipe-history-head,
+  .cmp-fipe-history .cmp-fipe-history-body {
+    padding: 20px;
+  }
+
+  .cmp-fipe-history .cmp-fipe-history-tag {
+    display: none;
+  }
 }
