@@ -36,8 +36,12 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
   const car = await getCarDetail(resolved.brand, resolved.model)
 
   if (!car) return { title: 'Carro não encontrado' }
+  const fullTitle = `${car.brand} ${car.model} ${car.version} (${car.year}) — Preço e Especificações`
+  const pageTitle = fullTitle.length > 80
+    ? `${car.brand} ${car.model} (${car.year}) — Preço e Especificações`
+    : fullTitle
   return {
-    title: `${car.brand} ${car.model} ${car.version} (${car.year}) — Preço e Especificações`,
+    title: pageTitle,
     description: car.shortDesc,
     keywords: [car.brand, car.model, car.version, 'carros à venda', 'seminovos à venda', 'carro usado'],
     alternates: {
@@ -360,6 +364,34 @@ export default async function CarDetailPage({
         </aside>
 
       </div>
+
+      {/* Versions and years */}
+      {modelVariants.length > 1 && (
+        <div className="mt-12">
+          <h2 className="text-lg font-bold text-[#0A0A0A] mb-2">Versões e anos do {car.model}</h2>
+          <p className="text-sm text-[#525252] mb-6">
+            Compare preço de referência, ano e versão antes de comprar ou anunciar. Selecione uma combinação para ver a
+            ficha técnica correspondente.
+          </p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            {modelVariants.slice(0, 12).map((variant) => {
+              const href = `/${resolved.brand}/${resolved.model}?version=${encodeURIComponent(variant.version)}&year=${variant.year}`
+              const isCurrent = variant.version === car.version && variant.year === car.year
+              return (
+                <Link
+                  key={`${variant.version}-${variant.year}-${variant.id}`}
+                  href={href}
+                  className={`card p-4 hover:shadow-md transition-shadow ${isCurrent ? 'ring-2 ring-emerald-500' : ''}`}
+                >
+                  <p className="text-sm font-bold text-[#0A0A0A]">{variant.version}</p>
+                  <p className="text-xs text-[#525252] mt-1">{variant.year} · a partir de {formatBRL(variant.priceBrl)}</p>
+                  {isCurrent && <p className="text-xs font-medium text-emerald-600 mt-1">Versão atual</p>}
+                </Link>
+              )
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Similar Cars */}
       {similarCars.length > 0 && (

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Sparkles, ArrowRight } from 'lucide-react'
 import ListingCard from '@/components/marketplace/ListingCard'
+import { formatBRL } from '@/data/cars'
 import { BreadcrumbSchema } from '@/components/seo/JSONLD'
 import { fetchPublicListingsPage, ListingSort } from '@/lib/marketplace-server'
 import type { ListingPublic } from '@/lib/marketplace'
@@ -82,6 +83,34 @@ const INTENTS: Record<string, IntentData> = {
     query: { sort: 'recent' },
     filter: (listing) => (listing.horsepower || 0) >= 200 || /turbo|sport|tsi|tfs/i.test(`${listing.engine} ${listing.optional_items.join(' ')}`),
   },
+  'eletricos': {
+    title: 'Carros Elétricos e Híbridos | Economia e Tecnologia',
+    desc: 'Compare anúncios reais de carros elétricos e híbridos na Carbi, com autonomia, custo por uso e preços atualizados.',
+    h1: 'Carros Elétricos e Híbridos',
+    query: { fuel: ['electric', 'hybrid'], sort: 'recent' },
+    filter: (listing) => /electric|elétric|hybrid|híbrido/i.test(`${listing.fuel} ${listing.engine || ''}`),
+  },
+  'suv-automaticos': {
+    title: 'SUVs Automáticos à Venda | Conforto para o Dia a Dia',
+    desc: 'SUVs automáticos anunciados na Carbi: espaço, câmbio automático e comparativo de preços em anúncios reais.',
+    h1: 'SUVs Automáticos',
+    query: { bodyType: ['suv'], sort: 'recent' },
+    filter: (listing) => /suv/i.test(String(listing.body_type ?? '')) && /automat|cvt/i.test(String(listing.transmission ?? '')),
+  },
+  'sedan-automaticos': {
+    title: 'Sedans Automáticos à Venda | Conforto e Estabilidade',
+    desc: 'Sedans automáticos à venda na Carbi, com fotos reais, comparação FIPE e negociação pelo chat interno.',
+    h1: 'Sedans Automáticos',
+    query: { bodyType: ['sedan'], sort: 'recent' },
+    filter: (listing) => /sedan/i.test(String(listing.body_type ?? '')) && /automat|cvt/i.test(String(listing.transmission ?? '')),
+  },
+  'picapes-diesel': {
+    title: 'Picapes Diesel à Venda | Força para Trabalho e Estrada',
+    desc: 'Picapes diesel anunciadas na Carbi, prontas para trabalho e estrada, com preços e detalhes verificáveis.',
+    h1: 'Picapes Diesel',
+    query: { bodyType: ['pickup'], fuel: ['diesel'], sort: 'recent' },
+    filter: (listing) => /pickup|picape/i.test(String(listing.body_type ?? '')) && /diesel/i.test(String(listing.fuel ?? '')),
+  },
 }
 
 export async function generateStaticParams() {
@@ -94,7 +123,7 @@ export async function generateMetadata({ params }: { params: Promise<{ intent: s
   if (!data) return { title: 'Não Encontrado' }
 
   return {
-    title: `${data.title} | Carbi`,
+    title: `${data.title}`,
     description: data.desc,
     keywords: [data.h1, 'carros à venda', 'seminovos à venda', 'carros usados'],
     alternates: {
@@ -175,9 +204,27 @@ export default async function IntentHubPage({ params }: { params: Promise<{ inte
             <p style={{ fontSize: '15px', color: 'var(--color-text-secondary)', lineHeight: 1.7, marginBottom: '12px' }}>
               Esta lista de <strong>{data.h1.toLowerCase()}</strong> é construída automaticamente com anúncios reais,
               usando filtros de preço, carroceria, combustível e sinais do próprio marketplace.
+              {filteredListings.length > 0
+                ? ` No momento há ${filteredListings.length} anúncio(s) exibido(s) nesta seleção, com preços entre ${formatBRL(Math.min(...filteredListings.map((l) => l.price)))} e ${formatBRL(Math.max(...filteredListings.map((l) => l.price)))}.`
+                : ' Quando não há anúncios ativos neste critério, a seleção é atualizada automaticamente assim que novos veículos são publicados.'}
             </p>
             <p style={{ fontSize: '15px', color: 'var(--color-text-secondary)', lineHeight: 1.7 }}>
-              O objetivo é facilitar descoberta sem depender de catálogo estático.
+              O objetivo é facilitar descoberta sem depender de catálogo estático. Compare também outras buscas populares:
+            </p>
+            <p style={{ fontSize: '14px', lineHeight: 2, marginTop: '8px' }}>
+              {Object.entries(INTENTS)
+                .filter(([slug]) => slug !== resolved.intent)
+                .map(([slug, intent]) => (
+                  <span key={slug}>
+                    <Link href={`/categorias/${slug}`} style={{ color: 'var(--color-text-primary)', fontWeight: 600, textDecoration: 'underline' }}>
+                      {intent.h1}
+                    </Link>
+                    {' · '}
+                  </span>
+                ))}
+              <Link href="/carros-a-venda" style={{ color: 'var(--color-text-primary)', fontWeight: 600, textDecoration: 'underline' }}>
+                Todos os carros à venda
+              </Link>
             </p>
           </div>
         </div>

@@ -1,9 +1,11 @@
 import { Metadata } from 'next'
+import Link from 'next/link'
 import SEOPageClient from '@/components/seo/SEOPageClient'
 import { fetchPublicListingsPage } from '@/lib/marketplace-server'
-import { getAllCars } from '@/lib/data-fetcher'
+import { getAllCars, groupCarsByModel } from '@/lib/data-fetcher'
 import { slugifyBrand } from '@/lib/brand-utils'
 import { BreadcrumbSchema, FAQSchema } from '@/components/seo/JSONLD'
+import { formatBRL } from '@/data/cars'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.carbi.com.br'
 
@@ -123,6 +125,9 @@ export default async function VenderBrandPage({ params }: { params: Promise<{ br
   const capitalizedBrand = titleCase(brand)
   const brandLower = brand.toLowerCase()
   const { items } = await fetchPublicListingsPage({ brand: `%${capitalizedBrand}%`, page: 1, pageSize: 24, sort: 'recent' })
+  const brandModels = groupCarsByModel(
+    (await getAllCars().catch(() => [])).filter((car) => slugifyBrand(car.brand) === brandLower),
+  )
 
   const brandInfo = chineseBrandInfo[brandLower]
   const isEv = evBrands.has(brandLower)
@@ -182,6 +187,33 @@ export default async function VenderBrandPage({ params }: { params: Promise<{ br
       />
       <FAQSchema items={data.faqs} />
       <SEOPageClient data={data} ctaHref="/anunciar-carro" />
+      {brandModels.length > 0 ? (
+        <section className="fingen-section">
+          <div className="fingen-shell-content">
+            <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '8px' }}>
+              Modelos {capitalizedBrand} mais buscados
+            </h2>
+            <p style={{ fontSize: '15px', color: 'var(--color-text-secondary)', lineHeight: 1.7, marginBottom: '20px' }}>
+              Antes de anunciar, veja os modelos da marca com preços de referência no catálogo brasileiro. Isso ajuda a
+              precificar seu {capitalizedBrand} com um valor próximo ao de mercado.
+            </p>
+            <div className="fingen-grid-3">
+              {brandModels.slice(0, 12).map(({ modelSlug, representative }) => (
+                <div className="fingen-card-white" key={modelSlug}>
+                  <h3 style={{ fontSize: '17px', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '8px' }}>
+                    <Link href={`/${brandLower}/${modelSlug}`} style={{ textDecoration: 'underline' }}>
+                      {capitalizedBrand} {representative.model}
+                    </Link>
+                  </h3>
+                  <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)', lineHeight: 1.6 }}>
+                    {representative.version} · {representative.year} · a partir de {formatBRL(representative.priceBrl)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
     </>
   )
 }

@@ -152,7 +152,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   }
 
-  return entries
+  const deduped = new Map<string, MetadataRoute.Sitemap[number]>()
+  for (const entry of entries) {
+    if (!deduped.has(entry.url)) deduped.set(entry.url, entry)
+  }
+
+  return Array.from(deduped.values())
 }
 
 function getValidLastModified(...values: Array<string | null | undefined>): Date | undefined {

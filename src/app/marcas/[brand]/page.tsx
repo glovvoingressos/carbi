@@ -5,7 +5,8 @@ import { BreadcrumbSchema } from '@/components/seo/JSONLD'
 import ListingCard from '@/components/marketplace/ListingCard'
 import { fetchPublicListingsPage } from '@/lib/marketplace-server'
 import { normalizeBrandKey, pickPreferredBrandName, slugifyBrand } from '@/lib/brand-utils'
-import { getAllCars } from '@/lib/data-fetcher'
+import { getAllCars, groupCarsByModel } from '@/lib/data-fetcher'
+import { formatBRL } from '@/data/cars'
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.carbi.com.br'
 
@@ -29,14 +30,14 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
   const canonicalUrl = `${SITE_URL}/marcas/${resolved.brand}`
 
   return {
-    title: `Carros ${titleBrand} à venda | Carbi`,
+    title: `Carros ${titleBrand} à venda`,
     description: `Veja carros ${titleBrand} à venda com anúncios reais, fotos quadradas, comparação FIPE e negociação via chat interno.`,
     keywords: [`carros ${titleBrand}`, `${titleBrand} à venda`, 'carros à venda', 'seminovos à venda'],
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: `Carros ${titleBrand} à venda | Carbi`,
+      title: `Carros ${titleBrand} à venda`,
       description: `Veja carros ${titleBrand} à venda com anúncios reais, fotos quadradas, comparação FIPE e negociação via chat interno.`,
       type: 'website',
       url: canonicalUrl,
@@ -62,12 +63,41 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
   )
 
   if (brandListings.length === 0) {
+    const brandCars = (await getAllCars().catch(() => [])).filter((car) => slugifyBrand(car.brand) === brandSlug)
+    const brandModels = groupCarsByModel(brandCars)
+    const displayBrand = brandModels[0]?.representative.brand || brandSlug.replace(/-/g, ' ')
+
     return (
       <div className="fingen-shell">
-        <div className="fingen-shell-content" style={{ textAlign: 'center', paddingTop: '80px' }}>
-          <h1 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '8px' }}>Marca não encontrada</h1>
-          <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)', marginBottom: '24px' }}>Não foi possível encontrar anúncios ativos para a marca solicitada.</p>
-          <Link href="/marcas" style={{ fontSize: '14px', color: 'var(--color-text-primary)', fontWeight: 600, textDecoration: 'underline' }}>&larr; Ver todas as marcas</Link>
+        <div className="fingen-shell-content" style={{ paddingTop: '40px' }}>
+          <h1 className="text-balance">Carros {displayBrand} à venda</h1>
+          <p style={{ fontSize: '15px', color: 'var(--color-text-secondary)', lineHeight: 1.7, marginBottom: '24px' }}>
+            No momento não há anúncios ativos de {displayBrand} na Carbi, mas a marca tem {brandModels.length} modelo{brandModels.length !== 1 ? 's' : ''} no catálogo brasileiro. Veja preços de referência e versões de cada modelo abaixo — e seja o primeiro a anunciar um {displayBrand}.
+          </p>
+          {brandModels.length > 0 ? (
+            <div className="fingen-grid-3" style={{ marginBottom: '32px' }}>
+              {brandModels.map(({ modelSlug, representative }) => (
+                <div className="fingen-card-white" key={modelSlug}>
+                  <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--color-text-primary)', marginBottom: '8px' }}>
+                    <Link href={`/${brandSlug}/${modelSlug}`} style={{ textDecoration: 'underline' }}>
+                      {displayBrand} {representative.model}
+                    </Link>
+                  </h2>
+                  <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)', lineHeight: 1.6 }}>
+                    {representative.version} · {representative.year} · a partir de {formatBRL(representative.priceBrl)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)', lineHeight: 1.6 }}>
+            Tem um {displayBrand} para vender?{' '}
+            <Link href="/anunciar-carro" style={{ fontWeight: 600, textDecoration: 'underline' }}>Anuncie grátis na Carbi</Link>
+            {' '}e apareça para quem busca esta marca. Ou{' '}
+            <Link href="/carros-a-venda" style={{ fontWeight: 600, textDecoration: 'underline' }}>veja todos os carros à venda</Link>
+            {' '}·{' '}
+            <Link href="/marcas" style={{ fontWeight: 600, textDecoration: 'underline' }}>Ver todas as marcas</Link>
+          </p>
         </div>
       </div>
     )
