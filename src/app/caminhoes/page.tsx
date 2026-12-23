@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   keywords: ['caminhões à venda', 'caminhão usado', 'cavalo mecânico', 'bitruck', 'truck', 'toco', 'comprar caminhão'],
   alternates: { canonical: '/caminhoes' },
   openGraph: {
-    title: 'Caminhões à venda: truck, bitruck, cavalo mecânico e toco | Carbi',
+    title: 'Caminhões à venda: truck, bitruck, cavalo mecânico e toco',
     description: 'Caminhões usados e seminovos com ficha técnica completa e comparação FIPE quando houver referência disponível.',
     url: '/caminhoes',
     type: 'website',

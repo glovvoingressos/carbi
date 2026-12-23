@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const inventory = await getInventory()
   const canIndex = inventory.total >= MIN_INDEXABLE_INVENTORY
   return {
-    title: 'Carros à venda em Belo Horizonte | Carbi',
+    title: 'Carros à venda em Belo Horizonte',
     description: 'Veja carros anunciados em Belo Horizonte. Preços e dados são informados pelos vendedores; confirme as condições diretamente antes da compra.',
     keywords: ['carros à venda em Belo Horizonte', 'comprar carro em BH', 'carros usados BH'],
     alternates: { canonical: '/carros-usados-bh' },

@@ -60,7 +60,7 @@ export async function generateMetadata({
       alternates: { canonical: `/${resolved.brand}/${resolved.model}` },
       robots: hasVariantParameters ? { index: false, follow: true } : { index: true, follow: true },
       openGraph: {
-        title: `${title} | Carbi`,
+        title: `${title}`,
         description,
         url: `/${resolved.brand}/${resolved.model}`,
         type: 'website',
@@ -95,7 +95,7 @@ export async function generateMetadata({
   const titleVersion = car.version
   const title = `${modelName} ${titleYear} ${titleVersion}: preço e ficha técnica`
   // O template do layout já adiciona "| Carbi"; OG/Twitter não passam por ele.
-  const socialTitle = `${title} | Carbi`
+  const socialTitle = `${title}`
   const description = `Consulte dados de catálogo e preço FIPE do ${modelName} ${titleYear} ${titleVersion}. A FIPE pode não ter valor disponível para todas as combinações de ano e versão.`
   const hasVariantParameters = Boolean(sp.year?.trim() || sp.version?.trim())
 

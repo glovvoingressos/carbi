@@ -20,7 +20,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     alternates: { canonical: '/rankings' },
     robots: hasParameters ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
-      title: 'Rankings de carros à venda | Carbi',
+      title: 'Rankings de carros à venda',
       description: 'Compare carros à venda por perfil e faixa de preço na Carbi.',
       url: '/rankings',
       type: 'website',

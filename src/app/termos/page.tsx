@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: 'Termos e condições de uso da plataforma Carbi — marketplace de veículos com anúncios e chat interno.',
   alternates: { canonical: '/termos' },
   openGraph: {
-    title: 'Termos de Uso | Carbi',
+    title: 'Termos de Uso',
     description: 'Termos e condições de uso da plataforma Carbi.',
     url: '/termos',
     type: 'website',

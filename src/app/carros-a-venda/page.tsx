@@ -74,7 +74,7 @@ export async function generateMetadata({
       ? { index: false, follow: true, googleBot: { index: false, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } }
       : { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
     openGraph: {
-      title: 'Carros à venda, seminovos e usados | Carbi',
+      title: 'Carros à venda, seminovos e usados',
       description: 'Encontre carros usados e seminovos com preço anunciado, comparação FIPE quando disponível e chat interno na Carbi.',
       type: 'website',
       url: '/carros-a-venda',

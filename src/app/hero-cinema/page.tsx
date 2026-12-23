@@ -3,7 +3,7 @@ import CinematicHero from '@/components/home/editorial/CinematicHero'
 import '@/app/cinematic-hero.css'
 
 export const metadata = {
-  title: 'Hero cinematográfica | Carbi',
+  title: 'Hero cinematográfica',
 }
 
 export default function HeroCinemaPage() {

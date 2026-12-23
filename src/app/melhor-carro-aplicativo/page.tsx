@@ -8,14 +8,14 @@ export const metadata: Metadata = {
   keywords: 'melhor carro aplicativo, carro mais economico uber, carro uber 2026, carro eletrico para trabaho, carbi ranking',
   alternates: { canonical: '/melhor-carro-aplicativo' },
   openGraph: {
-    title: 'Melhor Carro para Aplicativo 2026 | Carbi',
+    title: 'Melhor Carro para Aplicativo 2026',
     description: 'Descubra qual o melhor carro para trabalhar na Uber e 99 em 2026. Ranking com economia por km e custo de manutenção.',
     url: '/melhor-carro-aplicativo',
     type: 'article',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Melhor Carro para Aplicativo 2026 | Carbi',
+    title: 'Melhor Carro para Aplicativo 2026',
     description: 'Ranking de carros para Uber e 99, com economia por km e custo de manutenção.',
   },
 }

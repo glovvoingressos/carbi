@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: 'Fale com a equipe Carbi. Atendimento para compradores e vendedores, suporte, parcerias e imprensa.',
   alternates: { canonical: '/contato' },
   openGraph: {
-    title: 'Contato | Carbi',
+    title: 'Contato',
     description: 'Fale com a equipe Carbi.',
     url: '/contato',
     type: 'website',

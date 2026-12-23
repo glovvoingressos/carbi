@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     canonical: '/marcas',
   },
   openGraph: {
-    title: 'Marcas de carros à venda | Carbi',
+    title: 'Marcas de carros à venda',
     description: 'Veja marcas de carros com anúncios reais, dados técnicos e opções seminovas à venda em uma vitrine organizada.',
     type: 'website',
     url: '/marcas',

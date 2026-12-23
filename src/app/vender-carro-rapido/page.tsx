@@ -2,12 +2,12 @@ import type { Metadata } from 'next'
 import SEOPageClient from '@/components/seo/SEOPageClient'
 
 export const metadata: Metadata = {
-  title: 'Como vender carro mais rápido: prepare seu anúncio | Carbi',
+  title: 'Como vender carro mais rápido: prepare seu anúncio',
   description: 'Veja como informar versão, estado, preço e histórico do veículo para facilitar a avaliação de quem procura um carro. O prazo de venda varia.',
   keywords: ['vender carro rápido', 'como vender carro', 'anunciar carro'],
   alternates: { canonical: '/vender-carro-rapido' },
   openGraph: {
-    title: 'Como vender carro mais rápido: prepare seu anúncio | Carbi',
+    title: 'Como vender carro mais rápido: prepare seu anúncio',
     description: 'Orientações para criar um anúncio claro e facilitar a avaliação do veículo por interessados.',
     url: '/vender-carro-rapido',
     type: 'website',

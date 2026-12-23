@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     .join(' ')
   const price = formatBRL(Number(listing.price))
   const title = `${listingName} por ${price} em ${listing.city}`
-  const socialTitle = `${title} | Carbi`
+  const socialTitle = `${title}`
   const fipeText = listing.fipe_price
     ? ' Comparação com a FIPE disponível.'
     : ''

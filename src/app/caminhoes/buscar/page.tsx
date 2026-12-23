@@ -22,7 +22,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     alternates: { canonical: '/caminhoes/buscar' },
     robots: hasParameters ? { index: false, follow: true } : { index: true, follow: true },
     openGraph: {
-      title: 'Buscar caminhões à venda | Carbi',
+      title: 'Buscar caminhões à venda',
       description: 'Caminhões usados e seminovos com ficha técnica completa e comparação FIPE quando houver referência disponível.',
       url: '/caminhoes/buscar',
       type: 'website',
