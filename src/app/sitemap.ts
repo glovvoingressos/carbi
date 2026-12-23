@@ -39,7 +39,7 @@ const CATEGORY_INTENTS = [
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [cars, publicListings] = await Promise.all([
     getAllCars().catch(() => []),
-    getAllPublicSitemapListings(),
+    getAllPublicSitemapListings().catch(() => ({ cars: [], trucks: [] })),
   ])
 
   const uniqueBrands = Array.from(new Set(cars.map((car) => slugifyBrand(car.brand)))).filter(Boolean)

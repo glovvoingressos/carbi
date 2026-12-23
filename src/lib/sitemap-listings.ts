@@ -28,9 +28,22 @@ async function getListingsOfType(vehicleType: 'car' | 'truck', includeImages: bo
 }
 
 export async function getAllPublicSitemapListings(includeImages = false) {
-  const [cars, trucks] = await Promise.all([
+  const [carsResult, trucksResult] = await Promise.allSettled([
     getListingsOfType('car', includeImages),
     getListingsOfType('truck', includeImages),
   ])
-  return { cars, trucks }
+
+  // A sitemap must never break the build (e.g. when the anon role lacks
+  // SELECT on vehicle_listings): degrade to the routes we already know.
+  if (carsResult.status === 'rejected') {
+    console.warn('getAllPublicSitemapListings: car listings unavailable, continuing with empty list:', carsResult.reason)
+  }
+  if (trucksResult.status === 'rejected') {
+    console.warn('getAllPublicSitemapListings: truck listings unavailable, continuing with empty list:', trucksResult.reason)
+  }
+
+  return {
+    cars: carsResult.status === 'fulfilled' ? carsResult.value : [],
+    trucks: trucksResult.status === 'fulfilled' ? trucksResult.value : [],
+  }
 }
