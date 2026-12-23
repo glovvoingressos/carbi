@@ -4,7 +4,7 @@ import { ArrowLeft, ShieldCheck } from 'lucide-react'
 import ListingForm from '@/components/marketplace/ListingForm'
 
 export const metadata: Metadata = {
-  title: 'Anunciar meu carro | Carbi',
+  title: 'Anunciar meu carro',
   description: 'Publique seu anúncio gratuitamente em todo o Brasil, com até 10 fotos e chat interno seguro.',
   robots: {
     index: false,

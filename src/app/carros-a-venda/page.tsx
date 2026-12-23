@@ -44,7 +44,7 @@ export async function generateMetadata({
     sp.mileage_max,
   )
   return {
-    title: query ? `Carros à venda: ${query} | Carbi` : 'Carros à venda, seminovos e usados | Carbi',
+    title: query ? `Carros à venda: ${query}` : 'Carros à venda, seminovos e usados',
     description: 'Encontre carros à venda, seminovos e usados com preços reais, comparação FIPE e chat interno seguro na Carbi.',
     keywords: ['carros à venda', 'seminovos à venda', 'carros usados', 'comprar carro', 'carro seminovo', 'anunciar carro grátis'],
     alternates: { canonical: '/carros-a-venda' },
@@ -52,7 +52,7 @@ export async function generateMetadata({
       ? { index: false, follow: true, googleBot: { index: false, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } }
       : { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
     openGraph: {
-      title: 'Carros à venda, seminovos e usados | Carbi',
+      title: 'Carros à venda, seminovos e usados',
       description: 'Encontre carros à venda, seminovos e usados com preços reais, comparação FIPE e chat interno seguro na Carbi.',
       type: 'website',
       url: '/carros-a-venda',

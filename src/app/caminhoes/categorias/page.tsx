@@ -4,7 +4,7 @@ import { truckCollectionJsonLd, truckListingMetadata, TRUCK_CATEGORIES, serializ
 
 export const metadata: Metadata = {
   ...truckListingMetadata('/caminhoes/categorias'),
-  title: 'Categorias de caminhões à venda | Carbi',
+  title: 'Categorias de caminhões à venda',
   description: 'Encontre caminhões à venda por categoria: truck, bitruck, toco e cavalo mecânico.',
 }
 

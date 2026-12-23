@@ -9,7 +9,7 @@ import { truckListingMetadata } from '@/lib/truck-seo'
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const listing = await getPublicListingBySlug((await params).slug)
   if (!listing) return { title: 'Anúncio não encontrado' }
-  return { ...truckListingMetadata(`/caminhoes/anuncio/${listing.slug}`), title: `${listing.title} | Caminhões à venda | Carbi`, description: `Comprar caminhão ${listing.brand} ${listing.model} ${listing.year_model} em ${listing.city}/${listing.state}.` }
+  return { ...truckListingMetadata(`/caminhoes/anuncio/${listing.slug}`), title: `${listing.title} | Caminhões à venda`, description: `Comprar caminhão ${listing.brand} ${listing.model} ${listing.year_model} em ${listing.city}/${listing.state}.` }
 }
 
 export default async function TruckDetailPage({ params }: { params: Promise<{ slug: string }> }) {

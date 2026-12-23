@@ -4,7 +4,7 @@ import { truckCollectionJsonLd, truckListingMetadata, TRUCK_BRANDS, serializeJso
 
 export const metadata: Metadata = {
   ...truckListingMetadata('/caminhoes/marcas'),
-  title: 'Caminhões por marca à venda | Carbi',
+  title: 'Caminhões por marca à venda',
   description: 'Encontre caminhões usados e seminovos por marca, compare modelos e veja anúncios ativos na Carbi.',
 }
 

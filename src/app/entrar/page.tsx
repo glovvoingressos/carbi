@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 import AuthCard from '@/components/marketplace/AuthCard'
 
 export const metadata: Metadata = {
-  title: 'Criar conta ou Entrar | Carbi',
+  title: 'Criar conta ou Entrar',
   robots: {
     index: false,
     follow: false,

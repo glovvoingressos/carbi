@@ -5,7 +5,7 @@ import MarketplaceClient from '@/components/marketplace/MarketplaceClient'
 
 export async function generateMetadata({ params }: { params: Promise<{ brand: string }> }): Promise<Metadata> {
   const brand = canonicalTruckBrand(decodeURIComponent((await params).brand))
-  return { ...truckListingMetadata(`/caminhoes/marca/${encodeURIComponent(brand)}`), title: `Caminhões ${brand} à venda | Carbi` }
+  return { ...truckListingMetadata(`/caminhoes/marca/${encodeURIComponent(brand)}`), title: `Caminhões ${brand} à venda` }
 }
 
 export default async function TruckBrandPage({ params }: { params: Promise<{ brand: string }> }) {
