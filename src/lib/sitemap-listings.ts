@@ -39,13 +39,22 @@ function dedupeBySlug(listings: PublicSitemapListing[]): PublicSitemapListing[] 
 }
 
 export async function getAllPublicSitemapListings(includeImages = false): Promise<SitemapListingCollections> {
-  const [cars, trucks] = await Promise.all([
+  const [carsResult, trucksResult] = await Promise.allSettled([
     getAllPublicSitemapListingsForType('car', includeImages),
     getAllPublicSitemapListingsForType('truck', includeImages),
   ])
 
+  // A sitemap must never break the build (e.g. when the listings query is
+  // unavailable): degrade to the routes we already know.
+  if (carsResult.status === 'rejected') {
+    console.warn('getAllPublicSitemapListings: car listings unavailable, continuing with empty list:', carsResult.reason)
+  }
+  if (trucksResult.status === 'rejected') {
+    console.warn('getAllPublicSitemapListings: truck listings unavailable, continuing with empty list:', trucksResult.reason)
+  }
+
   return {
-    cars: dedupeBySlug(cars),
-    trucks: dedupeBySlug(trucks),
+    cars: dedupeBySlug(carsResult.status === 'fulfilled' ? carsResult.value : []),
+    trucks: dedupeBySlug(trucksResult.status === 'fulfilled' ? trucksResult.value : []),
   }
 }
