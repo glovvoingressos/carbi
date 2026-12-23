@@ -485,7 +485,7 @@ export async function fetchPublicListingsPage(input: ListingsPageInput = {}) {
 
   const supabase = getSupabaseServerClient()
   let query = supabase
-    .from('vehicle_listings')
+    .from('vehicle_listings_public')
     .select(`
       id,
       user_id,
@@ -522,7 +522,8 @@ export async function fetchPublicListingsPage(input: ListingsPageInput = {}) {
        truck_type,
        load_capacity,
        axles,
-       truck_body_type
+       truck_body_type,
+       images
       `, { count: 'exact' })
 
 
@@ -598,7 +599,12 @@ export async function fetchPublicListingsPage(input: ListingsPageInput = {}) {
    let dataWithImages: ListingRow[] = (data as ListingRow[]).map(row => ({
      ...row,
       vehicle_type: (row as any).vehicle_type || null,
-     images: imagesByListing.get(row.id) || [],
+     images: imagesByListing.get(row.id) || ((row as any).images || []).map((img: any) => ({
+       id: img.id,
+       public_url: img.public_url || img.url,
+       sort_order: img.sort_order ?? 0,
+       is_primary: img.is_primary ?? false,
+     })),
    }))
    try {
      const structuredResult = await supabase.from('vehicle_listings').select('id, structured_data').in('id', listingIds)
@@ -651,8 +657,8 @@ export async function fetchPublicSitemapListingsPage(
   const supabase = getSupabaseServerClient()
   const from = (safePage - 1) * safePageSize
   const { data, error, count } = await supabase
-    .from('vehicle_listings')
-    .select('id, slug, updated_at, published_at, created_at', { count: 'exact' })
+    .from('vehicle_listings_public')
+    .select('id, slug, updated_at, published_at, created_at, images', { count: 'exact' })
     .eq('status', 'active')
     .eq('vehicle_type', vehicleType)
     .order('published_at', { ascending: false, nullsFirst: false })
@@ -662,22 +668,34 @@ export async function fetchPublicSitemapListingsPage(
 
   const listings = data || []
   const ids = listings.map((listing) => listing.id)
-  const { data: imageRows, error: imageError } = includeImages && ids.length
-    ? await supabase
-      .from('vehicle_listing_images')
-      .select('listing_id, public_url, sort_order')
-      .in('listing_id', ids)
-      .order('sort_order', { ascending: true })
-    : { data: [], error: null }
-
-  if (imageError) throw new Error(`Unable to load sitemap images: ${imageError.message}`)
 
   const imagesByListing = new Map<string, Array<{ url: string; sort_order: number }>>()
-  for (const image of imageRows || []) {
-    if (!image.public_url) continue
-    const listingImages = imagesByListing.get(image.listing_id) || []
-    listingImages.push({ url: image.public_url, sort_order: image.sort_order })
-    imagesByListing.set(image.listing_id, listingImages)
+  if (includeImages) {
+    for (const listing of listings as Array<{ id: string; images?: unknown }>) {
+      const viewImages = Array.isArray(listing.images) ? listing.images : []
+      const mapped = viewImages
+        .map((img: any) => ({ url: img.public_url || img.url, sort_order: img.sort_order ?? 0 }))
+        .filter((img) => Boolean(img.url))
+      if (mapped.length > 0) imagesByListing.set(listing.id, mapped)
+    }
+
+    const missingIds = ids.filter((id) => !imagesByListing.has(id))
+    if (missingIds.length > 0) {
+      const { data: imageRows, error: imageError } = await supabase
+        .from('vehicle_listing_images')
+        .select('listing_id, public_url, sort_order')
+        .in('listing_id', missingIds)
+        .order('sort_order', { ascending: true })
+
+      if (imageError) throw new Error(`Unable to load sitemap images: ${imageError.message}`)
+
+      for (const image of imageRows || []) {
+        if (!image.public_url) continue
+        const listingImages = imagesByListing.get(image.listing_id) || []
+        listingImages.push({ url: image.public_url, sort_order: image.sort_order })
+        imagesByListing.set(image.listing_id, listingImages)
+      }
+    }
   }
 
   return {
