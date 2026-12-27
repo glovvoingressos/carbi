@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Heart, TrendingUp, Gauge, Calendar, MapPin, ArrowUpRight } from 'lucide-react'
+import { Heart, TrendingDown, Gauge, Cog, MapPin, ArrowUpRight } from 'lucide-react'
 import { ListingPublic, publicListingPath } from '@/lib/marketplace'
 import { formatBRL } from '@/data/cars'
 import MarketplaceListingImage from './MarketplaceListingImage'
@@ -11,9 +11,10 @@ export default function ListingCard({ listing, priority = false, index = 0 }: { 
   const [favorited, setFavorited] = useState(false)
 
   const hasFipe = Number(listing.fipe_price) > 0
-  const fipe = hasFipe ? Math.round((1 - Number(listing.price) / Number(listing.fipe_price)) * 100) : null
-  const isBelowFipe = fipe !== null && fipe <= -3
+  const discount = hasFipe ? Math.round((1 - Number(listing.price) / Number(listing.fipe_price)) * 100) : null
+  const isBelowFipe = discount !== null && discount >= 3
   const imageUrls = listing.images?.map((img) => img.url) || []
+  const transmission = Array.isArray(listing.transmission) ? listing.transmission[0] : listing.transmission
 
   return (
     <Link
@@ -34,8 +35,8 @@ export default function ListingCard({ listing, priority = false, index = 0 }: { 
         />
         {isBelowFipe && (
           <span className="cbi-card-badge">
-            <TrendingUp size={10} />
-            {Math.abs(fipe!)}% abaixo FIPE
+            <TrendingDown size={12} />
+            {Math.abs(discount)}% abaixo da FIPE
           </span>
         )}
         <button
@@ -45,9 +46,10 @@ export default function ListingCard({ listing, priority = false, index = 0 }: { 
             setFavorited((f) => !f)
           }}
           className={`cbi-card-fav${favorited ? ' on' : ''}`}
-          aria-label="Favoritar"
+          aria-label={favorited ? 'Remover dos favoritos' : 'Favoritar'}
+          aria-pressed={favorited}
         >
-          <Heart size={16} className={favorited ? 'fill-current' : ''} />
+          <Heart size={18} className={favorited ? 'fill-current' : ''} />
         </button>
         <span className="cbi-card-reveal" aria-hidden="true">
           Ver detalhes
@@ -59,16 +61,23 @@ export default function ListingCard({ listing, priority = false, index = 0 }: { 
         <div className="cbi-card-title">
           {listing.model} {listing.year_model}
         </div>
-        <div className="mt-2 text-[10px] text-[#737373]">Preço anunciado</div>
-        <div className="flex items-baseline gap-1">
-          <span className="text-[12px] font-semibold text-[#52607A]">R$</span>
-          <div className="cbi-card-price">{formatBRL(Number(listing.price)).replace('R$', '').trim()}</div>
+        <div className="cbi-card-price-block">
+          <span className="cbi-card-price-label">Preço anunciado</span>
+          <div className="cbi-card-price">
+            <span className="cbi-card-currency">R$</span>
+            <span>{formatBRL(Number(listing.price)).replace('R$', '').trim()}</span>
+          </div>
         </div>
-        {hasFipe && <div className="mt-1 text-[10px] text-[#737373]">FIPE · {listing.fipe_reference_month || 'referência não informada'}</div>}
+        {hasFipe && (
+          <div className="cbi-card-fipe">
+            FIPE {formatBRL(Number(listing.fipe_price))}
+            {listing.fipe_reference_month ? ` · ${listing.fipe_reference_month}` : ''}
+          </div>
+        )}
         <div className="cbi-card-specs">
-          <span><Gauge size={12} /> {listing.mileage.toLocaleString('pt-BR')} km</span>
-          <span><Calendar size={12} /> {listing.year_model}</span>
-          <span><MapPin size={12} /> {listing.city}</span>
+          <span><Gauge size={14} /> {listing.mileage.toLocaleString('pt-BR')} km</span>
+          {transmission && <span><Cog size={14} /> {transmission}</span>}
+          <span><MapPin size={14} /> {listing.city}</span>
         </div>
       </div>
     </Link>

@@ -606,7 +606,8 @@ const fetchPublicListingsPageCached = unstable_cache(
        truck_type,
        load_capacity,
        axles,
-       truck_body_type
+       truck_body_type,
+       images
       `, { count: 'exact' })
 
 
@@ -654,37 +655,17 @@ const fetchPublicListingsPageCached = unstable_cache(
   }
 
   const listingIds = data.map(r => r.id)
-  const imageClient = getSupabaseAdminClient() ?? supabase
-  const { data: imagesData } = listingIds.length > 0 ? await imageClient
-    .from('vehicle_listing_images')
-    .select('listing_id, id, public_url, sort_order, is_primary')
-    .in('listing_id', listingIds)
-    .order('sort_order', { ascending: true }) : { data: null }
-
-  const imagesByListing = new Map<string, ListingImageRow[]>()
-  if (imagesData) {
-    for (const img of imagesData) {
-      const list = imagesByListing.get(img.listing_id) || []
-      list.push({ id: img.id, public_url: img.public_url, sort_order: img.sort_order, is_primary: img.is_primary })
-      imagesByListing.set(img.listing_id, list)
-    }
-  }
-
-   let dataWithImages: ListingRow[] = (data as ListingRow[]).map(row => ({
-     ...row,
-      vehicle_type: (row as any).vehicle_type || null,
-     images: imagesByListing.get(row.id) || [],
-   }))
+   let listings = data as ListingRow[]
    try {
      const structuredResult = await supabase.from('vehicle_listings').select('id, structured_data').in('id', listingIds)
      if (!structuredResult.error && Array.isArray(structuredResult.data)) {
        const structuredById = new Map(structuredResult.data.map(row => [row.id, row.structured_data]))
-       dataWithImages = dataWithImages.map(row => ({ ...row, structured_data: structuredById.get(row.id) || null }))
+       listings = listings.map(row => ({ ...row, structured_data: structuredById.get(row.id) || null }))
      }
    } catch {
    }
 
-   const normalized = dataWithImages.map(normalizeTableRow)
+   const normalized = listings.map(normalizeTableRow)
 
    const items = filterPriceOutliers(await enrichListingSignals(normalized))
   return { items, total: Math.max(0, (count || 0) - (normalized.length - items.length)), page, pageSize }

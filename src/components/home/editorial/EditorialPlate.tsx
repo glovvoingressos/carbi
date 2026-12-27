@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowRight, Check, Loader2 } from 'lucide-react'
+import { ArrowRight, BadgeCheck, Check, Loader2 } from 'lucide-react'
 
 import { lookupPlateClient, savePlateLookup } from '@/lib/integrations/placaapi/client'
 import { formatBRL } from '@/data/cars'
@@ -67,6 +67,10 @@ export default function EditorialPlate() {
           Digite a placa e a gente busca marca, modelo, ano e a referência FIPE.
           Em seguida você já entra no fluxo do anúncio com tudo preenchido.
         </p>
+        <span className="e-plate-note">
+          <BadgeCheck size={15} aria-hidden="true" />
+          Grátis, sem pegadinha
+        </span>
       </div>
 
       <div className="e-plate-form">

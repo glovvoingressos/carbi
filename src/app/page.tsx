@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Clock, ShieldCheck } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BadgeCheck, Clock, Gauge, Megaphone, MessageCircle, ShieldCheck } from 'lucide-react'
 
 import { getLatestPublicListings } from '@/lib/marketplace-server'
 import { getMonthlyRankings } from '@/lib/rankings-data'
@@ -43,6 +43,29 @@ export const metadata: Metadata = {
 }
 
 type Listing = Awaited<ReturnType<typeof getLatestPublicListings>>[number]
+
+const benefits = [
+  {
+    icon: Megaphone,
+    title: 'Tráfego pago grátis',
+    copy: 'Seu anúncio entra nas campanhas de tráfego pago da Carbi, sem custo por clique ou exposição.',
+  },
+  {
+    icon: BadgeCheck,
+    title: 'Publicar é grátis',
+    copy: 'Plano gratuito com até 5 anúncios ativos e até 10 fotos por anúncio, com revisão antes de publicar.',
+  },
+  {
+    icon: Gauge,
+    title: 'FIPE no anúncio',
+    copy: 'Preço comparado com a tabela FIPE quando ano e versão batem, exibido no próprio anúncio.',
+  },
+  {
+    icon: MessageCircle,
+    title: 'Chat na Carbi',
+    copy: 'Negociação direta pelo chat interno, sem expor seu telefone e sem intermediário.',
+  },
+]
 
 export default async function HomePage() {
   let listings: Listing[] = []
@@ -141,6 +164,30 @@ export default async function HomePage() {
           />
         </section>
 
+        {/* VANTAGENS */}
+        <section className="e-section" data-reveal aria-labelledby="e-benefits-title">
+          <div className="e-meta"><span>(01)</span><span>vantagens</span></div>
+          <div className="e-section-head">
+            <h2 id="e-benefits-title" className="e-h2">Vantagens de anunciar na Carbi.</h2>
+            <Link href="/anunciar-carro" className="e-link">
+              Anunciar grátis
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <ul className="e-benefits">
+            {benefits.map(({ icon: Icon, title, copy }, index) => (
+              <li key={title} className="e-benefit">
+                <span className="e-benefit-icon" aria-hidden="true">
+                  <Icon size={22} strokeWidth={1.5} />
+                </span>
+                <span className="e-benefit-index">{String(index + 1).padStart(2, '0')}</span>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* PLACA */}
         <section className="e-section" data-reveal aria-label="Faça seu anúncio">
           <div className="e-meta"><span>(02)</span><span>Faça seu anúncio</span></div>
@@ -200,7 +247,7 @@ export default async function HomePage() {
 
         {/* INVENTÁRIO */}
         <section className="e-section" data-reveal aria-labelledby="e-inventory-title">
-          <div className="e-meta"><span>À venda agora</span></div>
+          <div className="e-meta"><span>(04)</span><span>À venda agora</span></div>
           <div className="e-section-head">
             <h2 id="e-inventory-title" className="e-h2">Anúncios à venda.</h2>
             <Link href="/carros-a-venda" className="e-link">

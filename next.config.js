@@ -39,6 +39,8 @@ const nextConfig = {
     ],
   },
   output: 'standalone',
+  // Evita que o Next infira a raiz errada quando existem lockfiles em diretórios acima.
+  outputFileTracingRoot: __dirname,
   async headers() {
     const publicImageCache = 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800'
 

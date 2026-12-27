@@ -122,7 +122,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
             { name: listing.model, url: `/anuncios/${listing.slug}` },
           ]}
         />
-        <nav className="fingen-breadcrumb" style={{ paddingTop: '24px' }} aria-label="Breadcrumb">
+        <nav className="fingen-breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
           <span aria-hidden="true">/</span>
           <Link href="/carros-a-venda">Carros à venda</Link>
