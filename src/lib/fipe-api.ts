@@ -10,14 +10,6 @@ const FIPE_API_TOKEN = process.env.FIPE_API_TOKEN
 let cachedReference: string | null = null
 let refExpiresAt = 0
 const REFERENCE_TTL = 1000 * 60 * 60 // 1 hour
-const DEFAULT_RATE_LIMIT_COOLDOWN_MS = 30_000
-let rateLimitedUntil = 0
-const FIPE_HISTORY_CACHE_TTL = 24 * 60 * 60 * 1000
-const monthlyHistoryCache = new Map<string, {
-  data: { month: string; price: string; priceNum: number }[]
-  expiresAt: number
-}>()
-const monthlyHistoryRequests = new Map<string, Promise<{ month: string; price: string; priceNum: number }[]>>()
 
 let cachedBrands: Record<string, FipeItem[]> = {}
 let brandsExpiresAt = 0
@@ -72,8 +64,6 @@ export function normalize(str: string): string {
  * Base fetcher for Parallelum v2
  */
 async function fetchFipe<T>(endpoint: string, useReference = true, type = 'cars', referenceOverride?: string): Promise<T> {
-  if (rateLimitedUntil > Date.now()) return [] as any
-
   const ref = referenceOverride || (useReference ? await getLatestReference() : null)
   const query = ref ? `?reference=${ref}` : ''
   const url = endpoint.startsWith('/references') 
@@ -95,23 +85,12 @@ async function fetchFipe<T>(endpoint: string, useReference = true, type = 'cars'
     })
 
     if (!res.ok) {
-      if (res.status === 429) {
-        const retryAfter = res.headers.get('retry-after')
-        const retryAfterSeconds = Number(retryAfter)
-        const retryAfterDate = retryAfter ? Date.parse(retryAfter) : Number.NaN
-        const cooldown = Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
-          ? retryAfterSeconds * 1000
-          : Number.isFinite(retryAfterDate)
-            ? Math.max(0, retryAfterDate - Date.now())
-            : DEFAULT_RATE_LIMIT_COOLDOWN_MS
-
-        if (rateLimitedUntil <= Date.now()) {
-          rateLimitedUntil = Date.now() + Math.max(cooldown, 1000)
-          console.warn(`[FIPE API] 429 em ${new URL(url).pathname}; Retry-After: ${retryAfter || 'não informado'}.`)
-        }
-      } else {
-        console.error(`FIPE API Error (${res.status}): ${url}`)
+      // Historical references beyond the subscription window answer 402. The
+      // caller stops walking older months, so this is expected, not an error.
+      if (res.status === 402 && referenceOverride) {
+        return [] as any
       }
+      console.error(`FIPE API Error (${res.status}): ${url}`)
       return [] as any
     }
 
@@ -222,6 +201,68 @@ export async function getFipeVersionsByYear(brandCode: string, modelCode: string
     }))
 }
 
+const FUEL_LABELS = new Set([
+  'flex', 'gasolina', 'gas', 'diesel', 'alcool', 'etanol', 'hibrido', 'hybrid',
+  'gnv', 'eletrico', 'electric',
+])
+
+function tokensOf(value?: string | null): string[] {
+  return normalize(value || '').split(' ').filter(Boolean)
+}
+
+function isFuelOrYearLabel(token: string): boolean {
+  return FUEL_LABELS.has(token) || /^\d+$/.test(token)
+}
+
+// FIPE v2 year entries carry only the fuel (e.g. "2025 Flex"). Older payloads
+// also carried the trim (e.g. "2025 Sport"), so both shapes must be supported.
+function yearVariantsCarryTrim(versions: FipeVersionOption[]): boolean {
+  return versions.some((version) =>
+    tokensOf(version.name).some((token) => !isFuelOrYearLabel(token)),
+  )
+}
+
+function matchYearVariants(versions: FipeVersionOption[], tokens: string[]): FipeVersionOption[] {
+  if (tokens.length === 0) return []
+  return versions.filter((version) => {
+    const candidateTokens = tokensOf(version.name)
+    return tokens.every((token) => candidateTokens.includes(token))
+  })
+}
+
+/**
+ * Picks the FIPE year variant for an already-resolved model.
+ *
+ * The trim is resolved at the model level (see resolveBrandAndModelByYear), so
+ * year variants only differ by fuel. When the variant label still contains a
+ * trim name, it must match exactly; otherwise the single variant is used, or the
+ * fuel is inferred from the version/model name when several variants exist.
+ */
+export function selectFipeYearVariant(
+  versions: FipeVersionOption[],
+  versionName?: string | null,
+  modelName?: string | null,
+): FipeVersionOption | null {
+  if (versions.length === 0) return null
+
+  const carriesTrim = yearVariantsCarryTrim(versions)
+  const requestedTokens = tokensOf(versionName).filter((token) => token.length >= 2)
+  const exactMatches = matchYearVariants(versions, requestedTokens)
+  if (exactMatches.length === 1) return exactMatches[0]
+
+  // Never substitute another trim's FIPE value.
+  if (carriesTrim) return null
+
+  // Fuel-only labels (the current API shape): a single variant for the year is
+  // unambiguous once the model/trim has already been resolved.
+  if (versions.length === 1) return versions[0]
+
+  const fuelTokens = [...new Set([...tokensOf(versionName), ...tokensOf(modelName)])]
+    .filter((token) => FUEL_LABELS.has(token))
+  const fuelMatches = matchYearVariants(versions, fuelTokens)
+  return fuelMatches.length === 1 ? fuelMatches[0] : null
+}
+
 /**
  * Resolvers for auto-hydration (used by [brand]/[model]/page.tsx)
  */
@@ -229,7 +270,6 @@ export async function getFipeVersionsByYear(brandCode: string, modelCode: string
 export interface ResolvedModel {
   brand: FipeItem
   model: FipeItem
-  versionsForYear?: FipeVersionOption[]
 }
 
 async function getCandidateModels(
@@ -315,6 +355,38 @@ async function countRealYears(brandCode: string, modelCode: string): Promise<num
   }
 }
 
+const VERSION_TOKEN_ALIASES: Record<string, string> = {
+  hybrid: 'hibrido',
+  hibrida: 'hibrido',
+}
+
+function canonicalTokens(value?: string | null): string[] {
+  return tokensOf(value).map((token) => VERSION_TOKEN_ALIASES[token] || token)
+}
+
+/**
+ * True when the trim name is accounted for by the FIPE model name. Prevents
+ * falling back to another trim's model (e.g. "LT1" resolving to "Premier" or
+ * "2.0T FSI" resolving to "3.2 V6") when the version cannot be matched.
+ */
+export function isVersionCoveredByModel(versionName?: string | null, modelName?: string | null): boolean {
+  const versionTokens = canonicalTokens(versionName).filter((token) => token.length >= 2)
+  if (versionTokens.length === 0) return true
+
+  const modelTokens = canonicalTokens(modelName)
+  const normalizedModel = normalize(modelName || '')
+  return versionTokens.every((token) =>
+    modelTokens.includes(token) || (token.length >= 3 && normalizedModel.includes(token)),
+  )
+}
+
+function restrictCandidatesToVersion(candidates: FipeItem[], versionName?: string): FipeItem[] {
+  if (!versionName || !canonicalTokens(versionName).some((token) => token.length >= 2)) {
+    return candidates
+  }
+  return candidates.filter((candidate) => isVersionCoveredByModel(versionName, candidate.name))
+}
+
 export async function resolveBrandAndModel(
   brandName: string,
   modelName: string,
@@ -332,12 +404,17 @@ export async function resolveBrandAndModel(
   const candidates = await getCandidateModels(brand, models, modelName, versionName)
   if (candidates.length === 0) return null
 
+  // The version must be represented in the chosen model name; otherwise we
+  // could show another trim's FIPE value.
+  const pool = restrictCandidatesToVersion(candidates, versionName)
+  if (pool.length === 0) return null
+
   // When the version alone is ambiguous (e.g. "EXL" matching several trims),
   // prefer the trim with the most available model years.
-  let best = candidates[0]
-  if (candidates.length > 1) {
+  let best = pool[0]
+  if (pool.length > 1) {
     let bestCount = -1
-    for (const candidate of candidates) {
+    for (const candidate of pool) {
       const count = await countRealYears(brand.code, candidate.code)
       if (count > bestCount) {
         bestCount = count
@@ -369,28 +446,42 @@ export async function resolveBrandAndModelByYear(
   const candidates = await getCandidateModels(brand, models, modelName, versionName)
   if (candidates.length === 0) return null
 
+  const pool = restrictCandidatesToVersion(candidates, versionName)
+  if (pool.length === 0) return null
+
   // Prefer the first candidate that actually has a version for the target year,
   // so a short/ambiguous version never resolves to a wrong trim.
-  for (const candidate of candidates) {
+  for (const candidate of pool) {
     const versions = await getFipeVersionsByYear(brand.code, candidate.code, targetYear)
-    if (versions.length > 0) return { brand, model: candidate, versionsForYear: versions }
+    if (versions.length > 0) return { brand, model: candidate }
   }
 
-  return { brand, model: candidates[0], versionsForYear: [] }
+  return { brand, model: candidates[0] }
 }
 
-export async function getFipeYearsByModelName(brandName: string, modelName: string, limit = 6, _versionName?: string): Promise<number[]> {
-  // Ignoramos a versão para o seletor de anos para permitir que o usuário veja o histórico completo do modelo
+export async function getFipeYearsByModelName(brandName: string, modelName: string, limit = 6, versionName?: string): Promise<number[]> {
   const resolved = await resolveBrandAndModel(brandName, modelName, 'cars')
   if (!resolved) return []
-  return getFilteredFipeYears(resolved.brand.code, resolved.model.code, limit)
+  const years = await getFilteredFipeYears(resolved.brand.code, resolved.model.code, limit)
+  if (!versionName?.trim()) return years
+
+  const requestedTokens = normalize(versionName).split(' ').filter(Boolean)
+  const matchingYears: number[] = []
+  for (const year of years) {
+    const versions = await getFipeVersionsByYear(resolved.brand.code, resolved.model.code, year)
+    if (versions.some((version) => {
+      const candidate = normalize(version.name)
+      return requestedTokens.every((token) => candidate.split(' ').includes(token))
+    })) matchingYears.push(year)
+  }
+  return matchingYears
 }
 
 export async function getFipePrice(
   brandName: string,
   modelName: string,
   year: number | string,
-  versionName?: string,
+  versionName?: string
 ): Promise<FipeResult | null> {
   const targetYear = typeof year === 'number' ? year : parseInt(year, 10)
   if (!targetYear) return null
@@ -398,18 +489,14 @@ export async function getFipePrice(
   const resolved = await resolveBrandAndModelByYear(brandName, modelName, targetYear, versionName, 'cars')
   if (!resolved) return null
 
-  const versions = resolved.versionsForYear ?? await getFipeVersionsByYear(resolved.brand.code, resolved.model.code, targetYear)
+  const versions = await getFipeVersionsByYear(resolved.brand.code, resolved.model.code, targetYear)
   if (versions.length === 0) return null
 
-  let selected = versions[0]
-  if (versionName) {
-    const nv = normalize(versionName)
-    const match = versions.find(v => normalize(v.name).includes(nv)) || 
-                  versions.find(v => nv.includes(normalize(v.name)))
-    if (match) selected = match
-  }
+  const selected = selectFipeYearVariant(versions, versionName, resolved.model.name)
+  if (!selected) return null
 
-  return getFipeDetailByCode(resolved.brand.code, resolved.model.code, selected.code)
+  const detail = await getFipeDetailByCode(resolved.brand.code, resolved.model.code, selected.code)
+  return detail?.modelYear === targetYear ? detail : null
 }
 
 export async function getFipeHistory(
@@ -417,7 +504,7 @@ export async function getFipeHistory(
   modelName: string,
   yearsCount = 6,
   versionName?: string
-): Promise<{ year: number; price: string; priceNum: number }[]> {
+): Promise<{ year: number; price: string; priceNum: number; referenceMonth: string }[]> {
   const resolved = await resolveBrandAndModel(brandName, modelName, 'cars', versionName)
   if (!resolved) return []
 
@@ -427,26 +514,23 @@ export async function getFipeHistory(
     years.map(async (year) => {
       const versions = await getFipeVersionsByYear(resolved.brand.code, resolved.model.code, year)
       if (versions.length === 0) return null
-      
-      let selected = versions[0]
-      if (versionName) {
-        const nv = normalize(versionName)
-        const match = versions.find(v => normalize(v.name).includes(nv))
-        if (match) selected = match
-      }
-      
+
+      const selected = selectFipeYearVariant(versions, versionName, resolved.model.name)
+      if (!selected) return null
+
       const detail = await getFipeDetailByCode(resolved.brand.code, resolved.model.code, selected.code)
-      if (!detail) return null
+      if (!detail || detail.modelYear !== year) return null
       
       const priceNum = parseFloat(detail.price.replace(/[^\d,]/g, '').replace(',', '.'))
-      return { year, price: detail.price, priceNum }
+      if (!Number.isFinite(priceNum) || priceNum <= 0) return null
+      return { year, price: detail.price, priceNum, referenceMonth: detail.referenceMonth }
     })
   )
 
-  return history.filter((h): h is { year: number; price: string; priceNum: number } => h !== null)
+  return history.filter((h): h is { year: number; price: string; priceNum: number; referenceMonth: string } => h !== null)
 }
 
-async function loadFipeMonthlyHistory(
+export async function getFipeMonthlyHistory(
   brandName: string,
   modelName: string,
   year: number | string,
@@ -459,59 +543,22 @@ async function loadFipeMonthlyHistory(
   const resolved = await resolveBrandAndModelByYear(brandName, modelName, targetYear, versionName, 'cars')
   if (!resolved) return []
 
-  const versions = resolved.versionsForYear ?? await getFipeVersionsByYear(resolved.brand.code, resolved.model.code, targetYear)
+  const versions = await getFipeVersionsByYear(resolved.brand.code, resolved.model.code, targetYear)
   if (versions.length === 0) return []
 
-  let selected = versions[0]
-  if (versionName) {
-    const nv = normalize(versionName)
-    const match = versions.find(v => normalize(v.name).includes(nv)) ||
-                  versions.find(v => nv.includes(normalize(v.name)))
-    if (match) selected = match
-  }
+  const selected = selectFipeYearVariant(versions, versionName, resolved.model.name)
+  if (!selected) return []
 
   const refs = await getFipeReferences()
-  const recentRefs = refs.slice(0, monthsCount).reverse()
 
+  // Newest first; stop at the first month the API refuses (free plan only covers the latest months).
   const results: { month: string; price: string; priceNum: number }[] = []
-  for (const ref of recentRefs) {
+  for (const ref of refs.slice(0, monthsCount)) {
     const data = await fetchFipe<any>(`/brands/${resolved.brand.code}/models/${resolved.model.code}/years/${selected.code}`, false, 'cars', ref.code)
-    if (data?.price) {
-      const priceNum = parseFloat(data.price.replace(/[^\d,]/g, '').replace(',', '.'))
-      results.push({ month: ref.name, price: data.price, priceNum: isNaN(priceNum) ? 0 : priceNum })
-    }
+    if (!data?.price) break
+    const priceNum = parseFloat(data.price.replace(/[^\d,]/g, '').replace(',', '.'))
+    results.unshift({ month: ref.name, price: data.price, priceNum: isNaN(priceNum) ? 0 : priceNum })
   }
 
   return results
-}
-
-export async function getFipeMonthlyHistory(
-  brandName: string,
-  modelName: string,
-  year: number | string,
-  versionName?: string,
-  monthsCount = 5
-): Promise<{ month: string; price: string; priceNum: number }[]> {
-  const key = [normalize(brandName), normalize(modelName), String(year), normalize(versionName || ''), String(monthsCount)].join('|')
-  const cached = monthlyHistoryCache.get(key)
-  if (cached && cached.expiresAt > Date.now()) return cached.data
-
-  const existingRequest = monthlyHistoryRequests.get(key)
-  if (existingRequest) return existingRequest
-
-  const request = loadFipeMonthlyHistory(brandName, modelName, year, versionName, monthsCount)
-  monthlyHistoryRequests.set(key, request)
-  try {
-    const data = await request
-    if (data.length > 0) {
-      monthlyHistoryCache.set(key, { data, expiresAt: Date.now() + FIPE_HISTORY_CACHE_TTL })
-    }
-    return data
-  } finally {
-    monthlyHistoryRequests.delete(key)
-  }
-}
-
-export function isFipeRateLimited(): boolean {
-  return rateLimitedUntil > Date.now()
 }

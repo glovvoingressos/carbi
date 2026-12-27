@@ -1,0 +1,2633 @@
+/* ═══════════════════════════════════════════════════════════════
+   Fluxo de anúncio de carro — sistema visual "mesa de criação"
+   Superfícies sólidas, materiais translúcidos só no chrome,
+   raios grandes, springs e resposta no pointer-down.
+   Escopo: .lf-apple (não afeta o fluxo de caminhão).
+   ═══════════════════════════════════════════════════════════════ */
+
+.lf-apple {
+  --lf-bg: #ffffff;
+  --lf-surface: #ffffff;
+  --lf-surface-soft: #f9f9f9;
+  --lf-ink: #111110;
+  --lf-ink-2: #3f3f3c;
+  --lf-muted: #6b6b68;
+  --lf-line: rgba(0, 0, 0, 0.08);
+  --lf-line-strong: rgba(0, 0, 0, 0.16);
+  --lf-accent: #111110;
+  --lf-accent-strong: #000000;
+  --lf-accent-ink: #ffffff;
+  --lf-iris: #111110;
+  --lf-lavender: #e8e8ed;
+  --lf-mint: #30d158;
+  --lf-coral: #ff9f0a;
+  --lf-danger: #ff453a;
+  --lf-radius-xl: 28px;
+  --lf-radius-lg: 22px;
+  --lf-radius-md: 16px;
+  --lf-radius-sm: 12px;
+  --lf-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --lf-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 24px 70px -40px rgba(0, 0, 0, 0.26);
+  --lf-shadow-float: 0 2px 8px rgba(0, 0, 0, 0.04), 0 18px 40px -28px rgba(0, 0, 0, 0.22);
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background: var(--lf-bg);
+  color: var(--lf-ink);
+  font-family: var(--lf-font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.lf-apple ::selection {
+  background: var(--lf-accent);
+  color: var(--lf-accent-ink);
+}
+
+.lf-apple :focus-visible {
+  outline: 3px solid rgba(17, 17, 16, 0.35);
+  outline-offset: 2px;
+}
+
+/* ── Ambiente ──────────────────────────────────────────────── */
+.lf-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 46% at 8% -6%, rgba(17, 17, 16, 0.16), transparent 62%),
+    radial-gradient(42% 38% at 92% 0%, rgba(255, 159, 10, 0.08), transparent 68%),
+    radial-gradient(54% 44% at 52% 108%, rgba(17, 17, 16, 0.06), transparent 72%),
+    linear-gradient(180deg, #f7f7f9 0%, #f1f1f4 100%);
+}
+
+.lf-ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+
+/* ── Top bar (material translúcido) ────────────────────────── */
+.lf-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: #ffffff;
+  border-bottom: 1px solid var(--lf-line);
+}
+
+.lf-topbar-inner {
+  width: min(100% - 48px, 1180px);
+  margin: 0 auto;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lf-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--lf-line);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--lf-ink);
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: transform 140ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.lf-back:hover {
+  background: #fff;
+  border-color: var(--lf-line-strong);
+}
+
+.lf-back:active {
+  transform: scale(0.97);
+}
+
+.lf-back-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--lf-surface-soft);
+}
+
+.lf-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lf-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--lf-ink);
+  color: #ffffff;
+  font-family: var(--lf-font);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.lf-brand-name {
+  font-family: var(--lf-font);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.lf-brand-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--lf-line-strong);
+}
+
+.lf-brand-context {
+  color: var(--lf-muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lf-topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lf-secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--lf-ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.lf-secure svg {
+  color: #30d158;
+}
+
+.lf-apple .lf-security-note svg {
+  color: var(--lf-accent);
+}
+
+.lf-apple .fingen-flow-upload-icon svg {
+  color: var(--lf-accent);
+}
+
+.lf-help {
+  color: var(--lf-ink-2);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  padding: 8px 10px;
+  border-radius: 999px;
+  transition: background-color 160ms ease;
+}
+
+.lf-help:hover {
+  background: rgba(17, 17, 16, 0.05);
+}
+
+/* ── Estrutura ─────────────────────────────────────────────── */
+.lf-main {
+  width: min(100% - 48px, 1180px);
+  margin: 0 auto;
+  padding: clamp(30px, 5vw, 58px) 0 110px;
+}
+
+.lf-intro {
+  max-width: 720px;
+  margin-bottom: clamp(24px, 3vw, 34px);
+}
+
+.lf-intro h1 {
+  margin: 0;
+  max-width: 20ch;
+  font-family: var(--lf-font);
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.lf-intro p {
+  margin: 8px 0 0;
+  max-width: 52ch;
+  color: var(--lf-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.lf-intro-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-bottom: 4px;
+}
+
+.lf-intro-chips span {
+  padding: 8px 12px;
+  border: 1px solid var(--lf-line);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--lf-ink-2);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* ── Layout do formulário ──────────────────────────────────── */
+.lf-form-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  gap: 28px;
+  align-items: start;
+}
+
+.lf-form-column {
+  min-width: 0;
+}
+
+.lf-form-card {
+  position: relative;
+  padding: clamp(20px, 3.2vw, 36px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--lf-radius-xl);
+  background: var(--lf-surface);
+  box-shadow: var(--lf-shadow-card);
+}
+
+.lf-form-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  border-radius: var(--lf-radius-xl) var(--lf-radius-xl) 0 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95), transparent);
+  pointer-events: none;
+}
+
+.lf-step {
+  min-height: 0;
+}
+
+.lf-step-head {
+  margin-bottom: 24px;
+}
+
+.lf-apple .tfp-section-title {
+  margin: 0;
+  font-family: var(--lf-font);
+  font-size: clamp(26px, 3.4vw, 36px);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: var(--lf-ink);
+  text-wrap: balance;
+}
+
+.lf-apple .tfp-section-sub {
+  max-width: 54ch;
+  margin: 10px 0 0;
+  color: var(--lf-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.lf-apple .tfp-section-label {
+  display: none;
+}
+
+/* ── Stepper ───────────────────────────────────────────────── */
+.lf-apple .listing-stepper {
+  margin: 0 0 16px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.lf-apple .listing-stepper-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.lf-apple .listing-stepper-node {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.lf-apple .listing-stepper-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--lf-muted);
+  text-align: left;
+  transition: background-color 160ms ease, color 160ms ease, transform 120ms ease;
+}
+
+.lf-apple .listing-stepper-button:not(:disabled):hover {
+  background: rgba(17, 17, 16, 0.04);
+}
+
+.lf-apple .listing-stepper-button:active {
+  transform: scale(0.98);
+}
+
+.lf-apple .listing-stepper-marker {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 999px;
+  background: #efefe9;
+  color: var(--lf-muted);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 1px var(--lf-line);
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.lf-apple .listing-stepper-button.is-active .listing-stepper-marker {
+  background: var(--lf-accent);
+  color: var(--lf-accent-ink);
+  box-shadow: 0 0 0 4px rgba(17, 17, 16, 0.16);
+}
+
+.lf-apple .listing-stepper-button.is-complete .listing-stepper-marker {
+  background: var(--lf-ink);
+  color: #fff;
+  box-shadow: none;
+}
+
+.lf-apple .listing-stepper-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.lf-apple .listing-stepper-copy strong {
+  color: var(--lf-muted);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.lf-apple .listing-stepper-copy small {
+  display: none;
+}
+
+.lf-apple .listing-stepper-button.is-active .listing-stepper-copy strong,
+.lf-apple .listing-stepper-button.is-complete .listing-stepper-copy strong {
+  color: var(--lf-ink);
+}
+
+.lf-apple .listing-stepper-connector {
+  flex: 1;
+  height: 1px;
+  margin: 0 4px;
+  background: var(--lf-line);
+  overflow: hidden;
+}
+
+.lf-apple .listing-stepper-connector > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--lf-ink);
+  transform-origin: left center;
+}
+
+/* ── Campos ────────────────────────────────────────────────── */
+.lf-apple .listing-flow-field-label,
+.lf-apple .fingen-flow-field-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--lf-ink-2);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+}
+
+.lf-apple .fingen-flow-input,
+.lf-apple .listing-flow-input-field {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 16px;
+  border: 1px solid var(--lf-line-strong);
+  border-radius: var(--lf-radius-sm);
+  background: #ffffff;
+  color: var(--lf-ink);
+  font-family: var(--lf-font);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform 120ms ease;
+}
+
+.lf-apple .fingen-flow-input::placeholder,
+.lf-apple .listing-flow-input-field::placeholder {
+  color: #989890;
+  opacity: 1;
+}
+
+.lf-apple .fingen-flow-input:hover,
+.lf-apple .listing-flow-input-field:hover {
+  border-color: rgba(17, 17, 16, 0.24);
+  background: #fff;
+}
+
+.lf-apple .fingen-flow-input:focus,
+.lf-apple .listing-flow-input-field:focus {
+  outline: none;
+  border-color: var(--lf-accent);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(17, 17, 16, 0.16);
+}
+
+.lf-apple .fingen-flow-input:active,
+.lf-apple .listing-flow-input-field:active {
+  transform: scale(0.998);
+}
+
+.lf-apple select.fingen-flow-input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 44px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b6b64' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  cursor: pointer;
+}
+
+.lf-apple textarea.fingen-flow-input {
+  min-height: 168px;
+  padding: 14px 16px;
+  line-height: 1.6;
+  resize: vertical;
+  background-image: none;
+}
+
+.lf-apple .listing-field-error {
+  margin-top: 6px;
+  color: var(--lf-danger);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* ── Cards e seções ────────────────────────────────────────── */
+.lf-apple .fingen-flow-substep-card,
+.lf-apple .lf-card {
+  padding: clamp(18px, 3vw, 24px);
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius-lg);
+  background: var(--lf-surface-soft);
+  box-shadow: none;
+}
+
+.lf-apple .lf-card-title {
+  margin: 0;
+  color: var(--lf-ink);
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.lf-apple .lf-card-sub {
+  margin: 4px 0 0;
+  color: var(--lf-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.lf-apple .lf-fields-card {
+  background: var(--lf-surface);
+  border-color: var(--lf-line);
+}
+
+.lf-apple .lf-plate-section {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.lf-apple .tfp-section-title:focus,
+.lf-apple .tfp-section-title:focus-visible {
+  outline: none;
+}
+
+.lf-apple .lf-fields-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lf-apple .lf-fields-grid > .lf-field-full {
+  grid-column: 1 / -1;
+}
+
+/* ── Botões ────────────────────────────────────────────────── */
+.lf-apple .fingen-flow-btn-primary,
+.lf-apple .tfp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 0 26px;
+  border: 1px solid rgba(17, 17, 16, 0.08);
+  border-radius: 14px;
+  background: var(--lf-accent);
+  color: var(--lf-accent-ink);
+  font-family: var(--lf-font);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  box-shadow: 0 1px 2px rgba(17, 17, 16, 0.06), 0 12px 26px -16px rgba(17, 17, 16, 0.42);
+  transition: transform 130ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.lf-apple .fingen-flow-btn-primary:hover,
+.lf-apple .tfp-btn-primary:hover {
+  background: var(--lf-accent-strong);
+  box-shadow: 0 2px 4px rgba(17, 17, 16, 0.08), 0 16px 30px -16px rgba(17, 17, 16, 0.45);
+}
+
+.lf-apple .fingen-flow-btn-primary:active,
+.lf-apple .tfp-btn-primary:active {
+  transform: scale(0.975);
+  box-shadow: 0 1px 2px rgba(17, 17, 16, 0.08);
+}
+
+.lf-apple .fingen-flow-btn-primary:disabled,
+.lf-apple .tfp-btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+  box-shadow: none;
+}
+
+/* O fluxo base pinta o botão de "Próxima etapa" de preto; mantemos o accent
+   chartreuse em todas as ações primárias para uma hierarquia única. */
+.lf-apple.listing-flow-app .tfp-btn-primary.listing-next-step-button:not(.listing-final-submit-button),
+.lf-apple.listing-flow-app .tfp-btn-primary.listing-final-submit-button {
+  background: var(--lf-accent);
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 12px 26px -16px rgba(0, 0, 0, 0.32);
+}
+
+.lf-apple.listing-flow-app .tfp-btn-primary.listing-next-step-button:not(.listing-final-submit-button):hover,
+.lf-apple.listing-flow-app .tfp-btn-primary.listing-final-submit-button:hover {
+  background: var(--lf-accent-strong);
+  color: var(--lf-accent-ink);
+}
+
+.lf-apple .tfp-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  padding: 0 22px;
+  border: 1px solid var(--lf-line-strong);
+  border-radius: 14px;
+  background: var(--lf-surface-soft);
+  color: var(--lf-ink);
+  font-family: var(--lf-font);
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform 130ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.lf-apple .tfp-btn-secondary:hover {
+  background: var(--lf-surface-soft);
+  border-color: rgba(17, 17, 16, 0.26);
+}
+
+.lf-apple .tfp-btn-secondary:active {
+  transform: scale(0.975);
+}
+
+.lf-apple .lf-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--lf-line);
+}
+
+/* ── Badges ────────────────────────────────────────────────── */
+.lf-apple .fingen-flow-badge-accent {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(17, 17, 16, 0.1);
+  color: #111110;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.lf-apple .fingen-flow-badge-outline {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1px solid var(--lf-line-strong);
+  border-radius: 999px;
+  color: var(--lf-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ── Upload ────────────────────────────────────────────────── */
+.lf-apple .fingen-flow-upload-area {
+  border: 1.5px dashed rgba(17, 17, 16, 0.2);
+  border-radius: var(--lf-radius-lg);
+  background: #f9f9f9;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+}
+
+.lf-apple .fingen-flow-upload-area:hover {
+  border-color: var(--lf-ink);
+  background: #fff;
+}
+
+.lf-apple .fingen-flow-upload-area:active {
+  transform: scale(0.996);
+}
+
+.lf-apple .fingen-flow-upload-area.is-dragging {
+  border-color: var(--lf-ink);
+  background: rgba(17, 17, 16, 0.08);
+  transform: scale(1.006);
+}
+
+.lf-apple .fingen-flow-upload-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: #e8f0fe;
+  color: #111110;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* ── Fotos ─────────────────────────────────────────────────── */
+.lf-apple .lf-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.lf-apple .lf-photo-card {
+  padding: 10px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius-md);
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(17, 17, 16, 0.03);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.lf-apple .lf-photo-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--lf-shadow-float);
+}
+
+.lf-apple .lf-photo-card img {
+  border-radius: 13px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.lf-apple .lf-photo-card button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--lf-line);
+  border-radius: 999px;
+  background: var(--lf-surface-soft);
+  color: var(--lf-ink-2);
+  transition: transform 120ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.lf-apple .lf-photo-card button:hover {
+  background: #fff;
+  color: var(--lf-ink);
+}
+
+.lf-apple .lf-photo-card button:active {
+  transform: scale(0.94);
+}
+
+/* ── FIPE ──────────────────────────────────────────────────── */
+.lf-apple .lf-fipe-card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(20px, 3vw, 28px);
+  border-radius: var(--lf-radius-lg);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(17, 17, 16, 0.2), transparent 55%),
+    #1c1c1e;
+  color: #fff;
+  box-shadow: 0 24px 54px -30px rgba(17, 17, 16, 0.6);
+}
+
+.lf-apple .lf-fipe-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.lf-apple .lf-fipe-label {
+  display: block;
+  color: var(--lf-accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lf-apple .lf-fipe-price {
+  margin: 6px 0 0;
+  color: #fff;
+  font-family: var(--lf-font);
+  font-size: clamp(30px, 4vw, 38px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-apple .lf-fipe-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.lf-apple .lf-fipe-status.is-below {
+  background: rgba(48, 209, 88, 0.16);
+  color: #30d158;
+}
+
+.lf-apple .lf-fipe-status.is-near {
+  background: rgba(10, 132, 255, 0.16);
+  color: #0a84ff;
+}
+
+.lf-apple .lf-fipe-status.is-above {
+  background: rgba(255, 159, 10, 0.18);
+  color: #ff9f0a;
+}
+
+.lf-apple .lf-fipe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.lf-apple .lf-fipe-stat {
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.lf-apple .lf-fipe-stat span {
+  display: block;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lf-apple .lf-fipe-stat strong {
+  display: block;
+  margin-top: 5px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-apple .lf-fipe-track {
+  margin-top: 18px;
+}
+
+.lf-apple .lf-fipe-track-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.lf-apple .lf-fipe-track-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lf-accent);
+}
+
+.lf-apple .lf-fipe-track-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.lf-apple .lf-fipe-ref {
+  margin: 14px 0 0;
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 11px;
+}
+
+.lf-apple .lf-fipe-loading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lf-apple .lf-fipe-empty {
+  padding: 18px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius-md);
+  background: var(--lf-surface-soft);
+}
+
+.lf-apple .lf-fipe-empty strong {
+  display: block;
+  color: var(--lf-ink);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.lf-apple .lf-fipe-empty p {
+  margin: 4px 0 0;
+  color: var(--lf-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ── Revisão ───────────────────────────────────────────────── */
+.lf-apple .lf-review-hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 20px;
+  padding: 14px;
+  border-radius: var(--lf-radius-lg);
+  background: #1c1c1e;
+  color: #fff;
+  box-shadow: 0 24px 54px -32px rgba(0, 0, 0, 0.55);
+}
+
+.lf-apple .lf-review-media {
+  position: relative;
+  min-height: 220px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #2c2c2e, #1c1c1e);
+}
+
+.lf-apple .lf-review-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lf-apple .lf-review-placeholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 220px;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.lf-apple .lf-review-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px 12px 12px 0;
+}
+
+.lf-apple .lf-review-eyebrow {
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lf-apple .lf-review-title {
+  margin: 6px 0 0;
+  color: #fff;
+  font-family: var(--lf-font);
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.lf-apple .lf-review-price {
+  margin: 12px 0 0;
+  color: #ffffff;
+  font-size: clamp(24px, 3.2vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-apple .lf-review-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.lf-apple .lf-review-chips span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lf-apple .lf-review-fipe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 11px;
+}
+
+.lf-apple .lf-review-fipe strong {
+  color: #0a84ff;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.lf-apple .lf-review-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 14px;
+  margin-top: 14px;
+  align-items: start;
+}
+
+.lf-apple .lf-review-score .lf-score-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lf-apple .lf-score-value {
+  color: var(--lf-ink);
+  font-family: var(--lf-font);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.lf-apple .lf-score-value small {
+  color: var(--lf-muted);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lf-apple .lf-score-bar {
+  height: 7px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e8e8e2;
+}
+
+.lf-apple .lf-score-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #111110, #0a84ff);
+}
+
+.lf-apple .lf-score-label {
+  margin: 10px 0 0;
+  color: var(--lf-muted);
+  font-size: 12px;
+}
+
+.lf-apple .lf-score-missing {
+  margin: 8px 0 0;
+  color: var(--lf-danger);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.lf-apple .lf-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin-top: 14px;
+}
+
+.lf-apple .lf-spec-item span {
+  display: block;
+  color: var(--lf-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.lf-apple .lf-spec-item strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--lf-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lf-apple .lf-info-list {
+  display: grid;
+  gap: 0;
+  margin-top: 14px;
+}
+
+.lf-apple .lf-info-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--lf-line);
+}
+
+.lf-apple .lf-info-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.lf-apple .lf-info-row span {
+  color: var(--lf-muted);
+  font-size: 12px;
+}
+
+.lf-apple .lf-info-row strong {
+  color: var(--lf-ink);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.lf-apple .lf-description {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--lf-line);
+  color: var(--lf-ink-2);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.lf-apple .lf-description p {
+  margin: 0 0 8px;
+}
+
+.lf-apple .lf-description p:last-child {
+  margin-bottom: 0;
+}
+
+.lf-apple .lf-security-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--lf-radius-md);
+  background: #f9f9f9;
+  color: #3f3f3c;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.lf-apple .lf-account-card {
+  margin-top: 14px;
+  background: var(--lf-surface);
+}
+
+.lf-apple .lf-account-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.lf-apple .lf-account-title {
+  margin: 0;
+  color: var(--lf-ink);
+  font-family: var(--lf-font);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.lf-apple .lf-account-sub {
+  margin: 6px 0 0;
+  color: var(--lf-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ── Erros / sucesso ───────────────────────────────────────── */
+.lf-apple .listing-form-error {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid rgba(194, 65, 47, 0.18);
+  border-radius: var(--lf-radius-md);
+  background: #fff6f3;
+  color: #8f2f20;
+}
+
+.lf-apple .listing-form-error-copy {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lf-apple .listing-form-error-details {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.lf-apple .lf-success {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid rgba(19, 107, 75, 0.18);
+  border-radius: var(--lf-radius-md);
+  background: rgba(48, 209, 88, 0.12);
+  color: #136b4b;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ── Rail / prévia ─────────────────────────────────────────── */
+.lf-rail {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lf-preview {
+  overflow: hidden;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius-lg);
+  background: var(--lf-surface);
+  box-shadow: var(--lf-shadow-float);
+}
+
+.lf-preview-media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 70% at 50% 20%, rgba(17, 17, 16, 0.14), transparent 70%),
+    linear-gradient(135deg, #e9e9ee, #f7f7f9);
+}
+
+.lf-preview-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lf-preview-placeholder {
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  color: rgba(17, 17, 16, 0.35);
+}
+
+.lf-preview-placeholder strong {
+  color: rgba(0, 0, 0, 0.4);
+  font-family: var(--lf-font);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.lf-preview-live {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--lf-ink);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.lf-preview-live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--lf-mint);
+  box-shadow: 0 0 0 3px rgba(48, 209, 88, 0.18);
+}
+
+.lf-preview-body {
+  padding: 18px;
+}
+
+.lf-preview-eyebrow {
+  color: var(--lf-muted);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lf-preview-title {
+  margin: 5px 0 0;
+  color: var(--lf-ink);
+  font-family: var(--lf-font);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+}
+
+.lf-preview-price {
+  margin: 12px 0 0;
+  color: var(--lf-ink);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-preview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.lf-preview-chips span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #f3f3ee;
+  color: var(--lf-ink-2);
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.lf-preview-fipe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--lf-line);
+  color: var(--lf-muted);
+  font-size: 11px;
+}
+
+.lf-preview-fipe strong {
+  color: var(--lf-ink);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.lf-rail-note {
+  padding: 16px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius-md);
+  background: #ffffff;
+}
+
+.lf-rail-note strong {
+  display: block;
+  color: var(--lf-ink);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.lf-rail-note p {
+  margin: 4px 0 0;
+  color: var(--lf-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.lf-rail-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lf-rail-list li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--lf-ink-2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.lf-rail-list svg {
+  color: #136b4b;
+  flex: 0 0 auto;
+}
+
+/* ── CTA mobile ────────────────────────────────────────────── */
+.lf-apple .lf-mobile-cta {
+  background: #ffffff;
+  border-top: 1px solid var(--lf-line);
+}
+
+/* ── PlateInput (escopo do fluxo) ──────────────────────────── */
+.lf-apple .plate-input > div:first-child h4 {
+  color: var(--lf-ink);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.lf-apple .plate-input > div:first-child > div:first-child {
+  background: rgba(17, 17, 16, 0.1);
+}
+
+.lf-apple .plate-input > div:first-child svg {
+  color: var(--lf-accent);
+}
+
+.lf-apple .plate-input > div:nth-child(2) {
+  padding: 16px;
+  border: 1px solid var(--lf-line);
+  border-radius: var(--lf-radius-md);
+  background: var(--lf-surface);
+  box-shadow: none;
+}
+
+.lf-apple .plate-input #listing-plate {
+  min-height: 54px;
+  border: 1px solid var(--lf-line-strong);
+  border-radius: var(--lf-radius-sm);
+  background: #fff;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 16px;
+  letter-spacing: 0.12em;
+}
+
+.lf-apple .plate-input #listing-plate:focus {
+  border-color: var(--lf-accent);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(17, 17, 16, 0.16);
+}
+
+.lf-apple .plate-input button[type="button"] {
+  min-height: 54px;
+  border-radius: var(--lf-radius-sm);
+  background: var(--lf-accent);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  transition: transform 120ms ease, background-color 160ms ease;
+}
+
+.lf-apple .plate-input button[type="button"]:hover {
+  background: #000000;
+}
+
+.lf-apple .plate-input button[type="button"]:active {
+  transform: scale(0.97);
+}
+
+.lf-apple .plate-input button[type="button"]:disabled {
+  background: #f9f9f9;
+  color: #8e8e93;
+}
+
+.lf-apple .plate-input .bg-amber-50 {
+  border-color: #e5e5ea;
+  background: #f9f9f9;
+  color: #3f3f3c;
+}
+
+.lf-apple .plate-input .bg-amber-50 p,
+.lf-apple .plate-input .bg-amber-50 strong {
+  color: #3f3f3c;
+}
+
+.lf-apple .plate-input .bg-amber-50 svg {
+  color: #6b6b68;
+}
+
+.lf-apple .plate-input .bg-emerald-50 {
+  background: rgba(48, 209, 88, 0.1);
+}
+
+/* ── Responsivo ────────────────────────────────────────────── */
+@media (max-width: 1020px) {
+  .lf-form-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lf-rail {
+    display: none;
+  }
+
+  .lf-form-card {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .lf-apple .listing-stepper {
+    max-width: 780px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .lf-topbar-inner,
+  .lf-main {
+    width: min(100% - 28px, 1180px);
+  }
+
+  .lf-topbar-inner {
+    min-height: 58px;
+    gap: 10px;
+  }
+
+  .lf-brand-context,
+  .lf-brand-sep,
+  .lf-secure,
+  .lf-help {
+    display: none;
+  }
+
+  .lf-brand-name {
+    font-size: 19px;
+  }
+
+  .lf-back {
+    padding-right: 10px;
+  }
+
+  .lf-main {
+    padding-top: 24px;
+    padding-bottom: 96px;
+  }
+
+  .lf-intro {
+    margin-bottom: 22px;
+  }
+
+  .lf-intro h1 {
+    font-size: clamp(28px, 9vw, 36px);
+  }
+
+  .lf-intro p {
+    font-size: 14px;
+    max-width: 38ch;
+  }
+
+  .lf-form-card {
+    padding: 18px;
+    border-radius: 26px;
+  }
+
+  .lf-apple .listing-stepper-copy {
+    display: none;
+  }
+
+  .lf-apple .listing-stepper-button {
+    padding: 6px;
+    gap: 0;
+  }
+
+  .lf-apple .listing-stepper-connector {
+    margin: 0 2px;
+  }
+
+  .lf-apple .lf-fields-grid,
+  .lf-apple .lf-review-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lf-apple .lf-review-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+  }
+
+  .lf-apple .lf-review-media,
+  .lf-apple .lf-review-placeholder {
+    min-height: 190px;
+  }
+
+  .lf-apple .lf-review-copy {
+    padding: 8px 8px 10px;
+  }
+
+  .lf-apple .lf-fipe-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lf-apple .lf-photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lf-apple .lf-form-footer {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  /* No celular a ação principal vive na barra fixa; o rodapé fica só com Voltar. */
+  .lf-apple .lf-form-footer .tfp-btn-primary {
+    display: none;
+  }
+
+  .lf-apple .lf-form-footer > div:empty {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .lf-apple .lf-photo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lf-apple .lf-review-chips span:nth-child(3) {
+    display: none;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v3 — sistema preto, cinza e branco (referência: painel Carbi)
+   Fundo cinza claro, hero escuro com pílulas, stepper em pílula,
+   cards brancos/cinza com raio grande e botões pretos.
+   ═══════════════════════════════════════════════════════════════ */
+
+.lf-apple {
+  --lf-bg: #f4f4f6;
+  --lf-surface: #ffffff;
+  --lf-surface-soft: #f4f4f6;
+  --lf-ink: #18181b;
+  --lf-ink-2: #3f3f46;
+  --lf-muted: #71717a;
+  --lf-line: #e4e4e7;
+  --lf-line-strong: #d4d4d8;
+  --lf-accent: #18181b;
+  --lf-accent-strong: #27272a;
+  --lf-accent-ink: #ffffff;
+  --lf-danger: #b42318;
+  --lf-radius-xl: 32px;
+  --lf-radius-lg: 24px;
+  --lf-radius-md: 18px;
+  --lf-radius-sm: 16px;
+  --lf-shadow-card: none;
+  --lf-shadow-float: 0 1px 2px rgba(0, 0, 0, 0.04);
+  background: var(--lf-bg);
+  color: var(--lf-ink);
+}
+
+.lf-apple :focus-visible {
+  outline: 3px solid rgba(24, 24, 27, 0.25);
+}
+
+.lf-apple .lf-ambient {
+  background: #f4f4f6;
+}
+
+.lf-apple .lf-ambient::after {
+  display: none;
+}
+
+.lf-apple .lf-main {
+  padding-top: clamp(16px, 2.6vw, 28px);
+}
+
+/* Hero escuro */
+.lf-apple .lf-hero {
+  padding: clamp(22px, 3vw, 32px);
+  margin-bottom: 14px;
+  border-radius: 32px;
+  background: #18181b;
+  color: #ffffff;
+  box-shadow: 0 24px 60px -40px rgba(0, 0, 0, 0.5);
+}
+
+.lf-apple .lf-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.lf-apple .lf-hero-context {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+}
+
+.lf-apple .lf-hero h1 {
+  margin: 10px 0 0;
+  max-width: none;
+  color: #ffffff;
+  font-family: var(--lf-font);
+  font-size: clamp(34px, 4.6vw, 52px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+}
+
+.lf-apple .lf-hero-sub {
+  margin: 12px 0 0;
+  max-width: 52ch;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.lf-apple .lf-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.lf-apple .lf-hero-divider {
+  height: 1px;
+  margin: 22px 0 18px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.lf-apple .lf-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Pílulas */
+.lf-apple .lf-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--lf-font);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+.lf-apple .lf-pill:active {
+  transform: scale(0.97);
+}
+
+.lf-apple .lf-pill-white {
+  background: #ffffff;
+  color: #18181b;
+}
+
+.lf-apple .lf-pill-white:hover {
+  background: #f4f4f6;
+}
+
+.lf-apple .lf-pill-outline {
+  background: transparent;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.lf-apple .lf-pill-outline:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.lf-apple .lf-pill-static {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  cursor: default;
+}
+
+.lf-apple .lf-pill-static:active {
+  transform: none;
+}
+
+/* Stepper em pílula */
+.lf-apple .listing-stepper-pill {
+  margin: 0 0 14px;
+  padding: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 30px -26px rgba(0, 0, 0, 0.3);
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-row {
+  gap: 4px;
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-node {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-button {
+  width: 100%;
+  min-height: 44px;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: transparent;
+  color: #71717a;
+  transition: background-color 180ms ease, color 180ms ease, transform 120ms ease;
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-button:not(:disabled):hover {
+  background: #f4f4f6;
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-button:active {
+  transform: scale(0.98);
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-button {
+  position: relative;
+  isolation: isolate;
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-button.is-active,
+.lf-apple .listing-stepper-pill .listing-stepper-button.is-active:hover {
+  background: transparent;
+  color: #ffffff;
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: #18181b;
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-button.is-complete {
+  color: #18181b;
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-copy strong {
+  color: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-button.is-active .listing-stepper-copy strong,
+.lf-apple .listing-stepper-pill .listing-stepper-button.is-active.listing-stepper-button .listing-stepper-copy strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-button.is-complete .listing-stepper-copy strong {
+  color: #18181b;
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-connector {
+  display: none;
+}
+
+/* Card principal do formulário */
+.lf-apple .lf-form-card {
+  padding: clamp(22px, 3.2vw, 36px);
+  border: 0;
+  border-radius: 32px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.lf-apple .lf-form-card::before {
+  display: none;
+}
+
+.lf-apple .lf-card-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+  color: #71717a;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lf-apple .lf-step-head .tfp-section-title {
+  font-size: clamp(28px, 3.4vw, 38px);
+  letter-spacing: -0.04em;
+}
+
+/* Cards e tiles cinza */
+.lf-apple .fingen-flow-substep-card,
+.lf-apple .lf-card,
+.lf-apple .lf-fields-card {
+  border: 0;
+  border-radius: 24px;
+  background: #f4f4f6;
+  box-shadow: none;
+}
+
+.lf-apple .lf-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lf-apple .lf-tile-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #18181b;
+}
+
+.lf-apple .lf-card-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Campos */
+.lf-apple .fingen-flow-input,
+.lf-apple .listing-flow-input-field {
+  min-height: 54px;
+  border: 1px solid #e4e4e7;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #18181b;
+  box-shadow: none;
+}
+
+.lf-apple .fingen-flow-input::placeholder,
+.lf-apple .listing-flow-input-field::placeholder {
+  color: #a1a1aa;
+}
+
+.lf-apple .fingen-flow-input:hover,
+.lf-apple .listing-flow-input-field:hover {
+  border-color: #d4d4d8;
+  background: #ffffff;
+}
+
+.lf-apple .fingen-flow-input:focus,
+.lf-apple .listing-flow-input-field:focus {
+  border-color: #18181b;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(24, 24, 27, 0.08);
+}
+
+.lf-apple .listing-flow-field-label,
+.lf-apple .fingen-flow-field-label {
+  color: #3f3f46;
+}
+
+/* Botões */
+.lf-apple.listing-flow-app .tfp-btn-primary,
+.lf-apple.listing-flow-app .fingen-flow-btn-primary {
+  min-height: 52px;
+  border: 0;
+  border-radius: 999px;
+  background: #18181b;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.lf-apple.listing-flow-app .tfp-btn-primary:hover,
+.lf-apple.listing-flow-app .fingen-flow-btn-primary:hover {
+  background: #27272a;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.lf-apple.listing-flow-app .tfp-btn-primary.listing-next-step-button:not(.listing-final-submit-button),
+.lf-apple.listing-flow-app .tfp-btn-primary.listing-final-submit-button {
+  background: #18181b;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.lf-apple.listing-flow-app .tfp-btn-primary.listing-next-step-button:not(.listing-final-submit-button):hover,
+.lf-apple.listing-flow-app .tfp-btn-primary.listing-final-submit-button:hover {
+  background: #27272a;
+  color: #ffffff;
+}
+
+.lf-apple.listing-flow-app .tfp-btn-secondary {
+  min-height: 52px;
+  border: 1px solid #e4e4e7;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #18181b;
+  box-shadow: none;
+}
+
+.lf-apple.listing-flow-app .tfp-btn-secondary:hover {
+  background: #f4f4f6;
+  border-color: #d4d4d8;
+}
+
+.lf-apple .lf-form-footer {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f0f2;
+}
+
+/* Upload */
+.lf-apple .fingen-flow-upload-area {
+  border: 1.5px dashed #d4d4d8;
+  border-radius: 24px;
+  background: #ffffff;
+}
+
+.lf-apple .fingen-flow-upload-area:hover {
+  border-color: #18181b;
+  background: #ffffff;
+}
+
+.lf-apple .fingen-flow-upload-area.is-dragging {
+  border-color: #18181b;
+  background: #f4f4f6;
+}
+
+.lf-apple .fingen-flow-upload-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: #18181b;
+  color: #ffffff;
+}
+
+.lf-apple .fingen-flow-upload-icon svg {
+  color: #ffffff;
+}
+
+/* Fotos */
+.lf-apple .lf-photo-card {
+  border: 0;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.lf-apple .lf-photo-card img {
+  border-radius: 14px;
+}
+
+.lf-apple .lf-photo-card button {
+  border: 0;
+  background: #f4f4f6;
+  color: #3f3f46;
+}
+
+.lf-apple .lf-photo-card button:hover {
+  background: #e4e4e7;
+  color: #18181b;
+}
+
+/* FIPE em preto */
+.lf-apple .lf-fipe-card {
+  border-radius: 28px;
+  background: #18181b;
+  color: #ffffff;
+  box-shadow: 0 24px 54px -34px rgba(0, 0, 0, 0.55);
+}
+
+.lf-apple .lf-fipe-label {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.lf-apple .lf-fipe-status {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.lf-apple .lf-fipe-status.is-below,
+.lf-apple .lf-fipe-status.is-near {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.lf-apple .lf-fipe-status.is-above {
+  background: rgba(255, 159, 10, 0.2);
+  color: #ffd08a;
+}
+
+.lf-apple .lf-fipe-stat {
+  border: 0;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.lf-apple .lf-fipe-track-bar {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.lf-apple .lf-fipe-track-fill {
+  background: #ffffff;
+}
+
+.lf-apple .lf-fipe-empty {
+  border: 0;
+  background: #f4f4f6;
+}
+
+/* Revisão */
+.lf-apple .lf-review-hero {
+  border-radius: 28px;
+  background: #18181b;
+  box-shadow: 0 24px 54px -36px rgba(0, 0, 0, 0.55);
+}
+
+.lf-apple .lf-review-media {
+  border-radius: 20px;
+  background: #27272a;
+}
+
+.lf-apple .lf-review-chips span {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.lf-apple .lf-review-fipe strong {
+  color: #ffffff;
+}
+
+.lf-apple .lf-score-bar {
+  background: #e4e4e7;
+}
+
+.lf-apple .lf-score-bar > span {
+  background: #18181b;
+}
+
+.lf-apple .lf-security-note {
+  border-radius: 20px;
+  background: #ffffff;
+  color: #3f3f46;
+}
+
+.lf-apple .lf-security-note svg {
+  color: #18181b;
+}
+
+.lf-apple .lf-account-card {
+  background: #f4f4f6;
+}
+
+/* Plate */
+.lf-apple .plate-input > div:nth-child(2) {
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff;
+}
+
+.lf-apple .plate-input #listing-plate {
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.lf-apple .plate-input #listing-plate:focus {
+  border-color: #18181b;
+  box-shadow: 0 0 0 4px rgba(24, 24, 27, 0.08);
+}
+
+.lf-apple .plate-input > div:first-child > div:first-child {
+  background: #ffffff;
+}
+
+.lf-apple .plate-input > div:first-child svg {
+  color: #18181b;
+}
+
+.lf-apple .plate-input button[type="button"] {
+  border-radius: 999px;
+  background: #18181b;
+  color: #ffffff;
+}
+
+.lf-apple .plate-input button[type="button"]:hover {
+  background: #27272a;
+}
+
+.lf-apple .plate-input button[type="button"]:disabled {
+  background: #e4e4e7;
+  color: #a1a1aa;
+}
+
+/* Preview ao vivo */
+.lf-apple .lf-preview {
+  border: 0;
+  border-radius: 32px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.lf-apple .lf-preview-media {
+  background: #ececf0;
+}
+
+.lf-apple .lf-preview-chips span {
+  background: #f4f4f6;
+}
+
+.lf-apple .lf-rail-note {
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.lf-apple .lf-mobile-cta {
+  background: rgba(244, 244, 246, 0.9);
+}
+
+/* Bloco de placa: sem caixa externa; só um tile cinza para a consulta */
+.lf-apple .lf-plate-section {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.lf-apple .plate-input > div:first-child > div:first-child {
+  background: #f4f4f6;
+}
+
+.lf-apple .plate-input > div:nth-child(2) {
+  padding: 16px;
+  border: 0;
+  border-radius: 24px;
+  background: #f4f4f6;
+}
+
+.lf-apple .plate-input .bg-amber-50 {
+  border: 0;
+  background: #ffffff;
+}
+
+.lf-apple .plate-input #listing-plate {
+  border: 1px solid #e4e4e7;
+  background: #ffffff;
+}
+
+/* Responsivo v3 */
+@media (max-width: 720px) {
+  .lf-apple .lf-main {
+    padding-top: 14px;
+    padding-bottom: 110px;
+  }
+
+  .lf-apple .lf-hero {
+    padding: 22px;
+    border-radius: 28px;
+  }
+
+  .lf-apple .lf-hero-top {
+    flex-direction: column;
+  }
+
+  .lf-apple .lf-hero-actions {
+    justify-content: flex-start;
+  }
+
+  .lf-apple .lf-hero h1 {
+    font-size: 34px;
+  }
+
+  .lf-apple .lf-form-card {
+    padding: 18px;
+    border-radius: 28px;
+  }
+
+  .lf-apple .listing-stepper-pill .listing-stepper-button {
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .lf-apple .listing-stepper-pill .listing-stepper-copy {
+    display: none;
+  }
+
+  .lf-apple .listing-stepper-pill .listing-stepper-button.is-active .listing-stepper-copy {
+    display: grid;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   v4 — refinamento (apple-design)
+   Tracking por tamanho, leading inverso ao corpo, pressionar
+   com resposta imediata e fallback para transparência reduzida.
+   ═══════════════════════════════════════════════════════════════ */
+
+.lf-apple {
+  font-optical-sizing: auto;
+}
+
+/* Títulos grandes: tracking negativo; textos pequenos: tracking positivo */
+.lf-apple .lf-hero h1 {
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+}
+
+.lf-apple .lf-step-head .tfp-section-title {
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.lf-apple .lf-card-title {
+  letter-spacing: -0.012em;
+}
+
+.lf-apple .lf-card-caption,
+.lf-apple .lf-review-eyebrow,
+.lf-apple .lf-preview-eyebrow,
+.lf-apple .lf-spec-item span,
+.lf-apple .lf-hero-context {
+  letter-spacing: 0.02em;
+}
+
+.lf-apple .lf-hero-sub,
+.lf-apple .lf-step-head .tfp-section-sub,
+.lf-apple .lf-score-label,
+.lf-apple .lf-description {
+  line-height: 1.55;
+}
+
+.lf-apple .listing-flow-field-label,
+.lf-apple .fingen-flow-field-label {
+  letter-spacing: 0.005em;
+}
+
+/* Pressionar: resposta no pointer-down, sem esperar o clique */
+.lf-apple .listing-stepper-pill .listing-stepper-button:active,
+.lf-apple .fingen-flow-upload-area:active,
+.lf-apple .lf-photo-card button:active,
+.lf-apple .lf-pill:active {
+  transform: scale(0.97);
+}
+
+/* Transparência reduzida: superfícies translúcidas viram sólidas */
+@media (prefers-reduced-transparency: reduce) {
+  .lf-apple .lf-mobile-cta,
+  .lf-apple .lf-rail-note,
+  .lf-apple .lf-intro-chips span {
+    background: #f4f4f6;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ── Movimento reduzido ────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .lf-apple *,
+  .lf-apple *::before,
+  .lf-apple *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .lf-apple .fingen-flow-btn-primary:active,
+  .lf-apple .tfp-btn-primary:active,
+  .lf-apple .tfp-btn-secondary:active,
+  .lf-apple .lf-photo-card:hover,
+  .lf-apple .lf-back:active {
+    transform: none;
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   Sistema editorial da home aplicado ao fluxo de anúncio
+   ═══════════════════════════════════════════════════════════════ */
+
+.lf-apple {
+  --lf-bg: #ffffff;
+  --lf-surface: #ffffff;
+  --lf-surface-soft: #f9f9f9;
+  --lf-ink: #111110;
+  --lf-ink-2: #3f3f3c;
+  --lf-muted: #6b6b68;
+  --lf-line: rgba(17, 17, 16, 0.09);
+  --lf-line-strong: rgba(17, 17, 16, 0.18);
+  --lf-accent: #111110;
+  --lf-accent-strong: #000000;
+  --lf-accent-ink: #ffffff;
+  --lf-iris: #111110;
+  --lf-lavender: #f2f2ef;
+  --lf-mint: #111110;
+  --lf-coral: #111110;
+  --lf-danger: #b42318;
+  --lf-radius-xl: 22px;
+  --lf-radius-lg: 18px;
+  --lf-radius-md: 14px;
+  --lf-radius-sm: 10px;
+  --lf-font: var(--font-sans), system-ui, sans-serif;
+  --lf-shadow-card: 0 1px 0 rgba(17, 17, 16, 0.04), 0 24px 70px -52px rgba(17, 17, 16, 0.35);
+  --lf-shadow-float: 0 2px 8px rgba(17, 17, 16, 0.04), 0 18px 40px -30px rgba(17, 17, 16, 0.3);
+  background: #ffffff;
+  color: var(--lf-ink);
+  font-family: var(--lf-font);
+}
+
+.lf-ambient {
+  background: #ffffff;
+}
+
+.lf-ambient::after {
+  opacity: 0.02;
+}
+
+.lf-topbar {
+  border-bottom: 1px solid var(--lf-line);
+  background: rgba(255, 255, 255, 0.86);
+}
+
+.lf-topbar-inner {
+  width: min(100% - 48px, 1400px);
+}
+
+.lf-back {
+  border: 0;
+  border-bottom: 1px solid var(--lf-line-strong);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--lf-font);
+  font-weight: 400;
+}
+
+.lf-back:hover {
+  border-color: var(--lf-ink);
+  background: transparent;
+}
+
+.lf-back-icon {
+  background: #f2f2ef;
+}
+
+.lf-brand-mark {
+  border-radius: 0;
+  background: transparent;
+  color: var(--lf-ink);
+  box-shadow: none;
+  font-family: var(--lf-font);
+}
+
+.lf-brand-name {
+  font-family: var(--lf-font);
+  font-weight: 400;
+}
+
+.lf-apple :focus-visible {
+  outline: 3px solid #111110;
+  outline-offset: 3px;
+}
+
+/* Home editorial — hero claro e formulário em bloco suave */
+.lf-apple .lf-hero {
+  padding: clamp(28px, 4vw, 48px) 0;
+  margin-bottom: 24px;
+  border: 0;
+  border-bottom: 1px solid var(--lf-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--lf-ink);
+  box-shadow: none;
+}
+
+.lf-apple .lf-hero-context {
+  color: var(--lf-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple .lf-hero h1 {
+  margin: 10px 0 0;
+  color: var(--lf-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(2.8rem, 5vw, 5.2rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.lf-apple .lf-hero-sub {
+  max-width: 52ch;
+  color: var(--lf-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.lf-apple .lf-hero-divider {
+  background: var(--lf-line);
+}
+
+.lf-apple .lf-hero-actions .lf-pill {
+  min-height: 0;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--lf-line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--lf-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.lf-apple .lf-hero-actions .lf-pill:hover {
+  border-color: var(--lf-ink);
+  background: transparent;
+}
+
+.lf-apple .lf-hero-chips .lf-pill {
+  min-height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: #f2f2ef;
+  color: #6b6b68;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple .lf-form-card {
+  border: 0;
+  border-radius: 0;
+  background: #f9f9f9;
+  box-shadow: none;
+}
+
+.lf-apple .lf-form-card::before {
+  display: none;
+}
+
+.lf-apple .lf-step-head .tfp-section-title {
+  color: var(--lf-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.lf-apple .lf-step-head .tfp-section-sub {
+  color: var(--lf-muted);
+}
+
+.lf-apple .listing-stepper-pill {
+  padding: 0 0 12px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 1px solid var(--lf-line);
+}
+
+.lf-apple .listing-stepper-pill .listing-stepper-button {
+  border-radius: 999px;
+}
+
+.lf-apple .lf-card-caption {
+  color: var(--lf-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.lf-apple .lf-preview-eyebrow,
+.lf-apple .lf-review-eyebrow {
+  color: var(--lf-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+/* Contraste dos chips estáticos do hero */
+.lf-apple .lf-hero-chips .lf-pill {
+  border: 1px solid rgba(17, 17, 16, 0.16);
+  background: #ffffff;
+  color: #3f3f3c;
+  font-size: 0.6875rem;
+}
+
+.lf-apple .lf-hero-chips .lf-pill svg {
+  color: #111110;
+}
+
+
+/* Contraste do conteúdo do formulário */
+.lf-apple .lf-form-card .lf-card-caption {
+  color: #3f3f3c;
+}
+
+.lf-apple .lf-form-card .lf-step-head .tfp-section-sub {
+  color: #3f3f3c;
+}
+
+.lf-apple .lf-form-card .fingen-flow-substep-card {
+  color: #111110;
+}

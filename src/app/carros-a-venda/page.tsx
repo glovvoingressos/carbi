@@ -4,6 +4,8 @@ import MarketplaceClient from '@/components/marketplace/MarketplaceClient'
 import { fetchPublicListingsPage, ListingSort, getFilterOptions } from '@/lib/marketplace-server'
 import { BreadcrumbSchema } from '@/components/seo/JSONLD'
 import { FAQSection } from '@/components/seo/SEOContentSection'
+import { heroFont } from '@/components/home/home-font'
+import './marketplace.css'
 
 export async function generateMetadata({
   searchParams,
@@ -17,35 +19,55 @@ export async function generateMetadata({
     transmission?: string | string[]
     color?: string | string[]
     body_type?: string | string[]
+    model?: string | string[]
+    optional?: string | string[]
+    city?: string | string[]
+    state?: string
+    truck_type?: string | string[]
+    truck_body_type?: string | string[]
+    axles?: string | string[]
     price_min?: string
     price_max?: string
     year_min?: string
     year_max?: string
     mileage_min?: string
     mileage_max?: string
+    load_capacity_min?: string
+    load_capacity_max?: string
   }>
 }): Promise<Metadata> {
   const sp = await searchParams
   const query = (sp.q || '').trim()
-  const hasFilters = Boolean(
-    query ||
-    sp.ordem ||
-    sp.pagina ||
-    sp.brand ||
-    sp.fuel ||
-    sp.transmission ||
-    sp.color ||
-    sp.body_type ||
-    sp.price_min ||
-    sp.price_max ||
-    sp.year_min ||
-    sp.year_max ||
-    sp.mileage_min ||
+  const hasValue = (value?: string | string[]) =>
+    Array.isArray(value) ? value.some((item) => item.trim().length > 0) : Boolean(value?.trim())
+  const hasFilters = [
+    sp.q,
+    sp.ordem,
+    sp.pagina,
+    sp.brand,
+    sp.model,
+    sp.fuel,
+    sp.transmission,
+    sp.color,
+    sp.body_type,
+    sp.optional,
+    sp.city,
+    sp.state,
+    sp.truck_type,
+    sp.truck_body_type,
+    sp.axles,
+    sp.price_min,
+    sp.price_max,
+    sp.year_min,
+    sp.year_max,
+    sp.mileage_min,
     sp.mileage_max,
-  )
+    sp.load_capacity_min,
+    sp.load_capacity_max,
+  ].some(hasValue)
   return {
     title: query ? `Carros à venda: ${query}` : 'Carros à venda, seminovos e usados',
-    description: 'Encontre carros à venda, seminovos e usados com preços reais, comparação FIPE e chat interno seguro na Carbi.',
+    description: 'Encontre carros usados e seminovos com preço anunciado, comparação FIPE quando disponível e chat interno na Carbi.',
     keywords: ['carros à venda', 'seminovos à venda', 'carros usados', 'comprar carro', 'carro seminovo', 'anunciar carro grátis'],
     alternates: { canonical: '/carros-a-venda' },
     robots: hasFilters
@@ -53,7 +75,7 @@ export async function generateMetadata({
       : { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },
     openGraph: {
       title: 'Carros à venda, seminovos e usados',
-      description: 'Encontre carros à venda, seminovos e usados com preços reais, comparação FIPE e chat interno seguro na Carbi.',
+      description: 'Encontre carros usados e seminovos com preço anunciado, comparação FIPE quando disponível e chat interno na Carbi.',
       type: 'website',
       url: '/carros-a-venda',
     },
@@ -63,15 +85,24 @@ export async function generateMetadata({
 export default async function CarrosAVendaPage({
   searchParams,
 }: {
-  searchParams: Promise<{ 
-    q?: string; 
-    ordem?: ListingSort; 
+  searchParams: Promise<{
+    q?: string;
+    ordem?: ListingSort;
     pagina?: string;
     brand?: string | string[];
+    model?: string | string[];
     fuel?: string | string[];
     transmission?: string | string[];
     color?: string | string[];
     body_type?: string | string[];
+    optional?: string | string[];
+    city?: string | string[];
+    state?: string;
+    truck_type?: string | string[];
+    truck_body_type?: string | string[];
+    axles?: string | string[];
+    load_capacity_min?: string;
+    load_capacity_max?: string;
     price_min?: string;
     price_max?: string;
     year_min?: string;
@@ -84,21 +115,43 @@ export default async function CarrosAVendaPage({
   const query = (sp.q || '').trim()
   const sort = (sp.ordem || 'recent') as ListingSort
   const page = Math.max(Number(sp.pagina || '1') || 1, 1)
+  // Converte `string | string[]` de searchParams nos tipos do input. Lista
+  // vazia vira `undefined`: `.in(col, [])` casaria com nada.
+  const numberList = (value?: string | string[]) => {
+    const list = (Array.isArray(value) ? value : value ? [value] : [])
+      .map(Number)
+      .filter((entry) => Number.isFinite(entry))
+    return list.length > 0 ? list : undefined
+  }
+  const numberValue = (value?: string) => (value ? Number(value) : undefined)
 
   const [result, filterOptions] = await Promise.all([
     fetchPublicListingsPage({
       q: query || undefined,
       brand: sp.brand,
+      model: sp.model,
       fuel: sp.fuel,
       transmission: sp.transmission,
       color: sp.color,
       bodyType: sp.body_type,
-      priceMin: sp.price_min ? Number(sp.price_min) : undefined,
-      priceMax: sp.price_max ? Number(sp.price_max) : undefined,
-      yearMin: sp.year_min ? Number(sp.year_min) : undefined,
-      yearMax: sp.year_max ? Number(sp.year_max) : undefined,
-      mileageMin: sp.mileage_min ? Number(sp.mileage_min) : undefined,
-      mileageMax: sp.mileage_max ? Number(sp.mileage_max) : undefined,
+      city: sp.city,
+      state: sp.state,
+      optionalItems: sp.optional
+        ? Array.isArray(sp.optional)
+          ? sp.optional
+          : [sp.optional]
+        : undefined,
+      truckType: sp.truck_type,
+      truckBodyType: sp.truck_body_type,
+      axles: numberList(sp.axles),
+      loadCapacityMin: numberValue(sp.load_capacity_min),
+      loadCapacityMax: numberValue(sp.load_capacity_max),
+      priceMin: numberValue(sp.price_min),
+      priceMax: numberValue(sp.price_max),
+      yearMin: numberValue(sp.year_min),
+      yearMax: numberValue(sp.year_max),
+      mileageMin: numberValue(sp.mileage_min),
+      mileageMax: numberValue(sp.mileage_max),
       sort,
       page,
       pageSize: 24,
@@ -110,7 +163,7 @@ export default async function CarrosAVendaPage({
   const totalPages = Math.max(1, Math.ceil(result.total / result.pageSize))
 
   return (
-    <div className="cbi-page">
+    <div className={`cbi-page ${heroFont.variable}`}>
       <main className="cbi-main">
         <BreadcrumbSchema items={[
           { name: 'Home', url: '/' },
@@ -119,7 +172,7 @@ export default async function CarrosAVendaPage({
 
         {/* Minimalist Hero */}
         <section className="cbi-hero">
-          <div className="cbi-hero-eyebrow">Marketplace</div>
+          <p className="cbi-hero-eyebrow">carros à venda — {result.total} anúncios</p>
           <h1 className="cbi-hero-title">
             {query ? (
               <>Resultados para <em>&ldquo;{query}&rdquo;</em></>
@@ -128,7 +181,7 @@ export default async function CarrosAVendaPage({
             )}
           </h1>
           <p className="cbi-hero-sub">
-            {result.total} anúncios ativos na plataforma. Compare com a Tabela FIPE e negocie com segurança.
+            {result.total} anúncios ativos na plataforma. O preço mostrado é o valor pedido pelo vendedor; a referência FIPE aparece quando há correspondência disponível.
           </p>
         </section>
 
@@ -147,7 +200,7 @@ export default async function CarrosAVendaPage({
             items={[
               { q: 'Como comprar um carro com segurança na Carbi?', a: 'Sempre utilize nosso chat interno para negociação, verifique as fotos detalhadas e agende visitas em locais públicos e movimentados.' },
               { q: 'Os preços dos carros são negociáveis?', a: 'Sim, a Carbi facilita a conexão direta entre comprador e vendedor, permitindo que vocês cheguem ao melhor valor sem taxas de corretagem.' },
-              { q: 'Como saber se o carro está com preço justo?', a: 'Cada anúncio exibe uma comparação automática com a Tabela FIPE do mês vigente, indicando se o valor está abaixo, na média ou acima do mercado.' }
+              { q: 'Como saber se o preço pedido está próximo da FIPE?', a: 'A comparação aparece quando ano e versão do anúncio correspondem a uma referência disponível. Confira o mês indicado; a FIPE é uma referência, não o preço final de venda.' }
             ]}
           />
         </section>

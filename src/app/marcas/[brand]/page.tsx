@@ -68,7 +68,7 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
     const displayBrand = brandModels[0]?.representative.brand || brandSlug.replace(/-/g, ' ')
 
     return (
-      <div className="fingen-shell">
+      <div className="fingen-shell ec-page">
         <div className="fingen-shell-content" style={{ paddingTop: '40px' }}>
           <h1 className="text-balance">Carros {displayBrand} à venda</h1>
           <p style={{ fontSize: '15px', color: 'var(--color-text-secondary)', lineHeight: 1.7, marginBottom: '24px' }}>
@@ -104,7 +104,7 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
   }
 
   return (
-    <div className="fingen-shell">
+    <div className="fingen-shell ec-page">
       <div className="fingen-shell-content">
         <BreadcrumbSchema items={[
           { name: 'Home', url: '/' },

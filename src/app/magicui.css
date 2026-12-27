@@ -1,0 +1,66 @@
+@property --shiny-position {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.magic-shiny-text {
+  display: inline;
+  color: inherit;
+  background-image: linear-gradient(90deg, transparent 0%, rgba(17, 17, 16, 0.72) 50%, transparent 100%);
+  background-size: var(--shiny-width, 120px) 100%;
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: magic-shiny 3.4s cubic-bezier(0.6, 0.6, 0, 1) infinite;
+}
+
+@keyframes magic-shiny {
+  0% { background-position: 0 0; }
+  100% { background-position: var(--shiny-width, 120px) 0; }
+}
+
+.magic-border-beam {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: var(--beam-width, 1px);
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.magic-border-beam::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(220%, var(--beam-size, 70px));
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 70%,
+    var(--beam-from, #111110) 80%,
+    var(--beam-to, #6b6b68) 86%,
+    transparent 94%
+  );
+  content: "";
+  transform: translate(-50%, -50%);
+  animation: magic-beam-spin var(--beam-duration, 8s) linear infinite;
+  animation-delay: var(--beam-delay, 0s);
+}
+
+@keyframes magic-beam-spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magic-shiny-text,
+  .magic-border-beam::before {
+    animation: none;
+  }
+}

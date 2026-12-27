@@ -1,40 +1,51 @@
-import { fetchPublicSitemapListingsPage, type PublicSitemapListing } from '@/lib/marketplace-server'
+import {
+  fetchPublicSitemapListingsPage,
+  type PublicSitemapListing,
+} from '@/lib/marketplace-server'
 
-const SITEMAP_PAGE_SIZE = 48
-const MAX_PARALLEL_PAGES = 4
+type SitemapListingCollections = {
+  cars: PublicSitemapListing[]
+  trucks: PublicSitemapListing[]
+}
 
-async function getListingsOfType(vehicleType: 'car' | 'truck', includeImages: boolean): Promise<PublicSitemapListing[]> {
-  const firstPage = await fetchPublicSitemapListingsPage(vehicleType, 1, SITEMAP_PAGE_SIZE, includeImages)
-  const pages = Math.ceil(firstPage.total / firstPage.pageSize)
-  const results = [...firstPage.items]
+async function getAllPublicSitemapListingsForType(
+  vehicleType: 'car' | 'truck',
+  includeImages: boolean,
+): Promise<PublicSitemapListing[]> {
+  const firstPage = await fetchPublicSitemapListingsPage({ vehicleType, page: 1, includeImages })
+  const totalPages = Math.ceil(firstPage.total / firstPage.pageSize)
+  if (totalPages <= 1) return firstPage.items
 
-  for (let first = 2; first <= pages; first += MAX_PARALLEL_PAGES) {
-    const pageNumbers = Array.from(
-      { length: Math.min(MAX_PARALLEL_PAGES, pages - first + 1) },
-      (_, index) => first + index,
-    )
-    const pageResults = await Promise.all(
-      pageNumbers.map((page) => fetchPublicSitemapListingsPage(vehicleType, page, SITEMAP_PAGE_SIZE, includeImages)),
-    )
-    for (const result of pageResults) results.push(...result.items)
-  }
+  const remainingPages = await Promise.all(
+    Array.from({ length: totalPages - 1 }, (_, index) =>
+      fetchPublicSitemapListingsPage({
+        vehicleType,
+        page: index + 2,
+        includeImages,
+      }),
+    ),
+  )
 
+  return [firstPage, ...remainingPages].flatMap((page) => page.items)
+}
+
+function dedupeBySlug(listings: PublicSitemapListing[]): PublicSitemapListing[] {
   const seen = new Set<string>()
-  return results.filter((listing) => {
+  return listings.filter((listing) => {
     if (!listing.slug || seen.has(listing.slug)) return false
     seen.add(listing.slug)
     return true
   })
 }
 
-export async function getAllPublicSitemapListings(includeImages = false) {
+export async function getAllPublicSitemapListings(includeImages = false): Promise<SitemapListingCollections> {
   const [carsResult, trucksResult] = await Promise.allSettled([
-    getListingsOfType('car', includeImages),
-    getListingsOfType('truck', includeImages),
+    getAllPublicSitemapListingsForType('car', includeImages),
+    getAllPublicSitemapListingsForType('truck', includeImages),
   ])
 
-  // A sitemap must never break the build (e.g. when the anon role lacks
-  // SELECT on vehicle_listings): degrade to the routes we already know.
+  // A sitemap must never break the build (e.g. when the listings query is
+  // unavailable): degrade to the routes we already know.
   if (carsResult.status === 'rejected') {
     console.warn('getAllPublicSitemapListings: car listings unavailable, continuing with empty list:', carsResult.reason)
   }
@@ -43,7 +54,7 @@ export async function getAllPublicSitemapListings(includeImages = false) {
   }
 
   return {
-    cars: carsResult.status === 'fulfilled' ? carsResult.value : [],
-    trucks: trucksResult.status === 'fulfilled' ? trucksResult.value : [],
+    cars: dedupeBySlug(carsResult.status === 'fulfilled' ? carsResult.value : []),
+    trucks: dedupeBySlug(trucksResult.status === 'fulfilled' ? trucksResult.value : []),
   }
 }

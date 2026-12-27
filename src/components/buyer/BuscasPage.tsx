@@ -56,12 +56,12 @@ export default function BuscasPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8">
+    <div className="account-editorial mx-auto w-full max-w-5xl px-4 py-8">
       <div className="mb-8">
-        <span className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#1A1A1A] px-3 py-1.5 text-xs font-bold tracking-widest text-[#D4F576]">
+        <span className="mb-2 inline-flex items-center gap-2 rounded-none bg-[#111110] px-3 py-1.5 text-xs font-normal tracking-wide text-white">
           <BellRing size={13} /> PROCURE MEU CARRO
         </span>
-        <h1 className="text-2xl font-extrabold text-[#1A1A1A]">Minhas buscas</h1>
+        <h1 className="text-[14px] md:text-[15px] font-extrabold text-[#1A1A1A]">Minhas buscas</h1>
         <p className="mt-1 text-sm text-[#3A3A3A]">Acompanhe o que você está procurando e as oportunidades que encontramos.</p>
       </div>
 
@@ -94,13 +94,13 @@ export default function BuscasPage() {
                     <h2 className="buyer-summary-title">{s.original_query}</h2>
                     <p className="buyer-summary-sub">
                       {s.status === 'active' ? 'Ativa' : s.status} · {matches.length} oportunidade{matches.length === 1 ? '' : 's'}
-                      {unread > 0 && <span className="ml-2 rounded-full bg-[#D4F576] px-2 py-0.5 text-[11px] font-bold text-[#1A1A1A]">{unread} nova{unread === 1 ? '' : 's'}</span>}
+                      {unread > 0 && <span className="ml-2 rounded-full bg-[#111110] px-2 py-0.5 text-[11px] font-normal text-white">{unread} nova{unread === 1 ? '' : 's'}</span>}
                     </p>
                   </div>
                 </div>
 
                 {matches.length === 0 ? (
-                  <p className="rounded-xl bg-[#F5F5F5] px-4 py-3 text-sm text-[#3A3A3A]">
+                  <p className="rounded-none bg-[#F2F2EF] px-4 py-3 text-sm text-[#3A3A3A]">
                     {PROMISE_COPY}
                   </p>
                 ) : (
@@ -109,9 +109,9 @@ export default function BuscasPage() {
                       const l = m.listing
                       if (!l) return null
                       return (
-                        <article key={m.id} className="rounded-xl border border-[#1A1A1A]/8 bg-white p-4">
+                        <article key={m.id} className="rounded-none border border-[#E9E9E4] bg-[#F9F9F9] p-4">
                           <div className="mb-3 flex gap-3">
-                            <div className="h-20 w-28 shrink-0 overflow-hidden rounded-lg bg-[#EDEBE6]">
+                            <div className="h-20 w-28 shrink-0 overflow-hidden rounded-none bg-[#F2F2EF]">
                               {l.image ? (
                                 <MarketplaceListingImage
                                   brand={l.brand}
@@ -120,6 +120,7 @@ export default function BuscasPage() {
                                   imageUrls={[l.image]}
                                   alt={`${l.brand} ${l.model} ${l.year_model}`}
                                   className="h-full w-full object-cover"
+                                  width={320}
                                 />
                               ) : (
                                 <div className="flex h-full w-full items-center justify-center text-[#857C6B]"><Car size={24} strokeWidth={1.25} /></div>

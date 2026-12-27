@@ -50,7 +50,7 @@ const SECTIONS = [
 
 export default function PrivacidadePage() {
   return (
-    <main className="cb-page">
+    <main className="cb-page ec-page">
       <section className="cb-section-pad">
         <div className="cb-wrap cb-legal-wrap">
           <p className="cb-eyebrow">Política de Privacidade</p>

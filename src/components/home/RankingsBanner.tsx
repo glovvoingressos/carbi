@@ -1,134 +1,117 @@
 import Link from 'next/link'
+import Image from 'next/image'
+import { ArrowRight, ChevronDown, ChevronUp, Minus } from 'lucide-react'
 import { getMonthlyRankings } from '@/lib/rankings-data'
-import { formatBRL } from '@/data/cars'
-import { ArrowRight, TrendingUp, ChevronUp, ChevronDown } from 'lucide-react'
+import { heroFont } from './home-font'
+import { getSeptemberFirstHalfShare } from '@/data/rankings-september-2026'
+import './rankings-banner.css'
 
-type Tab = 'novos' | 'seminovos'
+const RANKING_PERIOD = 'setembro-2026'
+const MONTH_LABEL = 'Setembro / 2026 · 1ª quinzena'
 
-function avatarColor(position: number): string {
-  const palette = [
-    'rgba(217, 248, 95, 0.55)',
-    'rgba(167, 139, 250, 0.55)',
-    'rgba(252, 211, 77, 0.55)',
-    'rgba(110, 231, 183, 0.55)',
-    'rgba(244, 114, 182, 0.55)',
-    'rgba(96, 165, 250, 0.55)',
-    'rgba(251, 146, 60, 0.55)',
-    'rgba(148, 163, 184, 0.55)',
-    'rgba(196, 181, 253, 0.55)',
-    'rgba(253, 164, 175, 0.55)',
-  ]
-  return palette[(position - 1) % palette.length]
-}
-
-function avatarInkColor(position: number): string {
-  const palette = ['#3F4A00', '#3B1F70', '#5A3D00', '#0F4A30', '#7A1F4A', '#1A3A6B', '#6B2E0F', '#1F2937', '#2E1B5C', '#6B1F2E']
-  return palette[(position - 1) % palette.length]
+function trendInfo(moved: number) {
+  if (moved > 0) {
+    return { tone: 'up', label: `Subiu ${moved} ${moved === 1 ? 'posição' : 'posições'}`, text: `+${moved}`, Icon: ChevronUp }
+  }
+  if (moved < 0) {
+    const abs = Math.abs(moved)
+    return { tone: 'down', label: `Caiu ${abs} ${abs === 1 ? 'posição' : 'posições'}`, text: `${moved}`, Icon: ChevronDown }
+  }
+  return { tone: 'flat', label: 'Manteve a posição', text: '0', Icon: Minus }
 }
 
 export default async function RankingsBanner() {
-  const [topNew, topUsed] = await Promise.all([
-    getMonthlyRankings('julho-2026', 'new'),
-    getMonthlyRankings('julho-2026', 'used'),
-  ])
-
+  const topNew = await getMonthlyRankings(RANKING_PERIOD, 'new')
   const top10 = topNew.slice(0, 10)
-  const totalUnits = top10.reduce((sum, c) => sum + c.unitsSold, 0)
-  const monthLabel = 'Julho / 2026'
+  const totalUnits = top10.reduce((sum, car) => sum + car.unitsSold, 0)
 
   return (
-    <section className="cb-section-pad pt-0">
-      <div className="cb-wrap">
-        <div className="cb-top10-card">
-          <div className="cb-top10-head">
-            <div>
-              <p className="cb-top10-eyebrow">Top 10 mais vendidos · {monthLabel}</p>
-              <h2 className="cb-top10-title">
-                Os carros mais vendidos do Brasil
-              </h2>
-              <p className="cb-top10-lead">
-                Ranking oficial de emplacamentos 0km. Atualizado com dados FIPE verificados.
-              </p>
-            </div>
-
-            <div className="cb-top10-meta">
-              <div className="cb-top10-meta-stat">
-                <strong>{totalUnits.toLocaleString('pt-BR')}</strong>
-                <span>unidades vendidas</span>
-              </div>
-              <div className="cb-top10-meta-stat">
-                <strong>{top10.length}</strong>
-                <span>modelos no ranking</span>
-              </div>
-            </div>
+    <section className={`rk ${heroFont.variable}`} aria-labelledby="rk-title">
+      <div className="rk-wrap">
+        <article className="rk-card">
+          <div className="rk-media">
+            <Image
+              src="/assets/cars/fiat-strada-ultra-10-turbo-cvt-2026.png"
+              alt="Fiat Strada, destaque do ranking de setembro de 2026"
+              fill
+              sizes="(max-width: 767px) 100vw, (max-width: 1023px) 90vw, 960px"
+            />
           </div>
 
-          <div className="cb-top10-tabs" role="tablist" aria-label="Tipo de mercado">
-            <button className="cb-top10-tab is-active" type="button" role="tab" aria-selected="true">
+          <header className="rk-head">
+            <p className="rk-eyebrow">Top 10 mais emplacados · {MONTH_LABEL}</p>
+            <h2 id="rk-title" className="rk-title">Os carros mais emplacados do Brasil</h2>
+            <p className="rk-lead">
+              Emplacamentos de carros 0 km. Dados parciais da primeira quinzena de setembro de 2026.
+            </p>
+            <dl className="rk-stats">
+              <div className="rk-stat">
+                <dt>Soma dos 10 modelos</dt>
+                <dd>{totalUnits.toLocaleString('pt-BR')}</dd>
+              </div>
+              <div className="rk-stat">
+                <dt>Modelos no ranking</dt>
+                <dd>{top10.length}</dd>
+              </div>
+            </dl>
+          </header>
+
+          <nav className="rk-tabs" aria-label="Outros rankings">
+            <a href="#ranking-mais-vendidos" className="rk-tab" aria-current="page">
               Mais vendidos
-              <span className="cb-top10-tab-bar" aria-hidden="true" />
-            </button>
-            <Link href="/carros-mais-vendidos-brasil" className="cb-top10-tab" role="tab">
-              Ver top 100
+            </a>
+              <Link href="/carros-mais-vendidos-brasil/setembro-2026" className="rk-tab">
+              Top 10
             </Link>
-            <Link href="/rankings" className="cb-top10-tab" role="tab">
-              Por estado
+            <Link href="/rankings" className="rk-tab">
+              Comparativos
             </Link>
-          </div>
+          </nav>
 
-          <ol className="cb-top10-list">
+          <ol id="ranking-mais-vendidos" className="rk-list">
             {top10.map((car) => {
               const moved = car.previousPosition != null ? car.previousPosition - car.position : 0
+              const trend = trendInfo(moved)
+              const TrendIcon = trend.Icon
               return (
-                <li key={car.slug} className="cb-top10-row">
-                  <span
-                    className="cb-top10-avatar"
-                    aria-hidden="true"
-                    style={{
-                      background: avatarColor(car.position),
-                      color: avatarInkColor(car.position),
-                    }}
-                  >
-                    #{car.position}
+                <li key={car.slug} className="rk-row">
+                  <span className="rk-pos">
+                    <span className="sr-only">Posição </span>
+                    {car.position}
                   </span>
-                  <div className="cb-top10-row-body">
-                    <div className="cb-top10-row-top">
-                      <strong className="cb-top10-row-name">
-                        {car.brand} {car.model}
-                      </strong>
-                      <span className="cb-top10-row-cat">{car.category}</span>
+
+                  <div className="rk-main">
+                    <div className="rk-line">
+                      <p className="rk-name">
+                        <span className="rk-brand">{car.brand}</span> {car.model}
+                      </p>
+                      {moved !== 0 ? (
+                        <p className={`rk-trend rk-trend-${trend.tone}`}>
+                          <span className="sr-only">{trend.label}</span>
+                          <TrendIcon size={13} aria-hidden="true" />
+                          <span aria-hidden="true">{trend.text}</span>
+                        </p>
+                      ) : null}
                     </div>
-                    <div className="cb-top10-row-meta">
-                      <span className="cb-top10-row-units">
-                        <strong>{car.unitsSold.toLocaleString('pt-BR')}</strong> un
-                      </span>
-                      <span className="cb-top10-row-dot" aria-hidden="true" />
-                      <span className="cb-top10-row-share">{car.marketSharePercentage.toFixed(1)}% share</span>
-                      <span className="cb-top10-row-dot" aria-hidden="true" />
-                      <span className="cb-top10-row-price">a partir de {formatBRL(car.startingPriceBrl)}</span>
-                    </div>
-                  </div>
-                  <div className={`cb-top10-trend ${moved > 0 ? 'is-up' : moved < 0 ? 'is-down' : 'is-flat'}`} aria-label={
-                    moved > 0 ? `Subiu ${moved} posições` : moved < 0 ? `Caiu ${Math.abs(moved)} posições` : 'Manteve posição'
-                  }>
-                    {moved > 0 ? <ChevronUp size={14} /> : moved < 0 ? <ChevronDown size={14} /> : <span aria-hidden="true">—</span>}
-                    <span>{moved > 0 ? `+${moved}` : moved < 0 ? moved : '0'}</span>
+                    <p className="rk-cat">{car.category}</p>
+                    <p className="rk-meta">
+                      <span><strong>{car.unitsSold.toLocaleString('pt-BR')}</strong> un.</span>
+                      <span aria-label={`${getSeptemberFirstHalfShare(car.unitsSold).toFixed(1).replace('.', ',')}% de participação estimada pela Carbi`}>{getSeptemberFirstHalfShare(car.unitsSold).toFixed(1).replace('.', ',')}% est.</span>
+                    </p>
                   </div>
                 </li>
               )
             })}
           </ol>
 
-          <div className="cb-top10-foot">
-            <Link href="/carros-mais-vendidos-brasil" className="cb-btn cb-btn-lime cb-btn-arrow">
+          <footer className="rk-foot">
+            <Link href="/carros-mais-vendidos-brasil/setembro-2026" className="rk-cta">
               Ver ranking completo
-              <ArrowRight size={18} />
+              <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <span className="cb-top10-foot-note">
-              <TrendingUp size={14} /> Dados atualizados mensalmente com base em emplacamentos Fenabrave.
-            </span>
-          </div>
-        </div>
+            <p className="rk-source">Contagens: <a href="https://motor1.uol.com.br/news/808566/carros-mais-vendidos-quinzena-setembro/" target="_blank" rel="noreferrer">Motor1 / Fenabrave</a> · 109.536 emplacamentos de veículos leves: <a href="https://pt.linkedin.com/posts/bright-consulting-isd_an%C3%A1lise-de-vendas-quinzenal-setembro-2026-activity-7506035976927117314-YTPr" target="_blank" rel="noreferrer">Bright Consulting</a> · {MONTH_LABEL}. Participação estimada pela Carbi.</p>
+          </footer>
+        </article>
       </div>
     </section>
   )

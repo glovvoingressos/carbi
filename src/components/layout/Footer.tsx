@@ -1,55 +1,74 @@
 import Link from 'next/link'
 import Logo from '@/components/ui/Logo'
 
+const columns = [
+  {
+    title: 'Comprar',
+    links: [
+      { href: '/carros-a-venda', label: 'Todos os anúncios' },
+      { href: '/carros/suv', label: 'SUVs' },
+      { href: '/carros/automaticos', label: 'Automáticos' },
+      { href: '/caminhoes', label: 'Caminhões' },
+    ],
+  },
+  {
+    title: 'Vender',
+    links: [
+      { href: '/anunciar-carro', label: 'Anunciar grátis' },
+      { href: '/vender-carro', label: 'Venda direta' },
+      { href: '/anunciar-carro/fluxo', label: 'Planos Pro' },
+    ],
+  },
+  {
+    title: 'Descobrir',
+    links: [
+      { href: '/marcas', label: 'Marcas' },
+      { href: '/qual-carro', label: 'Qual carro comprar' },
+      { href: '/rankings', label: 'Tabela FIPE' },
+      { href: '/blog', label: 'Blog' },
+    ],
+  },
+  {
+    title: 'Carbi',
+    links: [
+      { href: '/sobre', label: 'Sobre' },
+      { href: '/contato', label: 'Contato' },
+      { href: '/termos', label: 'Termos' },
+      { href: '/privacidade', label: 'Privacidade' },
+    ],
+  },
+]
+
 export default function Footer() {
   return (
-    <footer className="ref-footer">
-      <div className="ref-footer-top">
-        <div className="ref-footer-brand">
-          <Link href="/" className="logo">
-            <Logo height={112} light />
+    <footer className="s-footer">
+      <div className="s-footer-top">
+        <div className="s-footer-brand">
+          <Link href="/" className="s-footer-logo" aria-label="Carbi">
+            <Logo height={104} />
           </Link>
-          <p>Um marketplace automotivo premium com busca rápida, leitura clara e dados de mercado que ajudam a decidir com confiança.</p>
-          <div className="ref-footer-verified">✓ Dados verificados com FIPE</div>
+          <p>Comprar e vender carros usados com preço comparado à FIPE e conversa dentro da plataforma.</p>
         </div>
-        <div className="ref-footer-cols">
-          <div className="ref-footer-col">
-            <h5>Comprar</h5>
-            <Link href="/carros-a-venda">Todos os anúncios</Link>
-            <Link href="/carros/mais-baratos">Mais baratos</Link>
-            <Link href="/carros/suv">SUVs</Link>
-            <Link href="/carros/automaticos">Automáticos</Link>
-            <Link href="/carros/eletricos">Elétricos</Link>
-          </div>
-          <div className="ref-footer-col">
-            <h5>Vender</h5>
-            <Link href="/anunciar-carro">Anunciar grátis</Link>
-            <Link href="/vender-carro">Venda direta</Link>
-            <Link href="/anunciar-carro/fluxo">Planos Pro</Link>
-          </div>
-          <div className="ref-footer-col">
-            <h5>Descobrir</h5>
-            <Link href="/marcas">Marcas</Link>
-            <Link href="/qual-carro">Qual carro comprar</Link>
-            <Link href="/rankings">Tabela FIPE</Link>
-            <Link href="/blog">Blog</Link>
-          </div>
-          <div className="ref-footer-col">
-            <h5>Empresa</h5>
-            <Link href="/sobre">Sobre o Carbi</Link>
-            <Link href="/contato">Contato</Link>
-            <Link href="/termos">Termos</Link>
-            <Link href="/privacidade">Privacidade</Link>
-          </div>
+
+        <div className="s-footer-cols">
+          {columns.map((column) => (
+            <div className="s-footer-col" key={column.title}>
+              <p className="s-footer-col-title">{column.title}</p>
+              {column.links.map((link) => (
+                <Link key={link.href + link.label} href={link.href}>{link.label}</Link>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
-      <div className="ref-footer-bottom">
-        <div className="ref-footer-legal">© 2026 Carbi. Todos os direitos reservados.</div>
-        <div className="ref-footer-social">
-          <Link href="/" className="ref-social-btn">in</Link>
-          <Link href="/" className="ref-social-btn">ig</Link>
-          <Link href="/" className="ref-social-btn">tw</Link>
-          <Link href="/" className="ref-social-btn">wa</Link>
+
+      <div className="s-footer-bottom">
+        <span>© 2026 Carbi. Todos os direitos reservados.</span>
+        <span>Feito no Brasil</span>
+        <div className="s-footer-social">
+          <a href="https://www.linkedin.com/company/carbi" target="_blank" rel="noopener noreferrer" aria-label="Carbi no LinkedIn">in</a>
+          <a href="https://www.instagram.com/carbioficial" target="_blank" rel="noopener noreferrer" aria-label="Carbi no Instagram">ig</a>
+          <a href="https://twitter.com/carbioficial" target="_blank" rel="noopener noreferrer" aria-label="Carbi no Twitter">tw</a>
         </div>
       </div>
     </footer>

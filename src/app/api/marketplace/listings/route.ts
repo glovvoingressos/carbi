@@ -1,13 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/auth-server'
 import { getSupabaseServerClient, isSupabaseConfigured } from '@/lib/supabase-server'
-import { ListingFormPayload, normalizeTruckPayload, sanitizeVehicleStructuredData, validateListingPayload } from '@/lib/marketplace'
+import { ListingFormPayload, normalizePlateFinal, normalizeTruckPayload, getListingPriceReview, resolveListingFipeSnapshot, sanitizeListingStructuredData, validateListingPayload } from '@/lib/marketplace'
+import { getFipePrice } from '@/lib/fipe-api'
 import { queryPublicListings } from '@/lib/marketplace-server'
+import { isTruckListing } from '@/lib/truck-classification'
+import { normalizePlate } from '@/lib/plate-crypto'
+import { savePrivateVehiclePlate } from '@/lib/vehicle-private-plates'
 import { runAutoDevSync } from '@/lib/integrations/autoDev/service'
 import { sendListingCreatedEmail, sendAdminNewListingEmail } from '@/lib/email'
-import { notifyListingPublished } from '@/lib/notifications'
-import { savePrivateVehicleLookup } from '@/lib/vehicle-private-data'
-import { parseFipeReferenceMonth } from '@/lib/fipe-refresh'
+import {
+  normalizeBodyType,
+  normalizeColor,
+  normalizeFuel,
+  normalizeTransmission,
+} from '@/lib/vehicle-filter-normalization'
 
 export async function GET(req: NextRequest) {
   try {
@@ -51,7 +58,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Não autenticado.' }, { status: 401 })
     }
 
-    const payload = (await req.json()) as ListingFormPayload
+    let payload = (await req.json()) as ListingFormPayload
+    // Segurança: o formulário de carro pode receber um caminhão (marca/modelo
+    // de caminhão). Sem isso o anúncio fica `vehicle_type = 'car'` e some de
+    // /caminhoes, mesmo estando ativo.
+    if (payload.vehicle_type !== 'truck' && isTruckListing(payload)) {
+      payload = { ...payload, vehicle_type: 'truck', body_type: 'Caminhão' }
+    }
+    // A placa completa só vai para o cofre privado. No anúncio público fica
+    // apenas o último caractere (plate_final).
+    const privatePlate = normalizePlate(payload.plate)
     const validationErrors = validateListingPayload(payload)
 
     if (validationErrors.length > 0) {
@@ -63,12 +79,28 @@ export async function POST(req: NextRequest) {
       .replace(/\s+/g, ' ')
       .trim()
     const resolvedTitle = payload.title?.trim() || generatedTitle
-    const resolvedBodyType = payload.body_type?.trim() || 'Não informado'
-    const safeStructuredData = sanitizeVehicleStructuredData(payload.structured_data || {})
-    const truckPayload = normalizeTruckPayload({ ...payload, structured_data: safeStructuredData })
-    const finalStructuredData = sanitizeVehicleStructuredData(
-      (truckPayload.structured_data as Record<string, unknown> | undefined) || safeStructuredData,
-    )
+    const normalizedTransmission = normalizeTransmission(payload.transmission)
+    const normalizedFuel = normalizeFuel(payload.fuel)
+    const normalizedColor = normalizeColor(payload.color)
+    const resolvedBodyType = normalizeBodyType(payload.body_type)
+    const truckPayload = normalizeTruckPayload(payload)
+    let fipeResult = null
+    if (payload.vehicle_type !== 'truck') {
+      try {
+        fipeResult = await getFipePrice(payload.brand, payload.model, payload.year_model, payload.version || undefined)
+      } catch (error) {
+        console.error('FIPE lookup failed during listing review', error)
+      }
+    }
+    const fipeSnapshot = resolveListingFipeSnapshot({
+      vehicleType: payload.vehicle_type,
+      fipeResult,
+      clientPrice: payload.fipe_price,
+      clientReferenceMonth: payload.fipe_reference_month,
+    })
+    const fipePrice = fipeSnapshot.price
+    const fipeReferenceMonth = fipeSnapshot.referenceMonth
+    const priceReview = payload.vehicle_type === 'truck' ? null : getListingPriceReview(payload.price, fipePrice)
 
     // Limite de anúncios grátis
     const { count: activeCount, error: countError } = await supabase
@@ -81,16 +113,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Você já atingiu o limite de 5 anúncios grátis. Remova ou arquive um anúncio antes de criar outro.' }, { status: 403 })
     }
 
-    const fipePrice = typeof payload.fipe_price === 'number' && Number.isFinite(payload.fipe_price) && payload.fipe_price > 0
-      ? payload.fipe_price
-      : null
-    const fipeReferenceMonth = payload.fipe_reference_month || null
-    const hasValidFipeSnapshot = fipePrice !== null && parseFipeReferenceMonth(fipeReferenceMonth) !== null
-    const fipeSnapshot = {
-      fipe_price: hasValidFipeSnapshot ? fipePrice : null,
-      fipe_reference_month: hasValidFipeSnapshot ? fipeReferenceMonth : null,
-    }
-
     const vehiclePayload = {
       owner_user_id: auth.userId,
       brand: payload.brand.trim(),
@@ -100,9 +122,9 @@ export async function POST(req: NextRequest) {
       vin: payload.vin?.trim().toUpperCase() || null,
       year: payload.year,
       year_model: payload.year_model,
-      transmission: payload.transmission.trim(),
-      fuel: payload.fuel.trim(),
-      color: payload.color.trim(),
+      transmission: normalizedTransmission,
+      fuel: normalizedFuel,
+      color: normalizedColor,
       body_type: resolvedBodyType,
       engine: payload.engine?.trim() || null,
       horsepower: payload.horsepower || null,
@@ -111,9 +133,11 @@ export async function POST(req: NextRequest) {
       fipe_brand_code: payload.fipe_brand_code || null,
       fipe_model_code: payload.fipe_model_code || null,
       fipe_year_code: payload.fipe_year_code || null,
-      fipe_reference_month: fipeSnapshot.fipe_reference_month,
-      fipe_price: fipeSnapshot.fipe_price,
-      technical_data: finalStructuredData,
+      fipe_reference_month: fipeReferenceMonth,
+      fipe_price: fipePrice,
+      technical_data: sanitizeListingStructuredData(
+        (truckPayload.structured_data as Record<string, unknown> | undefined) || payload.structured_data,
+      ),
     }
 
     const { data: vehicle, error: vehicleError } = await supabase
@@ -124,16 +148,6 @@ export async function POST(req: NextRequest) {
 
     if (vehicleError || !vehicle) {
       return NextResponse.json({ error: vehicleError?.message || 'Falha ao criar veículo.' }, { status: 500 })
-    }
-
-    if (payload.private_vehicle_lookup) {
-      try {
-        await savePrivateVehicleLookup(vehicle.id, auth.userId, payload.private_vehicle_lookup)
-      } catch (privateDataError) {
-        await supabase.from('vehicles').delete().eq('id', vehicle.id)
-        console.error('[marketplace] private vehicle lookup could not be stored', privateDataError)
-        return NextResponse.json({ error: 'Não foi possível salvar os dados privados da placa. Tente novamente.' }, { status: 503 })
-      }
     }
 
     const insertPayload = {
@@ -148,25 +162,28 @@ export async function POST(req: NextRequest) {
       year_model: payload.year_model,
       mileage: payload.mileage,
       price: payload.price,
-      transmission: payload.transmission.trim(),
-      fuel: payload.fuel.trim(),
-      color: payload.color.trim(),
+      transmission: normalizedTransmission,
+      fuel: normalizedFuel,
+      color: normalizedColor,
       body_type: resolvedBodyType,
       city: payload.city.trim(),
       state: payload.state.trim().toUpperCase(),
       optional_items: payload.optional_items || [],
       engine: payload.engine?.trim() || null,
       horsepower: payload.horsepower || null,
+      plate_final: privatePlate ? privatePlate.slice(-1) : normalizePlateFinal(payload.plate_final),
       doors: payload.doors || null,
       vin: payload.vin?.trim().toUpperCase() || null,
       fipe_brand_code: payload.fipe_brand_code || null,
       fipe_model_code: payload.fipe_model_code || null,
       fipe_year_code: payload.fipe_year_code || null,
-      fipe_reference_month: fipeSnapshot.fipe_reference_month,
-      fipe_price: fipeSnapshot.fipe_price,
+      fipe_reference_month: fipeReferenceMonth,
+      fipe_price: fipePrice,
       ...truckPayload,
-      structured_data: finalStructuredData,
-      status: 'active',
+      structured_data: sanitizeListingStructuredData(
+        (truckPayload.structured_data as Record<string, unknown> | undefined) || payload.structured_data,
+      ),
+      status: priceReview ? 'paused' : 'active',
     }
 
     const { data, error } = await supabase
@@ -178,6 +195,16 @@ export async function POST(req: NextRequest) {
     if (error) {
       await supabase.from('vehicles').delete().eq('id', vehicle.id)
       return NextResponse.json({ error: error.message }, { status: 500 })
+    }
+
+    // Cofre privado: a placa completa não aparece em nenhum campo público.
+    if (privatePlate) {
+      await savePrivateVehiclePlate({
+        vehicleId: vehicle.id,
+        listingId: data.id,
+        userId: auth.userId,
+        plate: privatePlate,
+      })
     }
 
     // Processamento síncrono para enviar confirmação de anúncio criado por e-mail
@@ -226,7 +253,8 @@ export async function POST(req: NextRequest) {
             userName,
             vehicleTitle: resolvedTitle,
             price: payload.price,
-            listingSlug: data.slug
+            listingSlug: data.slug,
+            reviewMessage: priceReview?.reason,
           })
           console.log('[DEBUG-EMAIL] listing created email result', createdResult)
           emailStatus.userEmailSent = createdResult
@@ -275,7 +303,12 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    return NextResponse.json({ ...data, vehicle_id: vehicle.id, emailStatus }, { status: 201 })
+    return NextResponse.json({
+      ...data,
+      vehicle_id: vehicle.id,
+      emailStatus,
+      ...(priceReview ? { review: { ...priceReview, referenceMonth: fipeReferenceMonth } } : {}),
+    }, { status: 201 })
   } catch (error) {
     console.error('POST /api/marketplace/listings failed', error)
     return NextResponse.json({ error: 'Falha ao criar anúncio.' }, { status: 500 })

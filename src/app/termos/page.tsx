@@ -62,7 +62,7 @@ const SECTIONS = [
 
 export default function TermosPage() {
   return (
-    <main className="cb-page">
+    <main className="cb-page ec-page">
       <section className="cb-section-pad">
         <div className="cb-wrap cb-legal-wrap">
           <p className="cb-eyebrow">Termos de Uso</p>

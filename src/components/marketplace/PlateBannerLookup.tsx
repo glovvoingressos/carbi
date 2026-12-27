@@ -17,14 +17,19 @@ type FoundVehicle = {
   year: number
   yearModel?: number
   fipePrice?: number | null
-  rawPlate: string
 }
 
-export default function PlateBannerLookup() {
+type PlateBannerLookupProps = {
+  variant?: 'banner' | 'landing'
+}
+
+export default function PlateBannerLookup({ variant = 'banner' }: PlateBannerLookupProps) {
   const router = useRouter()
+  const isLanding = variant === 'landing'
   const [step, setStep] = useState<Step>('input')
   const [plate, setPlate] = useState('')
   const [loading, setLoading] = useState(false)
+  const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [found, setFound] = useState<FoundVehicle | null>(null)
 
@@ -50,7 +55,6 @@ export default function PlateBannerLookup() {
         year: data.anoFabricacao,
         yearModel: data.anoModelo,
         fipePrice: data.fipe_price,
-        rawPlate: data.placa || plate,
       })
       setStep('preview')
     } catch (err) {
@@ -61,7 +65,11 @@ export default function PlateBannerLookup() {
   }
 
   const handleAnunciar = () => {
-    if (found) router.push(`/anunciar-carro/fluxo?placa=${encodeURIComponent(found.rawPlate)}`)
+    if (!found || starting) return
+
+    const destination = '/anunciar-carro/fluxo'
+    setStarting(true)
+    router.push(destination)
   }
 
   const handleReset = () => {
@@ -72,22 +80,25 @@ export default function PlateBannerLookup() {
   }
 
   return (
-    <div className={`cb-plate-premium ${step === 'preview' ? 'is-preview' : ''}`}>
-      <div className="cb-plate-premium-visual">
-        <Image
-          src="/assets/cars/plate-lookup-desert-pickup.jpg"
-          alt="Picape em uma estrada no deserto"
-          fill
-          sizes="(max-width: 760px) calc(100vw - 64px), 42vw"
-          className="cb-plate-premium-image"
-        />
-      </div>
+    <div className={`cb-plate-premium ${step === 'preview' ? 'is-preview' : ''} ${isLanding ? 'is-landing' : ''}`}>
+      {!isLanding && (
+        <div className="cb-plate-premium-visual">
+          <Image
+            src="/assets/cars/plate-lookup-desert-pickup.jpg"
+            alt="Picape em uma estrada no deserto"
+            fill
+            unoptimized
+            sizes="(max-width: 760px) calc(100vw - 64px), 42vw"
+            className="cb-plate-premium-image"
+          />
+        </div>
+      )}
 
       <div className="cb-plate-premium-content">
         <div className="cb-plate-premium-copy">
-          <span className="cb-plate-premium-kicker">Grátis por tempo limitado</span>
-          <h3>{step === 'preview' && found ? 'Seu carro está pronto para anunciar' : 'Anuncie seu carro em menos de 2 minutos.'}</h3>
-          <p>{step === 'preview' && found ? 'Confira os dados encontrados e publique em poucos passos.' : 'Consulte pela placa e nós buscamos marca, modelo, ano e FIPE para você.'}</p>
+          {!isLanding && <span className="cb-plate-premium-kicker">Grátis por tempo limitado</span>}
+          <h3>{step === 'preview' && found ? 'Seu carro está pronto para anunciar' : isLanding ? 'Comece pela placa' : 'Anuncie seu carro em 2 minutos'}</h3>
+          <p>{step === 'preview' && found ? 'Confira os dados e preencha o anúncio como visitante. A conta será pedida só na hora de publicar.' : 'Consulte pela placa e nós buscamos marca, modelo, ano e FIPE para você.'}</p>
           <div className="cb-plate-premium-trust"><ShieldCheck size={14} /> A placa não será publicada</div>
         </div>
 
@@ -134,7 +145,9 @@ export default function PlateBannerLookup() {
                 <span><small>Cor</small>{found.color || 'Não informada'}</span>
               </div>
               <div className="cb-plate-result-actions">
-                <button type="button" onClick={handleAnunciar}>Continuar anúncio <ArrowRight size={17} /></button>
+                <button type="button" onClick={handleAnunciar} disabled={starting}>
+                  {starting ? 'Abrindo...' : 'Continuar anúncio'} <ArrowRight size={17} />
+                </button>
                 <button type="button" onClick={handleReset}>Outra placa</button>
               </div>
             </div>

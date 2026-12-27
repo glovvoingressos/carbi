@@ -6,6 +6,17 @@ export const metadata: Metadata = {
   title: 'Blog',
   description: 'Dicas, comparativos e análises sobre o mercado de seminovos no Brasil. Decida com dados reais.',
   alternates: { canonical: '/blog' },
+  openGraph: {
+    title: 'Blog',
+    description: 'Dicas, comparativos e análises sobre o mercado de seminovos no Brasil. Decida com dados reais.',
+    url: '/blog',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Blog',
+    description: 'Dicas, comparativos e análises sobre o mercado de seminovos no Brasil. Decida com dados reais.',
+  },
 }
 
 const posts = [
@@ -76,7 +87,7 @@ export default function BlogPage() {
   const otherPosts = posts.filter(p => !p.featured)
 
   return (
-    <div className="fingen-page">
+    <div className="fingen-page ec-page">
       <main className="fingen-main">
         {/* Hero */}
         <section className="blog-hero">
@@ -87,6 +98,7 @@ export default function BlogPage() {
             <p className="blog-hero-sub">
               Dicas, comparativos e análises para você decidir com dados reais.
             </p>
+            <p className="mt-3 text-xs text-gray-500">Responsabilidade editorial: Carbi.</p>
           </div>
         </section>
 

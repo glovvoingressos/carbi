@@ -1,24 +1,30 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
 import type { ListingPublic } from '@/lib/marketplace'
 import ListingCard from '@/components/marketplace/ListingCard'
 import { fetchPublicListingsPage } from '@/lib/marketplace-server'
 import { profiles, priceRanges } from '@/data/cars'
 import { Filter, Sparkles } from 'lucide-react'
-import type { Metadata } from 'next'
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>
 
 export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
-  const params = await searchParams
-  const hasFilters = Object.values(params).some((value) =>
-    Array.isArray(value) ? value.some(Boolean) : Boolean(value?.trim()),
+  const sp = await searchParams
+  const hasParameters = Object.values(sp).some((value) =>
+    Array.isArray(value) ? value.some(Boolean) : typeof value === 'string' && value.trim().length > 0,
   )
 
   return {
-    title: 'Rankings de carros',
-    description: 'Compare rankings de carros anunciados com base em preço, economia e características do veículo.',
+    title: 'Rankings de carros à venda',
+    description: 'Compare carros à venda por custo-benefício, economia, família, segurança, desempenho e tecnologia na Carbi.',
     alternates: { canonical: '/rankings' },
-    ...(hasFilters ? { robots: { index: false, follow: true } } : {}),
+    robots: hasParameters ? { index: false, follow: true } : { index: true, follow: true },
+    openGraph: {
+      title: 'Rankings de carros à venda',
+      description: 'Compare carros à venda por perfil e faixa de preço na Carbi.',
+      url: '/rankings',
+      type: 'website',
+    },
   }
 }
 
@@ -113,7 +119,7 @@ export default async function RankingsPage({ searchParams }: { searchParams: Sea
   const activeProfile = profiles.find((profile) => profile.id === profileId)
 
   return (
-    <main className="fingen-shell">
+    <main className="fingen-shell ec-page">
       <div className="fingen-shell-content">
         <div className="fingen-shell-hero">
           <div className="fingen-breadcrumb">

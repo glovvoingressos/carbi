@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { getCarImageCandidates } from '@/lib/car-image-fallback'
 import SafeMarketplaceImage from './SafeMarketplaceImage'
 
 type ListingImageGalleryProps = {
@@ -75,7 +76,7 @@ export default function ListingImageGallery({ images, title, badgeLabel, fipeBad
             {gallery.map((image, index) => (
               <div key={`${image}-${index}`} className="relative h-full w-full flex-shrink-0">
                 <SafeMarketplaceImage
-                  sources={[image]}
+                  sources={getCarImageCandidates([image], 1400)}
                   alt={`${title} foto ${index + 1}`}
                   containerClassName="h-full w-full"
                   className="block h-full w-full object-cover object-center"
@@ -86,29 +87,6 @@ export default function ListingImageGallery({ images, title, badgeLabel, fipeBad
             ))}
           </div>
         </button>
-
-        {gallery.length > 1 ? (
-          <>
-            <button
-              type="button"
-              onClick={goPrev}
-              className="ref-ad-gallery-arrow ref-ad-gallery-arrow-left"
-              aria-label="Foto anterior"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={goNext}
-              className="ref-ad-gallery-arrow ref-ad-gallery-arrow-right"
-              aria-label="Próxima foto"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-
-            <div className="ref-ad-gallery-count">{safeIndex + 1}/{gallery.length}</div>
-          </>
-        ) : null}
       </div>
 
       {isLightboxOpen ? (
@@ -131,7 +109,7 @@ export default function ListingImageGallery({ images, title, badgeLabel, fipeBad
 
           <div className="ref-ad-lightbox-content" onClick={(event) => event.stopPropagation()}>
             <SafeMarketplaceImage
-              sources={[gallery[safeIndex]]}
+              sources={getCarImageCandidates([gallery[safeIndex]], 2400)}
               alt={`${title} foto ${safeIndex + 1} ampliada`}
               containerClassName="ref-ad-lightbox-image"
               className="block h-full w-full object-contain object-center"
@@ -182,7 +160,7 @@ export default function ListingImageGallery({ images, title, badgeLabel, fipeBad
                 aria-label={`Abrir foto ${index + 1}`}
               >
                 <SafeMarketplaceImage
-                  sources={[image]}
+                  sources={getCarImageCandidates([image], 320)}
                   alt={`${title} miniatura ${index + 1}`}
                   containerClassName="h-full w-full"
                   className="block h-full w-full object-cover object-center"
@@ -191,6 +169,28 @@ export default function ListingImageGallery({ images, title, badgeLabel, fipeBad
               </button>
             )
           })}
+        </div>
+      ) : null}
+
+      {gallery.length > 1 ? (
+        <div className="ref-ad-gallery-controls">
+          <button
+            type="button"
+            onClick={goPrev}
+            className="ref-ad-gallery-arrow ref-ad-gallery-arrow-left"
+            aria-label="Foto anterior"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <span className="ref-ad-gallery-count" aria-live="polite">{safeIndex + 1}/{gallery.length}</span>
+          <button
+            type="button"
+            onClick={goNext}
+            className="ref-ad-gallery-arrow ref-ad-gallery-arrow-right"
+            aria-label="Próxima foto"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
         </div>
       ) : null}
     </div>

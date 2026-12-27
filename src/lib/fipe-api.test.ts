@@ -1,142 +1,102 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+type FipeYear = { name: string; code: string }
+
+function jsonResponse(body: unknown): Response {
+  return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } })
+}
+
+async function getPrice(
+  versions: FipeYear[],
+  options: { modelYear?: number; modelName?: string; version?: string } = {},
+) {
+  const modelYear = options.modelYear ?? 2025
+  const modelName = options.modelName ?? 'Model Sport'
+  const version = options.version ?? 'Sport'
+  vi.resetModules()
+  const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+    const path = new URL(String(input)).pathname
+    if (path.endsWith('/references')) return jsonResponse([{ code: '2026-10', month: 'October 2026' }])
+    if (path === '/api/v2/cars/brands') return jsonResponse([{ name: 'Test', code: '1' }])
+    if (path === '/api/v2/cars/brands/1/models') return jsonResponse([{ name: modelName, code: '10' }])
+    if (path === '/api/v2/cars/brands/1/models/10/years') return jsonResponse(versions)
+    if (path.startsWith('/api/v2/cars/brands/1/models/10/years/')) {
+      return jsonResponse({
+        price: 'R$ 100.000,00',
+        brand: 'Test',
+        model: modelName,
+        modelYear,
+        fuel: 'Gasolina',
+        codeFipe: '001-001',
+        referenceMonth: 'October 2026',
+        vehicleType: 1,
+        fuelAcronym: 'G',
+      })
+    }
+    return new Response('Not found', { status: 404 })
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  const { getFipePrice } = await import('./fipe-api')
+  return getFipePrice('Test', 'Model', 2025, version)
+}
 
 describe('getFipePrice', () => {
-  beforeEach(() => {
-    vi.resetModules()
-    vi.stubGlobal('fetch', vi.fn(async (input: string | URL | Request) => {
-      const url = String(input)
-      let body: unknown
+  beforeEach(() => vi.resetModules())
+  afterEach(() => vi.unstubAllGlobals())
 
-      if (url.endsWith('/references')) {
-        body = [{ code: '337', month: 'julho/2026' }]
-      } else if (url.endsWith('/cars/brands')) {
-        body = [{ code: '21', name: 'Chevrolet' }]
-      } else if (url.includes('/cars/brands/21/models?')) {
-        body = [{ code: '5448', name: 'Tracker LT 1.4 Turbo 16V Aut.' }]
-      } else if (url.includes('/cars/brands/21/models/5448/years/2018-1?')) {
-        body = {
-          price: 'R$ 75.000,00',
-          brand: 'Chevrolet',
-          model: 'Tracker LT 1.4 Turbo 16V Aut.',
-          modelYear: 2018,
-          fuel: 'Gasolina',
-          codeFipe: '004462-1',
-          referenceMonth: 'julho/2026',
-          vehicleType: 1,
-          fuelAcronym: 'G',
-        }
-      } else if (url.includes('/cars/brands/21/models/5448/years?')) {
-        body = [{ code: '2018-1', name: '2018 Gasolina' }]
-      } else {
-        throw new Error(`Unexpected FIPE request: ${url}`)
-      }
+  it('returns the single exact trim for the requested model year', async () => {
+    const result = await getPrice([{ name: '2025 Sport', code: '2025-1' }])
 
-      return { ok: true, json: async () => body } as Response
-    }))
+    expect(result?.modelYear).toBe(2025)
+    expect(result?.referenceMonth).toBe('October 2026')
   })
 
-  it('requests the target model year only once while resolving a price', async () => {
-    const { getFipePrice } = await import('./fipe-api')
-
-    const result = await getFipePrice('Chevrolet', 'Tracker', 2018, 'LT 1.4 Turbo')
-
-    const yearRequests = vi.mocked(fetch).mock.calls.filter(([input]) =>
-      String(input).includes('/cars/brands/21/models/5448/years?'),
-    )
-    expect(result?.price).toBe('R$ 75.000,00')
-    expect(yearRequests).toHaveLength(1)
-  })
-
-  it('reuses the resolved version when building FIPE history', async () => {
-    const { getFipeMonthlyHistory } = await import('./fipe-api')
-
-    const result = await getFipeMonthlyHistory('Chevrolet', 'Tracker', 2018, 'LT 1.4 Turbo', 1)
-
-    const yearRequests = vi.mocked(fetch).mock.calls.filter(([input]) =>
-      String(input).includes('/cars/brands/21/models/5448/years?'),
-    )
-    expect(result).toHaveLength(1)
-    expect(yearRequests).toHaveLength(1)
-  })
-
-  it('does not retry FIPE requests before the Retry-After window ends', async () => {
-    const fetchMock = vi.mocked(fetch)
-    const successfulResponse = fetchMock.getMockImplementation()
-    let rateLimitedOnce = false
-    fetchMock.mockImplementation(async (input) => {
-      if (!rateLimitedOnce && String(input).includes('/cars/brands/21/models/5448/years?')) {
-        rateLimitedOnce = true
-        return { ok: false, status: 429, headers: new Headers({ 'Retry-After': '30' }) } as Response
-      }
-      return successfulResponse!(input)
-    })
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { getFipePrice } = await import('./fipe-api')
-
-    const result = await getFipePrice('Chevrolet', 'Tracker', 2018, 'LT 1.4 Turbo')
-    const callsAfterLimit = fetchMock.mock.calls.length
-    const retry = await getFipePrice('Chevrolet', 'Tracker', 2018, 'LT 1.4 Turbo')
+  it('returns no price when the requested trim has no FIPE match', async () => {
+    const result = await getPrice([{ name: '2025 Luxury', code: '2025-2' }])
 
     expect(result).toBeNull()
-    expect(retry).toBeNull()
-    expect(fetchMock.mock.calls).toHaveLength(callsAfterLimit)
-    expect(warn).toHaveBeenCalledOnce()
-    expect(error).not.toHaveBeenCalled()
   })
 
-  it('reuses successful monthly history for the same vehicle and model year', async () => {
-    const { getFipeMonthlyHistory } = await import('./fipe-api')
+  it('returns no price when the requested trim matches multiple FIPE entries', async () => {
+    const result = await getPrice([
+      { name: '2025 Sport Plus', code: '2025-1' },
+      { name: '2025 Sport Pro', code: '2025-2' },
+    ])
 
-    const first = await getFipeMonthlyHistory('Chevrolet', 'Tracker', 2018, 'LT 1.4 Turbo', 1)
-    const callsAfterFirstHistory = vi.mocked(fetch).mock.calls.length
-    const second = await getFipeMonthlyHistory('Chevrolet', 'Tracker', 2018, 'LT 1.4 Turbo', 1)
-
-    expect(first).toHaveLength(1)
-    expect(second).toEqual(first)
-    expect(vi.mocked(fetch).mock.calls).toHaveLength(callsAfterFirstHistory)
+    expect(result).toBeNull()
   })
 
-  it('stops monthly history requests after the first rate-limit response', async () => {
-    const fetchMock = vi.mocked(fetch)
-    const successfulResponse = fetchMock.getMockImplementation()
-    fetchMock.mockImplementation(async (input) => {
-      const url = String(input)
-      if (url.endsWith('/references')) {
-        return {
-          ok: true,
-          json: async () => [
-            { code: '337', month: 'setembro/2026' },
-            { code: '336', month: 'agosto/2026' },
-            { code: '335', month: 'julho/2026' },
-          ],
-        } as Response
-      }
-      if (url.includes('/years/2018-1?reference=335')) {
-        return {
-          ok: true,
-          json: async () => ({ price: 'R$ 75.000,00' }),
-        } as Response
-      }
-      if (url.includes('/years/2018-1?reference=336')) {
-        return { ok: false, status: 429, headers: new Headers({ 'Retry-After': '30' }) } as Response
-      }
-      if (url.includes('/years/2018-1?reference=337')) {
-        throw new Error('A consulta deve parar após o primeiro 429')
-      }
-      return successfulResponse!(input)
-    })
+  it('returns no price when the FIPE detail reports another model year', async () => {
+    const result = await getPrice([{ name: '2025 Sport', code: '2025-1' }], { modelYear: 2024 })
 
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    warn.mockClear()
-    const { getFipeMonthlyHistory } = await import('./fipe-api')
-    const result = await getFipeMonthlyHistory('Chevrolet', 'Tracker', 2018, 'LT 1.4 Turbo', 3)
+    expect(result).toBeNull()
+  })
 
-    const monthlyRequests = fetchMock.mock.calls.filter(([input]) =>
-      String(input).includes('/years/2018-1?reference='),
+  it('accepts the FIPE v2 fuel-only year label when the trim was resolved by the model', async () => {
+    const result = await getPrice([{ name: '2025 Flex', code: '2025-5' }])
+
+    expect(result?.modelYear).toBe(2025)
+    expect(result?.referenceMonth).toBe('October 2026')
+  })
+
+  it('uses the fuel hinted by the model name when the year has several variants', async () => {
+    const result = await getPrice(
+      [
+        { name: '2025 Flex', code: '2025-5' },
+        { name: '2025 Diesel', code: '2025-3' },
+      ],
+      { modelName: 'Model Sport 2.0 Diesel' },
     )
-    expect(result).toHaveLength(1)
-    expect(monthlyRequests).toHaveLength(2)
-    expect(warn).toHaveBeenCalledOnce()
+
+    expect(result?.modelYear).toBe(2025)
+  })
+
+  it('returns no price when the year has several fuel variants and no fuel hint', async () => {
+    const result = await getPrice([
+      { name: '2025 Flex', code: '2025-5' },
+      { name: '2025 Diesel', code: '2025-3' },
+    ])
+
+    expect(result).toBeNull()
   })
 })

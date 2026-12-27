@@ -1,9 +1,99 @@
 import type { FipeResult } from '@/lib/fipe-api'
 import type { TruckCategory } from '@/lib/trucks'
+import { formatBRL } from '@/data/cars'
 
 export const LISTING_MAX_IMAGES = 10
 export const LISTING_MAX_IMAGE_SIZE_MB = 10
+export const LISTING_MAX_IMAGE_SIZE_BYTES = LISTING_MAX_IMAGE_SIZE_MB * 1024 * 1024
 export const LISTING_ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+
+/** URL pública do anúncio: caminhões têm detalhe próprio em /caminhoes. */
+export function publicListingPath(listing: { slug: string; vehicle_type?: string | null }): string {
+  return listing.vehicle_type === 'truck'
+    ? `/caminhoes/anuncio/${listing.slug}`
+    : `/anuncios/${listing.slug}`
+}
+
+export function normalizePlateFinal(value: string | null | undefined): string | null {
+  const normalized = String(value || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase()
+  return normalized ? normalized.slice(-1) : null
+}
+
+const SENSITIVE_STRUCTURED_KEYS = new Set([
+  'placa',
+  'plate',
+  'placa_final',
+  'plate_final',
+  'renavam',
+  'cpf',
+  'cnpj',
+  'cpf_cnpj',
+  'cpfcnpj',
+  'cpfcnpjproprietario',
+  'nomeproprietario',
+  'nome_proprietario',
+  'proprietario',
+  'documento',
+  'document',
+])
+
+function sanitizeStructuredValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sanitizeStructuredValue)
+  if (!value || typeof value !== 'object') return value
+
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>)
+      .filter(([key]) => !SENSITIVE_STRUCTURED_KEYS.has(key.toLowerCase()))
+      .map(([key, item]) => [key, sanitizeStructuredValue(item)]),
+  )
+}
+
+/**
+ * Remove dados pessoais/identificadores que nunca devem ir para
+ * `structured_data`/`technical_data` (ex.: placa completa vinda da consulta).
+ */
+export function sanitizeListingStructuredData(value: unknown): Record<string, unknown> {
+  const sanitized = sanitizeStructuredValue(value)
+  return sanitized && typeof sanitized === 'object' && !Array.isArray(sanitized)
+    ? sanitized as Record<string, unknown>
+    : {}
+}
+
+export interface PlateFipeLookupInput {
+  brand: string
+  model: string
+  yearModel: number
+  fuel: string
+  plate?: string
+  fipePrice?: number | null
+  fipeReference?: string | null
+}
+
+export function buildFipeResultFromPlateLookup(input: PlateFipeLookupInput): FipeResult | null {
+  if (!input.fipePrice || input.fipePrice <= 0) return null
+
+  return {
+    price: formatBRL(input.fipePrice),
+    brand: input.brand,
+    model: input.model,
+    modelYear: input.yearModel,
+    fuel: input.fuel,
+    codeFipe: `plate-${normalizePlateFinal(input.plate) || 'lookup'}`,
+    referenceMonth: input.fipeReference || '',
+    vehicleType: 1,
+    fuelAcronym: '',
+  }
+}
+
+export function getListingImageRejection(
+  file: Pick<File, 'type' | 'size'>,
+  currentCount: number,
+): string | null {
+  if (currentCount >= LISTING_MAX_IMAGES) return `Você pode adicionar até ${LISTING_MAX_IMAGES} imagens.`
+  if (!LISTING_ALLOWED_TYPES.includes(file.type)) return 'Use imagens JPG, PNG ou WEBP.'
+  if (file.size > LISTING_MAX_IMAGE_SIZE_BYTES) return `Cada imagem deve ter no máximo ${LISTING_MAX_IMAGE_SIZE_MB} MB.`
+  return null
+}
 
 export interface ListingImageInput {
   storage_path: string
@@ -33,6 +123,8 @@ export interface ListingFormPayload {
   engine?: string
   horsepower?: number | null
   plate_final?: string
+  /** Placa completa: usada apenas para o cofre privado, nunca publicada. */
+  plate?: string | null
   doors?: number | null
   vin?: string | null
   fipe_brand_code?: string
@@ -41,15 +133,6 @@ export interface ListingFormPayload {
   fipe_reference_month?: string
   fipe_price?: number | null
   structured_data?: Record<string, unknown>
-  private_vehicle_lookup?: {
-    plate: string
-    brand: string
-    model: string
-    version?: string | null
-    year_model: number
-    fipe_model_name?: string | null
-    fipe_code?: string | null
-  } | null
   // Truck-specific fields
   truck_type?: string | null
   load_capacity?: number | null
@@ -88,8 +171,6 @@ export interface ListingPublic {
   plate_final: string | null
   doors: number | null
   vin?: string | null
-  structured_data?: Record<string, unknown> | null
-  technical_data?: Record<string, unknown> | null
   fipe_price: number | null
   fipe_difference_value: number | null
   fipe_difference_percent: number | null
@@ -139,6 +220,31 @@ export interface ListingPublic {
   view_count?: number
 }
 
+export type ListingPriceReview = {
+  ratio: number
+  differencePercent: number
+  direction: 'above' | 'below'
+  reason: string
+}
+
+/** Flags only large deviations; smaller differences remain visible for normal negotiation. */
+export function getListingPriceReview(price: number | string, fipePrice: number | string | null | undefined): ListingPriceReview | null {
+  const numericPrice = typeof price === 'number' ? price : Number(price)
+  const numericFipe = typeof fipePrice === 'number' ? fipePrice : Number(fipePrice)
+  if (!Number.isFinite(numericPrice) || numericPrice <= 0 || !Number.isFinite(numericFipe) || numericFipe <= 0) return null
+  const ratio = numericPrice / numericFipe
+  if (ratio <= 5 && ratio >= 0.2) return null
+  const direction = ratio > 5 ? 'above' : 'below'
+  const differencePercent = Math.abs((ratio - 1) * 100)
+  const directionLabel = direction === 'above' ? 'acima' : 'abaixo'
+  return {
+    ratio,
+    differencePercent,
+    direction,
+    reason: `O preço anunciado está ${differencePercent.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}% ${directionLabel} da referência FIPE. O anúncio foi ocultado para revisão.`,
+  }
+}
+
 export function parseMoneyInputToNumber(value: string): number {
   const normalized = value.replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.')
   const parsed = Number(normalized)
@@ -173,23 +279,33 @@ export function parseFipePriceToNumber(priceLabel: string): number {
   return Number.isFinite(parsed) ? parsed : 0
 }
 
-const sensitiveVehicleDataKeys = ['placa', 'plate', 'chassi', 'chassis', 'vin', 'renavam', 'cpf', 'cnpj', 'proprietario', 'owner', 'token']
+/**
+ * Resolve o snapshot FIPE que fica gravado no anúncio.
+ *
+ * A consulta do servidor é a fonte principal, mas a FIPE é um serviço externo
+ * sujeito a rate limit (429) e indisponibilidade. Nesses casos, usamos o valor
+ * que o formulário já consultou no navegador (`fipe_price` do payload) para
+ * não perder o comparativo na página do anúncio.
+ */
+export function resolveListingFipeSnapshot(input: {
+  vehicleType: 'car' | 'truck'
+  fipeResult?: FipeResult | null
+  clientPrice?: number | null
+  clientReferenceMonth?: string | null
+}): { price: number | null; referenceMonth: string | null } {
+  const clientPrice = typeof input.clientPrice === 'number' && input.clientPrice > 0
+    ? input.clientPrice
+    : null
 
-function sanitizeVehicleStructuredDataValue(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(sanitizeVehicleStructuredDataValue)
-  if (value && typeof value === 'object') return sanitizeVehicleStructuredData(value as Record<string, unknown>)
-  return value
-}
+  if (input.vehicleType === 'truck') {
+    return { price: clientPrice, referenceMonth: input.clientReferenceMonth || null }
+  }
 
-export function sanitizeVehicleStructuredData(value: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(value).flatMap(([key, entry]) => {
-      const normalizedKey = key.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
-      if (sensitiveVehicleDataKeys.some((sensitiveKey) => normalizedKey.includes(sensitiveKey))) return []
-
-      return [[key, sanitizeVehicleStructuredDataValue(entry)]]
-    }),
-  )
+  const serverPrice = input.fipeResult ? parseFipePriceToNumber(input.fipeResult.price) || null : null
+  return {
+    price: serverPrice || clientPrice,
+    referenceMonth: input.fipeResult?.referenceMonth || input.clientReferenceMonth || null,
+  }
 }
 
 export function getFipeComparison(
@@ -208,22 +324,6 @@ export function getFipeComparison(
   if (diffPercent >= 3) status = 'above'
 
   return { diffValue, diffPercent, status }
-}
-
-export function getFipeDifferencePercent(
-  listingPrice: unknown,
-  fipePrice: unknown,
-  storedDifferencePercent?: unknown,
-): number | null {
-  const price = Number(listingPrice)
-  const fipe = Number(fipePrice)
-  if (Number.isFinite(price) && Number.isFinite(fipe) && fipe > 0) {
-    return ((price - fipe) / fipe) * 100
-  }
-
-  if (storedDifferencePercent === null || storedDifferencePercent === undefined || storedDifferencePercent === '') return null
-  const storedDifference = Number(storedDifferencePercent)
-  return Number.isFinite(storedDifference) ? storedDifference : null
 }
 
 export function normalizeTruckPayload(payload: Partial<ListingFormPayload>): Record<string, unknown> {

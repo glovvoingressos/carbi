@@ -3,6 +3,7 @@ node_modules/
 
 # build output
 .next/
+.next-isolated/
 out/
 
 # misc
@@ -36,3 +37,4 @@ supabase/.temp/
 
 # backup files
 *.bak
+.seo-cache/

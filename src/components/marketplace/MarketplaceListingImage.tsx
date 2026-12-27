@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import { CAR_IMAGE_HEIGHT, CAR_IMAGE_WIDTH, resolveMarketplaceCarImageCandidates } from '@/lib/car-image-fallback'
+import { CAR_IMAGE_HEIGHT, resolveMarketplaceCarImageCandidates } from '@/lib/car-image-fallback'
 import SafeMarketplaceImage from './SafeMarketplaceImage'
 
 type MarketplaceListingImageProps = {
@@ -15,6 +15,7 @@ type MarketplaceListingImageProps = {
   width?: number
   height?: number
   preferTransformed?: boolean
+  sizes?: string
 }
 
 export default function MarketplaceListingImage({
@@ -25,9 +26,10 @@ export default function MarketplaceListingImage({
   alt,
   className = 'h-full w-full object-cover',
   priority = false,
-  width = CAR_IMAGE_WIDTH,
+  width = 1280,
   height = CAR_IMAGE_HEIGHT,
   preferTransformed = true,
+  sizes = '(max-width: 767px) 100vw, (max-width: 1199px) 50vw, 33vw',
 }: MarketplaceListingImageProps) {
   const sources = useMemo(
     () => resolveMarketplaceCarImageCandidates({ brand, model, year, preferredUrls: imageUrls, width, height, preferTransformed }),
@@ -41,6 +43,7 @@ export default function MarketplaceListingImage({
       className={className}
       containerClassName="h-full w-full"
       priority={priority}
+      sizes={sizes}
       loadingLabel={`Carregando imagem de ${alt}`}
     />
   )

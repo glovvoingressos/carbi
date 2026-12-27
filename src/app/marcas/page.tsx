@@ -38,14 +38,14 @@ export default async function MarcasPage() {
   ).sort((a, b) => a.label.localeCompare(b.label, 'pt-BR'))
 
   return (
-    <div className="fingen-shell">
+    <div className="fingen-shell ec-page">
       <BreadcrumbSchema items={[
         { name: 'Home', url: '/' },
         { name: 'Marcas', url: '/marcas' },
       ]} />
       <div className="fingen-shell-content">
-        <div className="fingen-shell-hero" style={{ textAlign: 'center' }}>
-          <div className="fingen-breadcrumb" style={{ justifyContent: 'center' }}>
+        <div className="fingen-shell-hero">
+          <div className="fingen-breadcrumb" >
             <Link href="/">Home</Link>
             <span>/</span>
             <span>Marcas</span>
@@ -100,7 +100,7 @@ export default async function MarcasPage() {
                   style={{
                     width: '64px',
                     height: '64px',
-                    borderRadius: '16px',
+                    borderRadius: 0,
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -115,8 +115,8 @@ export default async function MarcasPage() {
                     className="w-full h-full object-contain"
                   />
                 </div>
-                <p style={{ fontSize: '15px', fontWeight: 700, color: 'var(--color-text-primary)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>{brand.label}</p>
-                <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--color-text-tertiary)', background: 'var(--color-bg-muted)', padding: '4px 12px', borderRadius: 'var(--radius-full)' }}>
+                <p className="brand-card-name">{brand.label}</p>
+                <span className="brand-card-count">
                   {brand.count} modelo{brand.count !== 1 ? 's' : ''}
                 </span>
               </Link>

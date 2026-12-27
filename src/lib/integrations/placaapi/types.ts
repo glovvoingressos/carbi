@@ -28,16 +28,13 @@ export interface PlacaApiResponse {
   dataAtualizacao: string
   fipe_price?: number | null
   fipe_reference_month?: string | null
-  fipe_code?: string | null
-  fipe_model_name?: string | null
-  fipe_brand_name?: string | null
 }
 
-export type PlacaLookupFailureKind = 'invalid-result' | 'rate-limited' | 'provider-error' | 'network-error'
-
-export type PlacaLookupResult =
-  | { success: true; data: PlacaApiResponse; error?: never; failureKind?: never }
-  | { success: false; data?: never; error: string; failureKind: PlacaLookupFailureKind }
+export interface PlacaLookupResult {
+  success: boolean
+  data?: PlacaApiResponse
+  error?: string
+}
 
 function first(...values: unknown[]): unknown {
   return values.find((value) => value !== undefined && value !== null && value !== '')
@@ -50,9 +47,22 @@ function numberValue(value: unknown): number | null {
   return Number.isFinite(parsed) ? parsed : null
 }
 
+function engineFromFipeModel(value: unknown): string {
+  if (typeof value !== 'string') return ''
+  const match = value.match(/\b(\d+(?:[.,]\d+))\s*(Turbo|Biturbo|Bi[- ]Turbo)?\b/i)
+  if (!match) return ''
+  return [match[1].replace(',', '.'), match[2]].filter(Boolean).join(' ')
+}
+
 export function mapPlacaApiResponse(raw: Record<string, unknown>, cleanPlate: string): PlacaApiResponse {
   const extra = raw.extra && typeof raw.extra === 'object' ? raw.extra as Record<string, unknown> : {}
   const dados = raw.dados && typeof raw.dados === 'object' ? raw.dados as Record<string, unknown> : {}
+  const fipe = raw.fipe && typeof raw.fipe === 'object' ? raw.fipe as Record<string, unknown> : {}
+  const fipeEntries = Array.isArray(fipe.dados)
+    ? fipe.dados.filter((entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object')
+    : []
+  const bestFipeEntry = [...fipeEntries].sort((a, b) => (numberValue(b.score) || 0) - (numberValue(a.score) || 0))[0]
+  const fipeEngine = engineFromFipeModel(bestFipeEntry?.texto_modelo)
   const value = (...keys: string[]) => first(...keys.flatMap((key) => [raw[key], extra[key], dados[key]]))
   const known = new Set(['extra', 'dados'])
   const structured_data = Object.fromEntries([
@@ -64,17 +74,17 @@ export function mapPlacaApiResponse(raw: Record<string, unknown>, cleanPlate: st
     placa: String(first(raw.placa, cleanPlate) || cleanPlate),
     chassi: String(value('chassi', 'vin') || ''),
     renavam: String(raw.renavam || ''),
-    marca: String(value('MARCA', 'marca') || ''),
-    modelo: String(value('MODELO', 'modelo') || ''),
-    versao: String(raw.VERSAO || raw.SUBMODELO || raw.versao || raw.submodelo || ''),
+    marca: String(value('marca') || ''),
+    modelo: String(value('modelo') || ''),
+    versao: String(raw.VERSAO || raw.versao || ''),
     anoFabricacao: numberValue(value('ano_fabricacao', 'anoFabricacao', 'ano')) || 0,
     anoModelo: numberValue(value('ano_modelo', 'anoModelo')) || 0,
-    cor: String(value('cor', 'COR') || ''),
-    combustivel: String(value('combustivel', 'COMBUSTIVEL') || ''),
-    cilindradas: String(value('cilindradas') || ''),
+    cor: String(value('cor') || ''),
+    combustivel: String(first(value('combustivel'), bestFipeEntry?.combustivel) || ''),
+    cilindradas: String(first(value('cilindradas'), fipeEngine) || ''),
     potencia: String(value('potencia', 'hp') || ''),
     cambio: String(value('caixa_cambio', 'cambio') || ''),
-    tipoVeiculo: String(value('tipo_veiculo', 'tipoVeiculo', 'TIPO_VEICULO') || ''),
+    tipoVeiculo: String(value('tipo_veiculo', 'tipoVeiculo') || ''),
     situacao: String(raw.situacao || ''),
     uf: String(value('uf') || ''),
     municipio: String(value('municipio') || ''),
@@ -84,8 +94,8 @@ export function mapPlacaApiResponse(raw: Record<string, unknown>, cleanPlate: st
     capacidadeCarga: numberValue(value('capacidade_carga', 'capacidadeCarga')),
     numeroEixos: numberValue(value('numero_eixos', 'quantidadeEixos', 'eixos')),
     tipoCabine: String(value('tipo_cabine', 'cabine') || ''),
-    pbt: numberValue(value('pbt', 'peso_bruto_total', 'pesoBrutoTotal')),
-    cmt: numberValue(value('cmt', 'cap_maxima_tracao', 'capacidadeMaximaTracao')),
+    pbt: numberValue(value('pbt', 'pesoBrutoTotal')),
+    cmt: numberValue(value('cmt', 'capacidadeMaximaTracao')),
     categoria: String(value('categoria', 'tipo_veiculo', 'tipoVeiculo') || ''),
     structured_data,
   }

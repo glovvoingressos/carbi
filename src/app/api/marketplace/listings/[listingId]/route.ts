@@ -3,8 +3,17 @@ import { getAuthContext } from '@/lib/auth-server'
 import { getSupabaseServerClient, isSupabaseConfigured } from '@/lib/supabase-server'
 import { runAutoDevSync } from '@/lib/integrations/autoDev/service'
 import { sendListingDeletedEmail, sendListingStatusChangedEmail } from '@/lib/email'
-import { buildListingRollbackPayload, resolveTruckPatch, sanitizeVehicleStructuredData } from '@/lib/marketplace'
+import { buildListingRollbackPayload, getListingPriceReview, normalizePlateFinal, parseFipePriceToNumber, resolveTruckPatch, sanitizeListingStructuredData } from '@/lib/marketplace'
+import { getFipePrice } from '@/lib/fipe-api'
+import { normalizePlate } from '@/lib/plate-crypto'
+import { savePrivateVehiclePlate } from '@/lib/vehicle-private-plates'
 import type { TruckCategory } from '@/lib/trucks'
+import {
+  normalizeBodyType,
+  normalizeColor,
+  normalizeFuel,
+  normalizeTransmission,
+} from '@/lib/vehicle-filter-normalization'
 
 type ListingPatchPayload = {
   title?: string
@@ -27,6 +36,9 @@ type ListingPatchPayload = {
   optional_items?: string[]
   engine?: string
   horsepower?: number
+  plate_final?: string
+  /** Placa completa: usada apenas para o cofre privado. */
+  plate?: string | null
   doors?: number
   vehicle_type?: 'car' | 'truck'
   truck_type?: string | null
@@ -96,10 +108,10 @@ export async function PATCH(
       if (!Number.isInteger(body.year_model) || body.year_model < 1950 || body.year_model > 2100) return NextResponse.json({ error: 'Ano/modelo inválido.' }, { status: 400 })
       updates.year_model = body.year_model
     }
-    if (typeof body.transmission === 'string') updates.transmission = body.transmission
-    if (typeof body.fuel === 'string') updates.fuel = body.fuel
-    if (typeof body.color === 'string') updates.color = body.color
-    if (typeof body.body_type === 'string') updates.body_type = body.body_type
+    if (typeof body.transmission === 'string') updates.transmission = normalizeTransmission(body.transmission)
+    if (typeof body.fuel === 'string') updates.fuel = normalizeFuel(body.fuel)
+    if (typeof body.color === 'string') updates.color = normalizeColor(body.color)
+    if (typeof body.body_type === 'string') updates.body_type = normalizeBodyType(body.body_type)
     if (typeof body.city === 'string') updates.city = body.city
     if (typeof body.state === 'string') {
       const state = body.state.trim().toUpperCase()
@@ -112,6 +124,9 @@ export async function PATCH(
       if (!Number.isInteger(body.horsepower) || body.horsepower < 0) return NextResponse.json({ error: 'Potência inválida.' }, { status: 400 })
       updates.horsepower = body.horsepower
     }
+    const privatePlate = normalizePlate(body.plate)
+    if (privatePlate) updates.plate_final = privatePlate.slice(-1)
+    else if (typeof body.plate_final === 'string') updates.plate_final = normalizePlateFinal(body.plate_final)
     if (typeof body.doors === 'number') {
       if (!Number.isInteger(body.doors) || body.doors < 1 || body.doors > 20) return NextResponse.json({ error: 'Portas inválidas.' }, { status: 400 })
       updates.doors = body.doors
@@ -137,10 +152,33 @@ export async function PATCH(
     const truckPatch = resolveTruckPatch(body, listing.vehicle_type)
     if (truckPatch.error) return NextResponse.json({ error: truckPatch.error }, { status: 400 })
     Object.assign(updates, truckPatch.updates)
-    if ('structured_data' in updates) {
-      updates.structured_data = sanitizeVehicleStructuredData(updates.structured_data as Record<string, unknown>)
-    }
 
+    const identityChanged = ['brand', 'model', 'version', 'year_model'].some((field) => field in updates)
+    const effectiveBrand = typeof updates.brand === 'string' ? updates.brand : listing.brand
+    const effectiveModel = typeof updates.model === 'string' ? updates.model : listing.model
+    const effectiveVersion = typeof updates.version === 'string' ? updates.version : listing.version
+    const effectiveYear = typeof updates.year_model === 'number' ? updates.year_model : listing.year_model
+    const effectivePrice = typeof updates.price === 'number' ? updates.price : Number(listing.price)
+    let exactFipePrice: number | null = null
+    let fipeReferenceMonth: string | null = null
+    if (listing.vehicle_type !== 'truck') {
+      try {
+        const fipeResult = await getFipePrice(effectiveBrand, effectiveModel, effectiveYear, effectiveVersion || undefined)
+        exactFipePrice = fipeResult ? parseFipePriceToNumber(fipeResult.price) || null : null
+        fipeReferenceMonth = fipeResult?.referenceMonth || null
+      } catch (error) {
+        console.error('FIPE lookup failed during listing update review', { listingId, error })
+      }
+      if (exactFipePrice) {
+        updates.fipe_price = exactFipePrice
+        updates.fipe_reference_month = fipeReferenceMonth
+      } else if (identityChanged) {
+        updates.fipe_price = null
+        updates.fipe_reference_month = null
+      }
+    }
+    const reviewFipePrice = exactFipePrice ?? (!identityChanged ? (Number(listing.fipe_price) || null) : null)
+    const priceReview = listing.vehicle_type === 'truck' ? null : getListingPriceReview(effectivePrice, reviewFipePrice)
     // Handle status transition for published_at
     if (typeof body.status === 'string') {
       const allowedStatus = new Set(['active', 'sold', 'paused', 'archived'])
@@ -153,6 +191,20 @@ export async function PATCH(
       } else if (body.status !== 'active') {
         updates.published_at = null
       }
+    }
+
+    if (priceReview) {
+      if (body.status === 'active' && listing.status !== 'active') {
+        return NextResponse.json({ error: `${priceReview.reason} Ajuste o valor antes de reativar o anúncio.`, review: priceReview }, { status: 409 })
+      }
+      if (listing.status === 'active' && (!body.status || body.status === 'active')) {
+        updates.status = 'paused'
+        updates.published_at = null
+      }
+    }
+
+    if ('structured_data' in updates) {
+      updates.structured_data = sanitizeListingStructuredData(updates.structured_data)
     }
 
     if (Object.keys(updates).length === 0) {
@@ -169,6 +221,15 @@ export async function PATCH(
     if (error) {
       console.error('Falha ao atualizar anúncio', { listingId, error: error.message })
       return NextResponse.json({ error: 'Falha ao atualizar o anúncio.' }, { status: 500 })
+    }
+
+    if (privatePlate && listing.vehicle_id) {
+      await savePrivateVehiclePlate({
+        vehicleId: listing.vehicle_id,
+        listingId,
+        userId: auth.userId,
+        plate: privatePlate,
+      })
     }
 
     if (listing.vehicle_id) {
@@ -252,17 +313,7 @@ export async function PATCH(
       })()
     }
 
-    const responseData = { ...data }
-    delete responseData.vin
-    delete responseData.chassis
-    delete responseData.plate_final
-    for (const field of ['structured_data', 'technical_data'] as const) {
-      const value = responseData[field]
-      if (value && typeof value === 'object' && !Array.isArray(value)) {
-        responseData[field] = sanitizeVehicleStructuredData(value as Record<string, unknown>)
-      }
-    }
-    return NextResponse.json(responseData)
+    return NextResponse.json(data)
   } catch (error) {
     console.error('PATCH /api/marketplace/listings/[listingId] failed', error)
     return NextResponse.json({ error: 'Falha ao atualizar anúncio.' }, { status: 500 })

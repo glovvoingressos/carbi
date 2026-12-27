@@ -1,410 +1,371 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import {
-  Search, ArrowRight, ChevronRight, TrendingUp, TrendingDown,
-  MapPin, Plus, Zap, Gauge, Calendar as CalendarIcon, Settings2,
-} from 'lucide-react'
-import { getLatestPublicListings } from '@/lib/marketplace-server'
-import { getFipeDifferencePercent } from '@/lib/marketplace'
-import { formatBRL, cars } from '@/data/cars'
-import MarketplaceListingImage from '@/components/marketplace/MarketplaceListingImage'
-import ModelComparison from '@/components/home/ModelComparison'
-import RankingsBanner from '@/components/home/RankingsBanner'
-import HomeCounters from '@/components/home/HomeCounters'
-import PlateBannerLookup from '@/components/marketplace/PlateBannerLookup'
-import ExploreCarousel from '@/components/home/ExploreCarousel'
-import RotatingHeroWord from '@/components/home/RotatingHeroWord'
-import buildCardsLayout from '@/components/home/BuildCardsCollage.module.css'
+import { ArrowRight, ArrowUpRight, BadgeCheck, Clock, Gauge, Megaphone, MessageCircle, ShieldCheck } from 'lucide-react'
 
-export const dynamic = 'force-dynamic'
+import { getLatestPublicListings } from '@/lib/marketplace-server'
+import { getMonthlyRankings } from '@/lib/rankings-data'
+import { formatBRL } from '@/data/cars'
+import MarketplaceListingImage from '@/components/marketplace/MarketplaceListingImage'
+import { heroFont } from '@/components/home/home-font'
+import EditorialNav from '@/components/home/editorial/EditorialNav'
+import EditorialMotion from '@/components/home/editorial/EditorialMotion'
+import EditorialPlate from '@/components/home/editorial/EditorialPlate'
+import HeroImageZoom from '@/components/home/editorial/HeroImageZoom'
+import PathsFocus from '@/components/home/editorial/PathsFocus'
+import AdCard from '@/components/home/editorial/AdCard'
+import InventoryGrid from '@/components/home/editorial/InventoryGrid'
+import BlurText from '@/components/react-bits/BlurText'
+import { TextScramble } from '@/components/core/text-scramble'
+import Magnet from '@/components/react-bits/Magnet'
+import { AnimatedShinyText } from '@/components/magicui/animated-shiny-text'
+import './editorial-home.css'
+
+// Vitrine pública: ISR curto entrega HTML do cache e regenera em segundo plano,
+// então anúncios novos aparecem em até 1 minuto sem pagar o custo por visita.
+export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: 'Anunciar carros grátis e encontrar seminovos',
-  description: 'Anuncie carros grátis, encontre seminovos à venda e compare preço com FIPE em uma plataforma com chat interno e dados reais.',
+  title: 'Carbi | anunciar carros grátis, seminovos à venda e FIPE',
+  description: 'Anuncie sem custo no plano gratuito, encontre seminovos à venda e consulte a FIPE quando ano e versão coincidirem.',
   keywords: ['anunciar carros grátis', 'seminovos à venda', 'carros à venda', 'anunciar carro', 'vender carro', 'comprar carro', 'tabela fipe'],
   alternates: { canonical: '/' },
   openGraph: {
     title: 'Carbi | anunciar carros grátis, seminovos à venda e FIPE',
-    description: 'Anuncie carros grátis, encontre seminovos à venda e compare preço com FIPE em uma plataforma com chat interno e dados reais.',
+    description: 'Anuncie sem custo no plano gratuito, encontre seminovos à venda e consulte a FIPE quando ano e versão coincidirem.',
     url: '/',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Carbi | anunciar carros grátis, seminovos à venda e FIPE',
-    description: 'Anuncie carros grátis, encontre seminovos à venda e compare preço com FIPE em uma plataforma com chat interno e dados reais.',
+    description: 'Anuncie sem custo no plano gratuito, encontre seminovos à venda e consulte a FIPE quando ano e versão coincidirem.',
   },
 }
 
 type Listing = Awaited<ReturnType<typeof getLatestPublicListings>>[number]
 
-function fipePercent(listing: Listing) {
-  const difference = getFipeDifferencePercent(
-    listing.price,
-    listing.fipe_price,
-    listing.fipe_difference_percent,
-  )
-  return difference === null ? null : Math.round(difference)
-}
+const benefits = [
+  {
+    icon: Megaphone,
+    title: 'Tráfego pago grátis',
+    copy: 'Seu anúncio entra nas campanhas de tráfego pago da Carbi, sem custo por clique ou exposição.',
+  },
+  {
+    icon: BadgeCheck,
+    title: 'Publicar é grátis',
+    copy: 'Plano gratuito com até 5 anúncios ativos e até 10 fotos por anúncio, com revisão antes de publicar.',
+  },
+  {
+    icon: Gauge,
+    title: 'FIPE no anúncio',
+    copy: 'Preço comparado com a tabela FIPE quando ano e versão batem, exibido no próprio anúncio.',
+  },
+  {
+    icon: MessageCircle,
+    title: 'Chat na Carbi',
+    copy: 'Negociação direta pelo chat interno, sem expor seu telefone e sem intermediário.',
+  },
+]
 
 export default async function HomePage() {
   let listings: Listing[] = []
   let fetchError = false
 
-  try {
-    listings = await getLatestPublicListings(100)
-  } catch {
+  const [latestResult, rankingResult] = await Promise.allSettled([
+    getLatestPublicListings(),
+    getMonthlyRankings('setembro-2026', 'new'),
+  ])
+
+  if (latestResult.status === 'fulfilled') {
+    listings = latestResult.value
+  } else {
     fetchError = true
   }
 
-  const recentListings = listings
-  const topBrands = [...new Set(listings.map((l) => l.brand))].slice(0, 6)
+  const ranking = rankingResult.status === 'fulfilled' ? rankingResult.value.slice(0, 5) : []
+  const carListings = listings.filter((listing) => listing.vehicle_type !== 'truck')
+  const truckListings = listings.filter((listing) => listing.vehicle_type === 'truck')
+  const heroListing = [...carListings].sort((a, b) => Number(b.price) - Number(a.price))[0] ?? null
 
-  const mapCar = (c: typeof cars[0]) => ({
-    brand: c.brand,
-    model: c.model,
-    version: c.version,
-    segment: c.segment,
-    priceBrl: c.priceBrl,
-    horsepower: c.horsepower,
-    fuelEconomyCityGas: c.fuelEconomyCityGas,
-    airbagsCount: c.airbagsCount,
-    slug: c.slug,
-    image: c.image,
-    idealFor: c.idealFor,
-  })
-  const comparisonCars = cars.filter((c) => c.isPopular).slice(0, 2).map(mapCar)
-  const allComparisonCars = cars.map(mapCar)
-
-  const categories = [
-    { label: 'SUVs', filter: 'SUV', img: '/categories/suv.jpg', badge: 'Mais procurados' },
-    { label: 'Elétricos', filter: 'Elétrico', img: '/categories/eletrico.jpg', badge: 'Zero emissão' },
-    { label: 'Picapes', filter: 'Pickup', img: '/categories/pickup.jpg', badge: 'Robustez total' },
-    { label: 'Esportivos', filter: 'Esportivo', img: '/categories/esportivo.jpg', badge: 'Pura performance' },
-    { label: 'Sedans', filter: 'sedan', img: '/categories/sedan.jpg', badge: 'Conforto e espaço' },
-    { label: 'Hatches', filter: 'hatch', img: '/categories/hatch.jpg', badge: 'Ágeis na cidade' },
-    { label: 'Híbridos', filter: 'híbrido', img: '/categories/hibrido.jpg', badge: 'Eficiência total' },
-    { label: 'Executivos', filter: 'executivo', img: '/categories/executivo.jpg', badge: 'Requisitados' },
-    { label: 'Acessíveis', filter: 'acessível', img: '/categories/acessivel.jpg', badge: 'Até R$ 60 mil' },
-    { label: 'Luxo', filter: 'luxo', img: '/categories/luxo.jpg', badge: 'Alto padrão' },
-  ]
-
-  const budgetOptions = [
-    { label: 'Qualquer orçamento', value: '' },
-    { label: 'Até R$ 50 mil', value: '50000' },
-    { label: 'Até R$ 80 mil', value: '80000' },
-    { label: 'Até R$ 120 mil', value: '120000' },
-    { label: 'Até R$ 200 mil', value: '200000' },
-  ]
+  const heroImageUrls = heroListing?.images?.map((image) => image.url) ?? []
 
   return (
-    <div className="cb-page">
-      {/* ═══ HERO ═══ */}
-      <section className="cb-hero">
-        <div className="cb-wrap">
-          <div className="cb-hero-grid">
-            <div className="cb-hero-copy">
-              <h1
-                className="cb-hero-title"
-                aria-label="Encontre, compre, venda ou pesquise o carro certo, sem complicação."
-              >
-                <span aria-hidden="true">
-                  <RotatingHeroWord /> o carro <u>certo</u>, sem complicação.
+    <div className={`e-page editorial-mode ${heroFont.variable}`} id="editorial-home">
+      <EditorialNav />
+      <EditorialMotion />
+
+      <div className="e-main">
+        {/* HERO */}
+        <section className="e-hero" aria-labelledby="e-title">
+          <div className="e-hero-copy">
+          <h1 id="e-title" className="e-display">
+            <BlurText
+              as="span"
+              className="e-blur-line"
+              text="Conectamos"
+              trigger="load"
+              animateBy="words"
+              delay={80}
+              stepDuration={0.5}
+              blur={8}
+              distance={30}
+            />
+            <BlurText
+              as="span"
+              className="e-blur-line"
+              text="compradores"
+              trigger="load"
+              animateBy="words"
+              delay={80}
+              stepDuration={0.5}
+              blur={8}
+              distance={30}
+            />
+            <BlurText
+              as="span"
+              className="e-blur-line"
+              text="e vendedores."
+              trigger="load"
+              animateBy="words"
+              delay={80}
+              stepDuration={0.5}
+              blur={8}
+              distance={30}
+            />
+          </h1>
+
+          <TextScramble className="e-hero-lead">
+            {'Carros usados com preço claro, FIPE na mesa e conversa direta entre quem compra e quem vende. Sem intermediário e sem expor seu telefone.'}
+          </TextScramble>
+
+          <div className="e-hero-row">
+            <div className="e-hero-actions">
+              <Magnet padding={40} magnetStrength={6} wrapperClassName="e-magnet">
+                <Link href="/carros-a-venda" className="e-underline-link">
+                  Ver carros
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              </Magnet>
+              <Link href="/anunciar-carro" className="e-btn e-btn--hero-cta">
+                Anunciar grátis
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+            <span className="e-hero-note">
+              <Clock size={13} aria-hidden="true" />
+              <AnimatedShinyText>anúncio grátis por tempo limitado</AnimatedShinyText>
+            </span>
+          </div>
+          </div>
+
+          <HeroImageZoom
+            src="/images/hero-editorial-range-rover.jpg"
+            alt="Range Rover branco em estúdio claro"
+          />
+        </section>
+
+        {/* VANTAGENS */}
+        <section className="e-section" data-reveal aria-labelledby="e-benefits-title">
+          <div className="e-meta"><span>(01)</span><span>vantagens</span></div>
+          <div className="e-section-head">
+            <h2 id="e-benefits-title" className="e-h2">Vantagens de anunciar na Carbi.</h2>
+            <Link href="/anunciar-carro" className="e-link">
+              Anunciar grátis
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <ul className="e-benefits">
+            {benefits.map(({ icon: Icon, title, copy }, index) => (
+              <li key={title} className="e-benefit">
+                <span className="e-benefit-icon" aria-hidden="true">
+                  <Icon size={22} strokeWidth={1.5} />
                 </span>
-              </h1>
-              <p className="cb-hero-lead">
-                Anuncie grátis, compare com a FIPE e negocie direto com o vendedor.
-                Dados reais, chat interno e as melhores ofertas de seminovos do país.
-              </p>
+                <span className="e-benefit-index">{String(index + 1).padStart(2, '0')}</span>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-              <div className="cb-hero-cta-row">
-                <Link href="/carros-a-venda" className="cb-btn cb-btn-lime cb-btn-arrow">
-                  Ver estoque completo
-                  <ArrowRight size={18} />
-                </Link>
-                <Link href="/anunciar-carro" className="cb-btn cb-btn-ghost cb-btn-arrow">
-                  <Plus size={18} />
-                  Anunciar grátis
-                </Link>
-              </div>
+        {/* PLACA */}
+        <section className="e-section" data-reveal aria-label="Faça seu anúncio">
+          <div className="e-meta"><span>(02)</span><span>Faça seu anúncio</span></div>
+          <EditorialPlate />
+        </section>
 
-              <div className="cb-hero-avatars">
-                <div className="cb-avatar-stack">
-                  {['/categories/suv.jpg', '/categories/sedan.jpg', '/categories/hatch.jpg'].map((src) => (
-                    <img key={src} src={src} alt="" className="cb-avatar" loading="lazy" />
-                  ))}
-                  <div className="cb-avatar-more">+8</div>
-                </div>
-                <p>
-                  <strong>32 mil+</strong> compradores ativos todo mês
-                </p>
-              </div>
+        {/* DESTAQUE */}
+        {heroListing ? (
+          <section className="e-section" data-reveal aria-labelledby="e-featured-title">
+            <div className="e-meta"><span>(03)</span><span>Em destaque</span></div>
+            <div className="e-section-head">
+              <h2 id="e-featured-title" className="e-h2">O anúncio em destaque.</h2>
+              <Link href="/carros-a-venda" className="e-link">
+                Ver todos os anúncios
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             </div>
 
-            <div className="cb-hero-visual">
-              <img
-                src="/images/Porsche 911 GT3 RS | Speed Art Motion Blur Photography.jpg"
-                alt="Porsche 911 GT3 RS em destaque na Carbi"
-                width={960}
-                height={816}
-                fetchPriority="high"
-              />
-            </div>
-
-          </div>
-
-          <HomeCounters />
-        </div>
-      </section>
-
-      {/* ═══ BUILD / SOLUTIONS ═══ */}
-      <section className="cb-section-pad cb-build-section">
-        <div className="cb-wrap">
-          <div className="cb-head cb-build-head">
-            <div>
-              <h2>Recursos para comprar e vender melhor</h2>
-            </div>
-          </div>
-          <div className={`cb-build-grid ${buildCardsLayout.grid}`}>
-            <Link href="/qual-carro" className={`cb-build-card cb-build-card-lime ${buildCardsLayout.card} ${buildCardsLayout.fipe}`}>
-              <div>
-                <h3>Compare com a FIPE</h3>
-                <p>Saiba se o preço está justo antes de fechar negócio.</p>
+            <div className="e-featured">
+              <div className="e-featured-media">
+                <MarketplaceListingImage
+                  brand={heroListing.brand}
+                  model={heroListing.model}
+                  year={heroListing.year_model}
+                  imageUrls={heroImageUrls}
+                  alt={`${heroListing.brand} ${heroListing.model} ${heroListing.year_model}`}
+                  sizes="(max-width: 900px) 100vw, 62vw"
+                  width={1600}
+                />
               </div>
-              <span className="cb-build-cta">
-                Comparar agora <ArrowRight size={16} />
-              </span>
-            </Link>
-            <Link href="/trafego-pago-gratis" className={`cb-build-card cb-build-card-light ${buildCardsLayout.card} ${buildCardsLayout.traffic}`}>
-              <div>
-                <h3>Tráfego pago grátis</h3>
-                <p>Divulgamos seus anúncios no Google e Meta Ads sem custo.</p>
-              </div>
-              <span className="cb-build-cta">
-                Saiba mais <ArrowRight size={16} />
-              </span>
-            </Link>
-          </div>
-        </div>
-      </section>
 
-      {/* ═══ PLATE LOOKUP ═══ */}
-      <section className="cb-section-pad cb-promo-before-listings">
-        <div className="cb-wrap">
-          <PlateBannerLookup />
-        </div>
-      </section>
-
-      {/* ═══ LISTINGS TABLE ═══ */}
-      <section className="cb-section-pad cb-stock-section">
-        <div className="cb-wrap">
-          <div className="cb-head">
-            <div>
-              <h2>Os anúncios mais procurados desta semana</h2>
-            </div>
-            <Link href="/carros-a-venda" className="cb-head-link">
-              Ver todos os carros
-              <ChevronRight size={16} />
-            </Link>
-          </div>
-
-          <div className="cb-listing-cards">
-            {recentListings.length > 0 ? (
-              recentListings.map((listing) => {
-                const fipe = fipePercent(listing)
-                const imageUrls = listing.images?.map((img) => img.url) || []
-                return (
-                  <Link key={listing.id} href={`/anuncios/${listing.slug}`} className="cb-listing-card">
-                    <div className="cb-listing-card-image">
-                      <MarketplaceListingImage
-                        brand={listing.brand}
-                        model={listing.model}
-                        year={listing.year_model}
-                        imageUrls={imageUrls}
-                        alt={`${listing.brand} ${listing.model} ${listing.year_model}`}
-                      />
-                      <div className="cb-listing-card-topbar">
-                        <span
-                          className="cb-listing-fav"
-                          aria-label="Favoritar"
-                          role="img"
-                        >
-                          ♡
-                        </span>
-                      </div>
-                    </div>
-                    <div className="cb-listing-card-body">
-                      <div className="cb-listing-card-head">
-                        <div className="cb-listing-card-title">
-                          <span className="cb-listing-card-brand">{listing.brand}</span>
-                          <span className="cb-listing-card-model">{listing.model}</span>
-                        </div>
-                        {listing.version ? (
-                          <span className="cb-listing-card-version">{listing.version}</span>
-                        ) : null}
-                      </div>
-
-                      <div className="cb-listing-card-specs">
-                        <div className="cb-listing-spec">
-                          <CalendarIcon size={13} />
-                          <span className="cb-listing-spec-label">Ano</span>
-                          <span className="cb-listing-spec-value">{listing.year_model}</span>
-                        </div>
-                        <div className="cb-listing-spec">
-                          <Gauge size={13} />
-                          <span className="cb-listing-spec-label">KM</span>
-                          <span className="cb-listing-spec-value">
-                            {listing.mileage ? `${(listing.mileage / 1000).toFixed(listing.mileage % 1000 === 0 ? 0 : 1)}k` : '0'}
-                          </span>
-                        </div>
-                        {listing.transmission ? (
-                          <div className="cb-listing-spec">
-                            <Settings2 size={13} />
-                            <span className="cb-listing-spec-label">Câmbio</span>
-                            <span className="cb-listing-spec-value">{listing.transmission}</span>
-                          </div>
-                        ) : null}
-                      </div>
-
-                      <div className="cb-listing-card-footer">
-                        <strong className="cb-listing-card-price-main">{formatBRL(Number(listing.price))}</strong>
-                        <span className={`cb-listing-fipe-inline ${fipe === null ? 'is-unavailable' : fipe <= -3 ? 'is-good' : fipe >= 3 ? 'is-bad' : 'is-neutral'}`}>
-                          {fipe === null ? null : fipe <= -3 ? <TrendingDown size={10} /> : fipe >= 3 ? <TrendingUp size={10} /> : null}
-                          {fipe === null
-                            ? 'FIPE indisponível'
-                            : fipe <= -3
-                              ? `${Math.abs(fipe)}% abaixo da FIPE`
-                              : fipe >= 3
-                                ? `${Math.abs(fipe)}% acima da FIPE`
-                                : 'Na média da FIPE'}
-                        </span>
-                        <span className="cb-listing-card-arrow" aria-hidden="true">
-                          <ArrowRight size={14} />
-                        </span>
-                      </div>
-                      {listing.city ? (
-                        <span className="cb-listing-card-location">
-                          <MapPin size={11} />
-                          <span className="cb-listing-card-location-text">
-                            {listing.city}{listing.state ? `, ${listing.state}` : ''}
-                          </span>
-                        </span>
-                      ) : null}
-                    </div>
+              <div className="e-featured-copy">
+                <span className="e-featured-brand">{heroListing.brand}</span>
+                <h3>{heroListing.model}</h3>
+                {heroListing.version ? <p>{heroListing.version}</p> : null}
+                <dl>
+                  <div><dt>Ano</dt><dd>{heroListing.year_model}</dd></div>
+                  {heroListing.mileage ? (
+                    <div><dt>Km</dt><dd>{(heroListing.mileage / 1000).toFixed(heroListing.mileage % 1000 === 0 ? 0 : 1)} mil</dd></div>
+                  ) : null}
+                  {heroListing.transmission ? (
+                    <div><dt>Câmbio</dt><dd>{Array.isArray(heroListing.transmission) ? heroListing.transmission.join(' / ') : heroListing.transmission}</dd></div>
+                  ) : null}
+                  {heroListing.city ? <div><dt>Cidade</dt><dd>{heroListing.city}{heroListing.state ? `, ${heroListing.state}` : ''}</dd></div> : null}
+                </dl>
+                <div className="e-featured-foot">
+                  <strong>{formatBRL(Number(heroListing.price))}</strong>
+                  <Link href={`/anuncios/${heroListing.slug}`} className="e-btn">
+                    Ver anúncio
+                    <ArrowUpRight size={17} aria-hidden="true" />
                   </Link>
-                )
-              })
-            ) : (
-              <div className="cb-listing-empty">
-                {fetchError ? 'Carregando anúncios...' : 'Nenhum anúncio ainda'}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ EXPLORE BY STYLE ═══ */}
-      <section className="cb-section-pad cb-explore-section">
-        <div className="cb-wrap">
-          <div className="cb-explore-head">
-            <div>
-              <p className="cb-eyebrow">Explore por estilo</p>
-              <h2>Encontre o seu estilo</h2>
-            </div>
-          </div>
-
-          <ExploreCarousel categories={categories} />
-        </div>
-      </section>
-
-      {/* ═══ HOW IT WORKS ═══ */}
-      <section className="cb-section-pad cb-process-section">
-        <div className="cb-wrap cb-process-grid">
-          <div>
-            <p className="cb-eyebrow">Como funciona</p>
-            <h2 style={{ fontFamily: 'var(--cb-head)', fontSize: 'clamp(28px, 4vw, 42px)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.1, margin: '0 0 12px' }}>
-              Do jeito mais simples
-            </h2>
-            <p style={{ fontSize: 16, lineHeight: 1.6, color: 'var(--cb-ink-soft)', margin: '0 0 24px', maxWidth: '46ch' }}>
-              Do primeiro filtro ao contrato, todo o processo pensado para você economizar tempo e dinheiro.
-            </p>
-
-            <div className="cb-process-step">
-              <div className="cb-step-num">01</div>
-              <div className="cb-step-body">
-                <h3>Busque o carro ideal</h3>
-                <p>Filtre por marca, preço, ano e cidade. Compare com a FIPE e veja os dados reais de cada veículo.</p>
+                </div>
               </div>
             </div>
-            <div className="cb-process-step">
-              <div className="cb-step-num">02</div>
-              <div className="cb-step-body">
-                <h3>Fale direto com o vendedor</h3>
-                <p>Chat interno, sem intermediários. Tire dúvidas, combine visita e negocie com segurança.</p>
-              </div>
-            </div>
-            <div className="cb-process-step">
-              <div className="cb-step-num">03</div>
-              <div className="cb-step-body">
-                <h3>Fechou o negócio</h3>
-                <p>Dados verificados, preço justo, zero surpresas. O carro certo, no preço certo.</p>
-              </div>
-            </div>
-          </div>
+          </section>
+        ) : null}
 
-          <div className="cb-process-visual">
-            <img src="/images/ChatGPT Image 31 de ago. de 2026, 22_12_52-2.png" alt="Chat interno Carbi" loading="lazy" />
-          </div>
-        </div>
-      </section>
-
-      {/* ═══ RANKINGS BANNER ═══ */}
-      <RankingsBanner />
-
-      {/* ═══ MODEL COMPARISON ═══ */}
-      <ModelComparison cars={comparisonCars} allCars={allComparisonCars} />
-
-      {/* ═══ BRAND MARQUEE ═══ */}
-      <section className="cb-marquee" aria-label="Marcas disponíveis">
-        <div className="cb-marquee-track">
-          {[...topBrands, ...topBrands].map((brand, i) => (
-            <Link key={`${brand}-${i}`} href={`/carros-a-venda?brand=${encodeURIComponent(brand)}`} className="cb-marquee-item">
-              <Zap size={18} fill="currentColor" />
-              {brand}
+        {/* INVENTÁRIO */}
+        <section className="e-section" data-reveal aria-labelledby="e-inventory-title">
+          <div className="e-meta"><span>(04)</span><span>À venda agora</span></div>
+          <div className="e-section-head">
+            <h2 id="e-inventory-title" className="e-h2">Anúncios à venda.</h2>
+            <Link href="/carros-a-venda" className="e-link">
+              Ver todos os anúncios
+              <ArrowRight size={16} aria-hidden="true" />
             </Link>
-          ))}
-        </div>
-      </section>
+          </div>
 
-      {/* ═══ FINAL CTA ═══ */}
-      <section className="cb-final-cta">
-        <div className="cb-wrap">
-          <div className="cb-cta-block">
-            <div>
-              <div className="cb-cta-eyebrow">Carbi</div>
-              <h2>Pronto para encontrar o carro certo?</h2>
-              <p>
-                Anuncie grátis, compare preços com a FIPE e negocie direto com o vendedor.
-                Sem complicação, do jeito que deveria ser.
-              </p>
-              <div className="cb-hero-cta-row" style={{ marginBottom: 0 }}>
-                <Link href="/carros-a-venda" className="cb-btn cb-btn-dark cb-btn-arrow">
-                  Explorar carros
-                  <ArrowRight size={18} />
-                </Link>
-                <Link href="/anunciar-carro" className="cb-btn cb-btn-ghost cb-btn-arrow">
-                  <Plus size={18} />
-                  Anunciar grátis
-                </Link>
-              </div>
+          {fetchError ? (
+            <p className="e-empty">Não foi possível carregar os anúncios agora.</p>
+          ) : listings.length === 0 ? (
+            <p className="e-empty">Ainda não há anúncios publicados.</p>
+          ) : (
+            <InventoryGrid listings={listings} />
+          )}
+        </section>
+
+        {/* CAMINHOS */}
+        <section className="e-section" data-reveal aria-labelledby="e-paths-title">
+          <div className="e-meta"><span>(05)</span><span>o jeito carbi</span></div>
+          <h2 id="e-paths-title" className="e-h2">Três jeitos de começar.</h2>
+          <PathsFocus />
+        </section>
+
+        {/* CAMINHÕES */}
+        {truckListings.length > 0 ? (
+          <section className="e-section e-trucks-band" data-reveal aria-labelledby="e-trucks-title">
+            <div className="e-meta"><span>(06)</span><span>Peso pesado</span></div>
+            <div className="e-section-head">
+              <h2 id="e-trucks-title" className="e-h2">Caminhões à venda.</h2>
+              <Link href="/caminhoes" className="e-link">
+                Ver todos os caminhões
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             </div>
-            <div className="cb-cta-big">
-              <strong>4.9</strong>
-              <span>avaliação média dos usuários</span>
+            <div className="e-ad-grid">
+              {truckListings.slice(0, 8).map((listing) => (
+                <AdCard key={listing.id} listing={listing} />
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {/* CHAT */}
+        <section className="e-section e-chat" data-reveal aria-labelledby="e-chat-title">
+          <div className="e-meta"><span>(07)</span><span>Negociação</span></div>
+          <div className="e-chat-grid">
+            <div>
+              <h2 id="e-chat-title" className="e-h2">
+                A conversa fica na Carbi, <span className="e-muted">não no seu telefone.</span>
+              </h2>
+              <p className="e-chat-copy">
+                Combine detalhes, fotos e test drive pelo chat interno. Seu número só aparece
+                se você quiser.
+              </p>
+              <Link href="/anunciar-carro" className="e-btn">
+                Começar um anúncio
+                <ArrowUpRight size={17} aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="e-chat-ui" aria-hidden="true">
+              <div className="e-chat-top">
+                <span className="e-avatar" />
+                <div><strong>Peugeot 2008 GT</strong><small>Chat interno · Carbi</small></div>
+                <span className="e-dot" />
+              </div>
+              <div className="e-bubble e-bubble--them">Ainda está disponível?</div>
+              <div className="e-bubble e-bubble--me">Está sim. Quer marcar um test drive?</div>
+              <div className="e-bubble e-bubble--them">Pode ser sábado de manhã?</div>
+              <div className="e-chat-input"><span>Escreva uma mensagem</span><span className="e-chat-send"><ArrowRight size={14} /></span></div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        {/* RANKING */}
+        {ranking.length > 0 ? (
+          <section className="e-section" data-reveal aria-labelledby="e-ranking-title">
+            <div className="e-meta"><span>(08)</span><span>Setembro de 2026</span></div>
+            <div className="e-section-head">
+              <h2 id="e-ranking-title" className="e-h2">Os mais emplacados.</h2>
+              <Link href="/carros-mais-vendidos-brasil/setembro-2026" className="e-link">
+                Ranking completo
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
+            </div>
+            <ol className="e-ranking">
+              {ranking.map((car) => (
+                <li key={car.slug}>
+                  <span className="e-rank-pos">{String(car.position).padStart(2, '0')}</span>
+                  <span className="e-rank-name"><span>{car.brand}</span> {car.model}</span>
+                  <span className="e-rank-units">{car.unitsSold.toLocaleString('pt-BR')} un.</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
+
+        {/* CTA */}
+        <section className="e-cta" data-reveal>
+          <span className="e-pill">Comece agora</span>
+          <h2>O próximo carro começa com uma boa conversa.</h2>
+          <div className="e-actions">
+            <Link href="/anunciar-carro" className="e-btn e-btn--accent">
+              Anunciar meu carro
+              <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+            <Link href="/carros-a-venda" className="e-link">
+              Encontrar um carro
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+          <span className="e-cta-note">
+            <ShieldCheck size={15} aria-hidden="true" />
+            Placa privada, FIPE quando ano e versão batem
+          </span>
+        </section>
+      </div>
     </div>
   )
 }

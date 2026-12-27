@@ -20,17 +20,19 @@ import {
   Car,
   ChevronRight,
 } from 'lucide-react'
-import { ListingPublic } from '@/lib/marketplace'
+import { ListingPublic, publicListingPath } from '@/lib/marketplace'
 import { formatBRL } from '@/data/cars'
 import { trackEvent } from '@/lib/analytics'
 import ListingImageGallery from './ListingImageGallery'
 import ChatStarter from './ChatStarter'
 import OfferHistory from './OfferHistory'
+import FipeHistoryChart from './FipeHistoryChart'
 import { getSupabaseBrowserClient, isSupabaseBrowserConfigured } from '@/lib/supabase-browser'
 import MarketplaceListingImage from './MarketplaceListingImage'
 import ConfirmModal from '@/components/animations/ConfirmModal'
 import Tooltip from '@/components/animations/Tooltip'
 import { parseDescription } from '@/lib/format-description'
+import './vehicle-detail.css'
 
 interface VehicleDetailViewProps {
   listing: ListingPublic
@@ -50,6 +52,7 @@ interface VehicleDetailViewProps {
     diffValue?: number | null
   }
   currentFipePrice?: number | null
+  currentFipeReferenceMonth?: string | null
 }
 
 function formatDate(value: string | null | undefined) {
@@ -73,20 +76,13 @@ function firstName(name: string | null | undefined) {
   return parts[0] || 'Vendedor particular'
 }
 
-function getFipeLabel(status: VehicleDetailViewProps['comparison']['status']) {
-  if (status === 'below') return 'Abaixo da FIPE'
-  if (status === 'near') return 'Na média da FIPE'
-  if (status === 'above') return 'Acima da FIPE'
-  return 'FIPE indisponível'
-}
-
 export default function VehicleDetailView({
   listing,
   sellerInfo,
   relatedListings,
   enrichment,
-  comparison,
   currentFipePrice,
+  currentFipeReferenceMonth,
 }: VehicleDetailViewProps) {
   const [isFavorite, setIsFavorite] = useState(false)
   const [sessionUserId, setSessionUserId] = useState<string | null>(null)
@@ -120,11 +116,12 @@ export default function VehicleDetailView({
   }, [listing.id])
 
   const listingImages = useMemo(() => listing.images?.map((img) => img.url).filter(Boolean) || [], [listing.images])
-  const fipePrice = currentFipePrice ?? (listing.fipe_price ? Number(listing.fipe_price) : null)
+  const fipePrice = currentFipePrice !== undefined
+    ? currentFipePrice
+    : (listing.fipe_price ? Number(listing.fipe_price) : null)
   const price = Number(listing.price)
   const diffValue = fipePrice ? price - fipePrice : null
   const diffPercent = fipePrice ? (diffValue! / fipePrice) * 100 : null
-  const fipeStatus = getFipeLabel(comparison.status)
   const dealPercentLabel = diffPercent == null ? null : `${diffPercent > 0 ? '+' : ''}${diffPercent.toFixed(1).replace('.', ',')}%`
 
   const detailItems = [
@@ -142,7 +139,7 @@ export default function VehicleDetailView({
       { icon: null, label: 'Capacidade de carga', value: listing.load_capacity != null ? `${listing.load_capacity.toLocaleString('pt-BR')} kg` : 'Não informado' },
       { icon: null, label: 'PBT', value: listing.pbt != null ? `${listing.pbt.toLocaleString('pt-BR')} kg` : 'Não informado' },
       { icon: null, label: 'CMT', value: listing.cmt != null ? `${listing.cmt.toLocaleString('pt-BR')} kg` : 'Não informado' },
-      { icon: null, label: 'FIPE', value: listing.fipe_price != null ? 'Disponível' : 'Indisponível' },
+    { icon: null, label: 'FIPE', value: fipePrice != null ? formatBRL(fipePrice) : 'Indisponível' },
     ] : []),
   ]
 
@@ -221,7 +218,8 @@ export default function VehicleDetailView({
                 <div className="fingen-detail-price-fipe">
                   <span>FIPE {formatBRL(fipePrice)}</span>
                   {dealPercentLabel && (
-                    <span className="fingen-detail-price-badge">
+                    <span className={`fingen-detail-price-badge ${diffValue !== null && diffValue <= 0 ? 'is-good' : 'is-bad'}`}>
+                      {diffValue !== null && diffValue <= 0 ? <TrendingDown size={12} /> : <TrendingUp size={12} />}
                       {dealPercentLabel}
                     </span>
                   )}
@@ -253,35 +251,18 @@ export default function VehicleDetailView({
 
       {/* Below: the rest of the listing, full width */}
       <div className="fingen-detail-rest">
-        {/* FIPE Comparison */}
-        <section className="fingen-detail-card-dark">
-          <div className="fingen-detail-dark-header">
-            <h3 style={{ color: '#FFFFFF' }}>Comparativo FIPE</h3>
-            <span className={`fingen-detail-dark-badge ${comparison.status === 'below' ? 'success' : ''}`}>
-              {fipeStatus}
-            </span>
-          </div>
-          {fipePrice ? (
-            <>
-              <div className="fingen-detail-dark-value">{formatBRL(fipePrice)}</div>
-              <div className="fingen-detail-dark-label">
-                {listing.fipe_reference_month
-                  ? `Tabela FIPE · referência ${listing.fipe_reference_month}`
-                  : 'Tabela FIPE · referência não informada'}
-              </div>
-              {diffValue !== null && (
-                <div className="fingen-detail-dark-diff">
-                  <span className={diffValue <= 0 ? 'positive' : 'negative'}>
-                    {diffValue <= 0 ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
-                    {diffValue > 0 ? '+' : ''}{formatBRL(diffValue)}
-                  </span>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="fingen-detail-dark-label">Valor de referência indisponível no momento.</div>
-          )}
-        </section>
+        {/* FIPE History Chart */}
+        {fipePrice && (
+          <FipeHistoryChart
+            brand={listing.brand}
+            model={listing.model}
+            version={listing.version}
+            year={listing.year_model}
+            currentFipePrice={fipePrice}
+            askingPrice={price}
+            referenceMonth={listing.fipe_reference_month}
+          />
+        )}
 
         {/* Details */}
         <section className="fingen-detail-card">
@@ -397,7 +378,7 @@ export default function VehicleDetailView({
           </div>
           <div className="fingen-detail-similar-grid">
             {relatedListings.slice(0, 4).map((item) => (
-              <Link href={`/anuncios/${item.slug}`} className="fingen-detail-similar-card" key={item.id}>
+              <Link href={publicListingPath(item)} className="fingen-detail-similar-card" key={item.id}>
                 <div className="fingen-detail-similar-img">
                   <MarketplaceListingImage
                     brand={item.brand}
@@ -406,6 +387,7 @@ export default function VehicleDetailView({
                     imageUrls={item.images?.map((image) => image.url) || []}
                     alt={item.title}
                     className="h-full w-full object-cover"
+                    width={800}
                   />
                 </div>
                 <div className="fingen-detail-similar-body">
@@ -423,8 +405,9 @@ export default function VehicleDetailView({
       {/* Mobile Bottom Bar */}
       <div className="fingen-detail-mobile-bar">
         <div className="fingen-detail-mobile-price">
+          <span>Preço anunciado</span>
           <strong>{formatBRL(price)}</strong>
-          {fipePrice && <span>FIPE {formatBRL(fipePrice)}</span>}
+          {fipePrice && <span>FIPE {formatBRL(fipePrice)} · {currentFipeReferenceMonth || listing.fipe_reference_month || 'referência não informada'}</span>}
         </div>
         <div className="fingen-detail-mobile-chat">
           <ChatStarter listingId={listing.id} label="Chat" />

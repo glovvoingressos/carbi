@@ -7,7 +7,7 @@
     "node": ">=20.9.0"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint src/app/entrar/page.tsx src/app/cadastro/page.tsx src/app/minha-conta/page.tsx src/components/marketplace/AuthCard.tsx src/components/marketplace/ProfilePanel.tsx",
@@ -15,15 +15,19 @@
     "test:marketplace:e2e": "node scripts/test-marketplace-e2e.mjs",
     "test:autodev:e2e": "node scripts/test-autodev-e2e.mjs",
     "sync:fipe:catalog": "node scripts/sync-fipe-catalog.mjs",
+    "backfill:fipe": "node --experimental-strip-types scripts/backfill-fipe-snapshots.mjs",
     "audit:catalog:tech": "node scripts/audit-catalog-tech.mjs",
     "sync:hf:fipex:catalog": "node scripts/sync-hf-fipex-catalog.mjs",
-    "sync:autodev:catalog": "node scripts/sync-autodev-catalog.mjs"
+    "sync:autodev:catalog": "node scripts/sync-autodev-catalog.mjs",
+    "reclassify:trucks": "node --experimental-strip-types scripts/reclassify-truck-listings.mjs",
+    "secure:legacy-plates": "node --experimental-strip-types scripts/secure-legacy-plates.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@base-ui/react": "^1.6.0",
+    "@gsap/react": "^2.1.2",
     "@openrouter/sdk": "^0.12.7",
     "@supabase/ssr": "^0.12.3",
     "@supabase/supabase-js": "^2.102.1",
@@ -35,6 +39,8 @@
     "car-query": "^1.0.12",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "gsap": "^3.15.0",
+    "iconsax-react": "^0.0.8",
     "lucide-react": "^1.7.0",
     "motion": "^12.42.2",
     "n": "^10.2.0",
@@ -56,6 +62,7 @@
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
+    "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.4",
     "eslint-config-next": "^16.2.7",
     "jsdom": "^29.1.1",

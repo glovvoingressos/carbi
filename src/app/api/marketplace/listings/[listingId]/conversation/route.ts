@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAuthContext } from '@/lib/auth-server'
 import { safeSanitizeMessage } from '@/lib/marketplace'
-import { getSupabaseServerClient, isSupabaseConfigured } from '@/lib/supabase-server'
+import { getSupabaseAdminClient, getSupabaseServerClient, isSupabaseConfigured } from '@/lib/supabase-server'
 import { sendNewMessageEmail } from '@/lib/email'
 import { notifyNewMessage } from '@/lib/notifications'
 
@@ -39,7 +39,13 @@ export async function POST(
       return NextResponse.json({ error: 'Você não pode abrir conversa no próprio anúncio.' }, { status: 400 })
     }
 
-    const { data: conversation, error: conversationError } = await supabase
+    // A policy de INSERT em conversations valida o anúncio por um EXISTS em
+    // vehicle_listings, tabela que deixou de ser legível para compradores no
+    // hardening de placas — o INSERT direto passava a violar a policy. As mesmas
+    // regras já são checadas acima (anúncio ativo e vendedor = dono do anúncio),
+    // então a gravação roda com o cliente de serviço. A migration
+    // 20261209_fix_conversation_insert_policy.sql corrige a policy na origem.
+    const { data: conversation, error: conversationError } = await (getSupabaseAdminClient() ?? supabase)
       .from('conversations')
       .upsert(
         {

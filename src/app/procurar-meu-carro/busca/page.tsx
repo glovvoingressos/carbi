@@ -13,6 +13,7 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Minha busca',
   description: 'Acompanhe sua busca no Carbi e as oportunidades compatíveis que encontramos para você.',
+  robots: { index: false, follow: false },
 }
 
 const levelClass: Record<MatchLevel, string> = {
@@ -35,7 +36,7 @@ export default async function BuscaPage({ searchParams }: { searchParams: Promis
   await Promise.all(unread.map((m) => resetMatchRead(search.id, m.id)))
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-10">
+    <div className="ec-page mx-auto w-full max-w-4xl px-4 py-10">
       <div className="mb-8">
         <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#1A1A1A] px-3 py-1.5 text-xs font-bold tracking-widest text-[#D4F576]">
           <BellRing size={13} /> PROCURE MEU CARRO
@@ -88,6 +89,7 @@ export default async function BuscaPage({ searchParams }: { searchParams: Promis
                       imageUrls={l.image ? [l.image] : []}
                       alt={`${l.brand} ${l.model} ${l.year_model}`}
                       className="h-full w-full object-cover"
+                      width={800}
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center bg-[#EDEBE6] text-[#857C6B]">

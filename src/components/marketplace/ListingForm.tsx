@@ -2,23 +2,52 @@
 
 import { useEffect, useMemo, useRef, useState, type DragEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { motion } from 'motion/react'
-import { Loader2, ArrowRight, ArrowLeft, ImagePlus, MoveLeft, MoveRight, Trash2, Check, Sparkles } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import {
+  Loader2,
+  ArrowRight,
+  ArrowLeft,
+  ImagePlus,
+  MoveLeft,
+  MoveRight,
+  Trash2,
+  Check,
+  Calendar,
+  Camera,
+  Car,
+  ClipboardCheck,
+  Gauge,
+  MapPin,
+  MessageCircle,
+  ShieldCheck,
+} from 'lucide-react'
 import Link from 'next/link'
 import type { FipeResult } from '@/lib/fipe-api'
 import { getSupabaseBrowserClient, isSupabaseBrowserConfigured } from '@/lib/supabase-browser'
-import { resolveSessionOrTimeout } from '@/lib/session-ready'
 import { trackEvent } from '@/lib/analytics'
-import { lookupPlateClient, readPlateLookup } from '@/lib/integrations/placaapi/client'
+import { clearPlateLookup, lookupPlateClient, readPlateLookup } from '@/lib/integrations/placaapi/client'
 import type { PlacaApiResponse } from '@/lib/integrations/placaapi/types'
 import PlateInput from '@/components/marketplace/PlateInput'
+import ListingStepper from '@/components/marketplace/ListingStepper'
+import ListingLivePreview from '@/components/marketplace/ListingLivePreview'
+import {
+  ACCOUNT_INITIAL,
+  ACCOUNT_INPUT_IDS,
+  formatCPF,
+  formatPhone,
+  getAccountErrors as getAccountErrorsShared,
+  type AccountField,
+} from '@/components/marketplace/account-fields'
 import {
   LISTING_ALLOWED_TYPES,
   LISTING_MAX_IMAGES,
   LISTING_MAX_IMAGE_SIZE_MB,
   buildFipeSnapshot,
+  buildFipeResultFromPlateLookup,
+  getListingImageRejection,
   getFipeComparison,
   normalizeOptionalItems,
+  normalizePlateFinal,
   formatBrazilianInt,
   parseBrazilianInt,
   parseMoneyInputToNumber,
@@ -27,7 +56,7 @@ import { formatBRL } from '@/data/cars'
 import { enrichVehicle } from '@/lib/vehicle-enrichment'
 import { brandsAreEquivalent } from '@/lib/brand-normalization'
 import { parseDescription } from '@/lib/format-description'
-import DescriptionAiControls from './DescriptionAiControls'
+import { FUEL_OPTIONS, TRANSMISSION_OPTIONS } from '@/lib/vehicle-filter-normalization'
 import {
   LISTING_DRAFT_KEY,
   clearListingDraftImages,
@@ -59,6 +88,44 @@ interface UploadImageItem {
   previewUrl: string
 }
 
+type ImageUploadProgress = {
+  completed: number
+  total: number
+  currentImage: number | null
+  phase: 'uploading' | 'saving'
+}
+
+function ImageUploadStatus({ progress }: { progress: ImageUploadProgress }) {
+  const percent = progress.phase === 'saving'
+    ? 100
+    : Math.round((progress.completed / progress.total) * 100)
+  const message = progress.phase === 'saving'
+    ? 'Fotos enviadas. Salvando o anúncio…'
+    : progress.currentImage
+      ? `Enviando foto ${progress.currentImage} de ${progress.total}`
+      : `${progress.completed} de ${progress.total} fotos enviadas`
+
+  return (
+    <div className="rounded-xl border border-[#E5E5E5] bg-white px-4 py-3 text-left" role="status" aria-live="polite">
+      <div className="mb-2 flex items-center justify-between gap-3 text-xs font-semibold text-[#333]">
+        <span>{message}</span>
+        <span>{percent}%</span>
+      </div>
+      <div
+        className="h-1.5 overflow-hidden rounded-full bg-[#EAEAEA]"
+        role="progressbar"
+        aria-label="Progresso do envio das fotos"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+        aria-valuetext={message}
+      >
+        <div className="h-full rounded-full bg-[#0071e3] transition-[width] duration-300" style={{ width: `${percent}%` }} />
+      </div>
+    </div>
+  )
+}
+
 type PlateFormData = {
   brand: string
   model: string
@@ -74,8 +141,6 @@ type PlateFormData = {
   version: string
   fipePrice?: number | null
   fipeReference?: string | null
-  fipeModelName?: string | null
-  fipeCode?: string | null
   truck_type?: string | null
   truck_body_type?: string | null
   load_capacity?: number | null
@@ -107,6 +172,7 @@ interface FormState {
   optionalItems: string
   engine: string
   horsepower: string
+  plateFinal: string
   doors: string
   vin: string
   truck_type: string
@@ -118,20 +184,7 @@ interface FormState {
   cmt: string
   truck_category: string
   structured_data: Record<string, unknown>
-  private_plate: string
-  private_lookup_brand: string
-  private_lookup_model: string
-  private_lookup_year_model: string
-  private_lookup_version: string
-  private_fipe_model_name: string
-  private_fipe_code: string
 }
-
-const LISTING_FLOW_STEPS = [
-  { id: 1, label: 'Veículo' },
-  { id: 2, label: 'Dados e fotos' },
-  { id: 3, label: 'Revisão e publicação' },
-] as const
 
 interface CatalogCar {
   brand: string
@@ -179,6 +232,7 @@ const INITIAL_STATE: FormState = {
   optionalItems: '',
   engine: '',
   horsepower: '',
+  plateFinal: '',
   doors: '',
   vin: '',
   truck_type: '',
@@ -190,43 +244,7 @@ const INITIAL_STATE: FormState = {
   cmt: '',
   truck_category: '',
   structured_data: {},
-  private_plate: '',
-  private_lookup_brand: '',
-  private_lookup_model: '',
-  private_lookup_year_model: '',
-  private_lookup_version: '',
-  private_fipe_model_name: '',
-  private_fipe_code: '',
 
-}
-
-const ACCOUNT_INITIAL = { name: '', phone: '', cpf: '', email: '', password: '', confirmPassword: '' }
-
-function formatCPF(v: string) {
-  const d = v.replace(/\D/g, '').slice(0, 11)
-  return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2')
-}
-
-function formatPhone(v: string) {
-  const d = v.replace(/\D/g, '').slice(0, 11)
-  return d.length <= 10
-    ? d.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{4})(\d)/, '$1-$2')
-    : d.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d)/, '$1-$2')
-}
-
-function isValidCPF(cpf: string) {
-  const d = cpf.replace(/\D/g, '')
-  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false
-  let s = 0
-  for (let i = 0; i < 9; i++) s += parseInt(d[i]) * (10 - i)
-  let r = (s * 10) % 11
-  if (r === 10) r = 0
-  if (r !== parseInt(d[9])) return false
-  s = 0
-  for (let i = 0; i < 10; i++) s += parseInt(d[i]) * (11 - i)
-  r = (s * 10) % 11
-  if (r === 10) r = 0
-  return r === parseInt(d[10])
 }
 
 const EMPTY_TECHNICAL: TechnicalSnapshot = {
@@ -294,6 +312,20 @@ function extractVersionFromFipeModel(fullModelName: string, selectedModelName: s
   return full
 }
 
+const BRAZIL_UFS = [
+  'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
+] as const
+
+function withSelectOption(options: readonly string[], value: string): string[] {
+  if (!value) return [...options]
+  const match = options.find((option) => normalize(option) === normalize(value))
+  return match ? [...options] : [value, ...options]
+}
+
+function canonicalOption(options: readonly string[], value: string): string {
+  return options.find((option) => normalize(option) === normalize(value)) || value
+}
+
 function authHeader(token: string) {
   return {
     Authorization: `Bearer ${token}`,
@@ -306,23 +338,38 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
   const [listingSubStep, setListingSubStep] = useState(1)
+  const [stepDirection, setStepDirection] = useState(1)
+  const shouldReduceMotion = useReducedMotion()
   const [form, setForm] = useState<FormState>({ ...INITIAL_STATE, vehicle_type: vehicleType })
   const [images, setImages] = useState<UploadImageItem[]>([])
 
   const [fipeResult, setFipeResult] = useState<FipeResult | null>(null)
   const [catalogCars, setCatalogCars] = useState<CatalogCar[]>([])
   const [technical, setTechnical] = useState<TechnicalSnapshot>(EMPTY_TECHNICAL)
+  const plateFipeLookupRef = useRef(false)
+  // Placa completa fica só em memória até o envio; o anúncio público recebe
+  // apenas o último caractere e a placa completa vai para o cofre privado.
+  const privatePlateRef = useRef('')
 
   const [sessionReady, setSessionReady] = useState(false)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [fipeLoading, setFipeLoading] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [imageUploadProgress, setImageUploadProgress] = useState<ImageUploadProgress | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
   const [account, setAccount] = useState(ACCOUNT_INITIAL)
   const [accountEmailExists, setAccountEmailExists] = useState(false)
   const [validationDetails, setValidationDetails] = useState<string[]>([])
+  const [imageErrors, setImageErrors] = useState<string[]>([])
+  const [manualVehicleMode, setManualVehicleMode] = useState(false)
   const [titleTouched, setTitleTouched] = useState(false)
+  const [isDraggingImages, setIsDraggingImages] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, boolean>>>({})
+  const [accountErrors, setAccountErrors] = useState<Partial<Record<keyof typeof ACCOUNT_INITIAL, string>>>({})
   const draftHydrated = useRef(false)
+  const stepHeadingRef = useRef<HTMLHeadingElement | null>(null)
+  const [draftReady, setDraftReady] = useState(false)
 
   const resolveCatalogModelName = (brandName: string, rawModelName: string): string => {
     const normalizedRaw = normalize(rawModelName)
@@ -349,16 +396,17 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
   useEffect(() => {
     let cancelled = false
     const restoreDraft = async () => {
-      let parsed: { form: FormState; currentStep: number; listingSubStep: number } | null = null
+      let parsed: { form: FormState; currentStep: number; listingSubStep: number; manualVehicleMode?: boolean } | null = null
       try {
         parsed = parseListingDraft<FormState>(localStorage.getItem(LISTING_DRAFT_KEY))
       } catch {
         // Continue with an empty draft when browser storage is unavailable.
       }
       if (parsed && !cancelled) {
-        setForm({ ...INITIAL_STATE, ...parsed.form })
+        setForm({ ...INITIAL_STATE, ...parsed.form, plateFinal: normalizePlateFinal(parsed.form.plateFinal) || '' })
         setCurrentStep(parsed.currentStep)
         setListingSubStep(parsed.listingSubStep)
+        setManualVehicleMode(parsed.manualVehicleMode === true)
       }
 
       try {
@@ -372,7 +420,10 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
       } catch {
         // A browser without IndexedDB can still recover the text fields.
       } finally {
-        if (!cancelled) draftHydrated.current = true
+        if (!cancelled) {
+          draftHydrated.current = true
+          setDraftReady(true)
+        }
       }
     }
 
@@ -381,10 +432,29 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
   }, [])
 
   useEffect(() => {
-    const plate = new URLSearchParams(window.location.search).get('placa')
+    if (!draftReady) return
+    const queryPlate = new URLSearchParams(window.location.search).get('placa')
+    let cached: PlacaApiResponse | null = null
+
+    try {
+      cached = readPlateLookup()
+    } catch {
+      cached = null
+    }
+
+    const plate = queryPlate || cached?.placa || ''
     if (!plate) return
 
+    // Keep backwards compatibility with old links, but remove the sensitive
+    // value from the visible URL as soon as the flow is opened.
+    if (queryPlate) {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('placa')
+      window.history.replaceState(window.history.state, '', url)
+    }
+
     const applyData = (data: PlacaApiResponse) => {
+      privatePlateRef.current = data.placa || plate
       setForm((prev) => ({
         ...prev,
         brand: data.marca,
@@ -398,32 +468,26 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
         horsepower: data.potencia || prev.horsepower,
         transmission: data.cambio || 'Automático',
         bodyType: data.tipoVeiculo || prev.bodyType,
-        private_plate: data.placa || plate,
-        private_lookup_brand: data.marca || '',
-        private_lookup_model: data.modelo || '',
-        private_lookup_year_model: String(data.anoModelo || data.anoFabricacao || ''),
-        private_lookup_version: data.versao || '',
-        private_fipe_model_name: data.fipe_model_name || '',
-        private_fipe_code: data.fipe_code || '',
+        plateFinal: normalizePlateFinal(data.placa || plate) || '',
       }))
-      if (data.fipe_price && data.fipe_price > 0) {
-        setFipeResult({
-          price: formatBRL(data.fipe_price),
+      const nextFipeResult = data.fipe_price && data.fipe_price > 0
+        ? buildFipeResultFromPlateLookup({
           brand: data.marca,
           model: data.modelo,
-          modelYear: data.anoModelo || data.anoFabricacao,
+          yearModel: data.anoModelo || data.anoFabricacao,
           fuel: data.combustivel || '',
-          codeFipe: `plate-${data.placa || plate}`,
-          referenceMonth: data.fipe_reference_month || '',
-          vehicleType: 1,
-          fuelAcronym: '',
+          plate: data.placa || plate,
+          fipePrice: data.fipe_price,
+          fipeReference: data.fipe_reference_month,
         })
-      }
+        : null
+      plateFipeLookupRef.current = Boolean(nextFipeResult)
+      setFipeResult(nextFipeResult)
+      setStepDirection(1)
       setListingSubStep(2)
     }
 
     try {
-      const cached = readPlateLookup()
       if (cached) {
         applyData(cached)
         return
@@ -433,18 +497,18 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
           if (data?.marca) applyData(data)
         })
         .catch(() => {
-          // ignore lookup failure; user can fill the form manually
+          setError('Não conseguimos consultar essa placa agora. Você pode preencher os dados manualmente.')
         })
     } catch {
       // ignore malformed cache
     }
-  }, [])
+  }, [draftReady])
 
   useEffect(() => {
     if (!draftHydrated.current) return
     const timeout = window.setTimeout(() => {
       try {
-        localStorage.setItem(LISTING_DRAFT_KEY, serializeListingDraft({ form, currentStep, listingSubStep }))
+        localStorage.setItem(LISTING_DRAFT_KEY, serializeListingDraft({ form, currentStep, listingSubStep, manualVehicleMode }))
       } catch {
         // Private browsing or a full storage quota should not block publishing.
       }
@@ -457,7 +521,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
       }))).catch(() => undefined)
     }, 250)
     return () => window.clearTimeout(timeout)
-  }, [form, currentStep, listingSubStep, images])
+  }, [form, currentStep, listingSubStep, manualVehicleMode, images])
 
   useEffect(() => {
     if (!draftHydrated.current) return
@@ -466,6 +530,15 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
     url.searchParams.set('subetapa', String(listingSubStep))
     window.history.replaceState(window.history.state, '', url)
   }, [currentStep, listingSubStep])
+
+  useEffect(() => {
+    if (!draftReady) return
+    const timeout = window.setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'auto' })
+      stepHeadingRef.current?.focus({ preventScroll: true })
+    }, 0)
+    return () => window.clearTimeout(timeout)
+  }, [currentStep, listingSubStep, draftReady])
 
   useEffect(() => {
     if (!supabaseReady) {
@@ -478,11 +551,8 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
 
     const boot = async () => {
       const supabase = getSupabaseBrowserClient()
-      const result = await resolveSessionOrTimeout(async () => {
-        const { data } = await supabase.auth.getSession()
-        return data
-      }, 5000)
-      setIsAuthenticated(!!result?.session)
+      const { data } = await supabase.auth.getSession()
+      setIsAuthenticated(!!data.session)
       setSessionReady(true)
 
       const { data: authData } = supabase.auth.onAuthStateChange((_event: string, session: { access_token?: string; user?: { id?: string } } | null) => {
@@ -515,6 +585,37 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
 
     void loadCatalogCars()
   }, [currentStep])
+
+  useEffect(() => {
+    if (currentStep !== 2 || fipeResult) return
+    if (!form.brand.trim() || !form.model.trim() || !form.yearModel.trim()) return
+
+    let cancelled = false
+    const timeout = window.setTimeout(async () => {
+      setFipeLoading(true)
+      try {
+        const params = new URLSearchParams({
+          brand: form.brand.trim(),
+          model: form.model.trim(),
+          year: form.yearModel.trim(),
+        })
+        if (form.version.trim()) params.set('version', form.version.trim())
+        const response = await fetch(`/api/fipe/price?${params.toString()}`, { signal: AbortSignal.timeout(15000) })
+        const data = response.ok ? ((await response.json()) as FipeResult) : null
+        if (!cancelled) setFipeResult(data?.price ? data : null)
+      } catch {
+        if (!cancelled) setFipeResult(null)
+      } finally {
+        if (!cancelled) setFipeLoading(false)
+      }
+    }, 400)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timeout)
+      setFipeLoading(false)
+    }
+  }, [currentStep, form.brand, form.model, form.yearModel, form.version, fipeResult])
 
   useEffect(() => {
     if (!fipeResult) return
@@ -584,7 +685,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
     const inferredCategory = inferCategoryFromModel(form.model || '')
 
     // Hierarquia: catálogo > enriquecimento > inferência
-    const engineText = enriched.engine || inferredEngine
+    const engineText = enriched.engine || (inferredEngine !== 'Não informado' ? inferredEngine : '') || form.engine || 'Não informado'
     const hpText = enriched.horsepower ? `${enriched.horsepower} cv` : 'Não informado'
     const torqueText = enriched.torque ? `${enriched.torque} Nm` : 'Não informado'
     const fuelText = enriched.fuel || fipeResult?.fuel?.trim() || form.fuel || 'Não informado'
@@ -637,24 +738,14 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
       : comparison.status === 'near'
       ? 'Na média da FIPE'
       : 'Sem referência'
-  const fipeComparisonStatusClass =
+  const fipeProgressWidth =
     !fipeResult || !hasAskingPrice
-      ? 'is-pending'
+      ? '50%'
       : comparison.status === 'below'
-      ? 'is-below'
+      ? '34%'
       : comparison.status === 'above'
-      ? 'is-above'
-      : 'is-near'
-  const askingPriceAsFipePercent = useMemo(
-    () => fipeNumber && hasAskingPrice ? (priceNumber / fipeNumber) * 100 : null,
-    [fipeNumber, hasAskingPrice, priceNumber],
-  )
-  const askingPriceAsFipeLabel = askingPriceAsFipePercent === null
-    ? 'Informe o preço para comparar'
-    : `${askingPriceAsFipePercent.toFixed(0)}% da FIPE`
-  const fipeProgressWidth = askingPriceAsFipePercent === null
-    ? '0%'
-    : `${Math.min(Math.max(askingPriceAsFipePercent, 0), 150) / 1.5}%`
+      ? '66%'
+      : '50%'
   const fipeDiffValueLabel =
     comparison.diffValue === null
       ? null
@@ -687,6 +778,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
     { label: 'Categoria', complete: Boolean(resolvedBodyTypeValue.trim()) },
     { label: 'Motor', complete: Boolean(form.engine.trim() || technical.engine !== 'Não informado') },
     { label: 'Potência', complete: Boolean(form.horsepower.trim() || technical.horsepower !== 'Não informado') },
+    { label: 'Final de placa', complete: Boolean(form.plateFinal.trim()) },
     { label: 'Portas', complete: Boolean(form.doors.trim()) },
     { label: 'VIN', complete: Boolean(form.vin.trim()) },
   ]
@@ -701,6 +793,11 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
 
   const handleInput = (field: keyof FormState, value: string) => {
     if (field === 'title') setTitleTouched(true)
+    if (fieldErrors[field]) setFieldErrors((prev) => ({ ...prev, [field]: false }))
+    if (['brand', 'model', 'year', 'yearModel', 'version'].includes(field)) {
+      plateFipeLookupRef.current = false
+      setFipeResult(null)
+    }
     setForm((prev) => ({ ...prev, [field]: value }))
   }
 
@@ -723,10 +820,13 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
     if (!fileList) return
 
     const next = [...images]
+    const rejections: string[] = []
     Array.from(fileList).forEach((file) => {
-      if (next.length >= LISTING_MAX_IMAGES) return
-      if (!LISTING_ALLOWED_TYPES.includes(file.type)) return
-      if (file.size > LISTING_MAX_IMAGE_SIZE_MB * 1024 * 1024) return
+      const rejection = getListingImageRejection(file, next.length)
+      if (rejection) {
+        if (!rejections.includes(rejection)) rejections.push(rejection)
+        return
+      }
       next.push({
         id: `${file.name}-${file.lastModified}-${file.size}-${globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2)}`,
         file,
@@ -735,6 +835,8 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
     })
 
     setImages(next)
+    setImageErrors(rejections)
+    if (next.length > 0) setFieldErrors((prev) => ({ ...prev, images: false }))
   }
 
   const removeImage = (index: number) => {
@@ -760,33 +862,68 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
   const onDropFiles = (event: DragEvent<HTMLLabelElement>) => {
     event.preventDefault()
     event.stopPropagation()
+    setIsDraggingImages(false)
     handleImageSelect(event.dataTransfer.files)
   }
 
+  const FIELD_INPUT_IDS: Record<string, string> = {
+    brand: 'manual-brand',
+    model: 'manual-model',
+    year: 'manual-year',
+    yearModel: 'manual-year-model',
+    price: 'listing-price',
+    mileage: 'listing-mileage',
+    fuel: 'listing-fuel',
+    transmission: 'listing-transmission',
+    color: 'listing-color',
+    city: 'listing-city',
+    state: 'listing-state',
+    images: 'listing-images',
+  }
+
+  const getMissingFields = (step: number): Array<{ key: string; label: string }> => {
+    const items = step === 1
+      ? [
+        { key: 'brand', label: 'marca', complete: Boolean(form.brand.trim()) },
+        { key: 'model', label: 'modelo', complete: Boolean(form.model.trim()) },
+        { key: 'year', label: 'ano', complete: Boolean(form.year.trim()) },
+        { key: 'yearModel', label: 'ano/modelo', complete: Boolean(form.yearModel.trim()) },
+      ]
+      : step === 2
+      ? [
+        { key: 'price', label: 'Preço', complete: hasAskingPrice },
+        { key: 'mileage', label: 'Quilometragem', complete: Boolean(form.mileage.trim()) },
+        { key: 'fuel', label: 'Combustível', complete: Boolean(resolvedFuelValue.trim()) },
+        { key: 'transmission', label: 'Câmbio', complete: Boolean(resolvedTransmissionValue.trim()) },
+        { key: 'color', label: 'Cor', complete: Boolean(form.color.trim()) },
+        { key: 'city', label: 'Cidade', complete: Boolean(form.city.trim()) },
+        { key: 'state', label: 'Estado', complete: /^[A-Za-z]{2}$/.test(form.state) },
+        { key: 'images', label: 'Fotos', complete: images.length > 0 },
+      ]
+      : []
+    return items.filter((item) => !item.complete).map(({ key, label }) => ({ key, label }))
+  }
+
   const validateStep = (step: number): string | null => {
-    if (step === 1) {
-      // Step 1 is now plate-based: brand must be filled (from plate or manually)
-      if (!form.brand) {
-        return 'Consulte uma placa ou preencha a marca manualmente.'
-      }
-    }
-
-    if (step === 2) {
-      if (!form.price || !form.mileage || !form.city || !form.state || !form.color || !resolvedFuelValue || !resolvedTransmissionValue) {
-        return 'Preencha preço, quilometragem, combustível, câmbio, cor, cidade e estado.'
-      }
-      if (images.length === 0) {
-        return 'Adicione pelo menos 1 foto para publicar.'
-      }
-    }
-
     if (step === 3) {
       if (missingRequiredLabels.length > 0) {
         return `Complete os dados obrigatórios: ${missingRequiredLabels.join(', ')}.`
       }
+      return null
     }
 
+    const missing = getMissingFields(step)
+    if (missing.length > 0) {
+      return `Preencha: ${missing.map((item) => item.label).join(', ')}.`
+    }
     return null
+  }
+
+  const markInvalidFields = (step: number) => {
+    const keys = getMissingFields(step).map((item) => item.key)
+    setFieldErrors(Object.fromEntries(keys.map((key) => [key, true])))
+    const firstId = keys[0] ? FIELD_INPUT_IDS[keys[0]] : undefined
+    if (firstId) window.setTimeout(() => document.getElementById(firstId)?.focus(), 0)
   }
 
   const nextStep = () => {
@@ -794,10 +931,13 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
     if (validation) {
       setError(validation)
       setValidationDetails([])
+      markInvalidFields(currentStep)
       return
     }
     setError(null)
     setValidationDetails([])
+    setFieldErrors({})
+    setStepDirection(1)
     setListingSubStep(1)
     setCurrentStep((prev) => Math.min(3, prev + 1))
   }
@@ -805,6 +945,7 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
   const prevStep = () => {
     setError(null)
     setValidationDetails([])
+    setStepDirection(-1)
     if (currentStep === 1 && listingSubStep > 1) {
       setListingSubStep((prev) => prev - 1)
       return
@@ -813,29 +954,44 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
   }
 
   const handleSubStepNext = () => {
-    // On sub-step 1 (plate lookup), brand is auto-filled from plate
-    // Only require manual brand selection if no brand was auto-filled
-    if (listingSubStep === 1 && !form.brand) { setError('Consulte uma placa ou selecione a marca manualmente.'); return }
+    if (listingSubStep === 1) {
+      const hasVehicle = Boolean(form.brand.trim() && form.model.trim() && form.year.trim() && form.yearModel.trim())
+      if (!hasVehicle) {
+        setError('Busque a placa ou preencha os dados manualmente para continuar.')
+        return
+      }
+    }
     setError(null)
+    setStepDirection(1)
     setListingSubStep((prev) => Math.min(4, prev + 1))
   }
 
-  const validateAccount = (): string | null => {
-    if (account.name.trim().length < 3) return 'Informe seu nome completo.'
-    if (account.phone.replace(/\D/g, '').length < 10) return 'Informe um telefone válido.'
-    if (!isValidCPF(account.cpf)) return 'Informe um CPF válido.'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(account.email.trim())) return 'Informe um e-mail válido.'
-    if (
-      account.password.length < 8 ||
-      !/[A-Z]/.test(account.password) ||
-      !/\d/.test(account.password) ||
-      !/[^A-Za-z0-9]/.test(account.password)
-    ) return 'A senha deve ter 8+ caracteres, com letra maiúscula, número e símbolo.'
-    if (account.password !== account.confirmPassword) return 'As senhas não coincidem.'
-    return null
+  const startManualVehicleEntry = () => {
+    clearPlateLookup()
+    privatePlateRef.current = ''
+    setStepDirection(-1)
+    setManualVehicleMode(true)
+    setError(null)
   }
 
+  const continueManualVehicleEntry = () => {
+    const validation = validateStep(1)
+    if (validation) {
+      setError(validation)
+      markInvalidFields(1)
+      return
+    }
+    setError(null)
+    setFieldErrors({})
+    setStepDirection(1)
+    setListingSubStep(2)
+  }
+
+  const getAccountErrors = (): Array<{ key: AccountField; message: string }> => getAccountErrorsShared(account)
+
   const handleSubmit = async () => {
+    if (saving) return
+
     const validation = validateStep(3)
     if (validation) {
       setError(validation)
@@ -847,11 +1003,18 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
     setError(null)
     setSuccess(null)
     setValidationDetails([])
+    setImageUploadProgress(null)
 
     try {
       if (!isAuthenticated) {
-        const accountError = validateAccount()
-        if (accountError) { setError(accountError); return }
+        const accountErrors = getAccountErrors()
+        if (accountErrors.length > 0) {
+          setError(accountErrors[0].message)
+          setAccountErrors(Object.fromEntries(accountErrors.map((item) => [item.key, item.message])))
+          window.setTimeout(() => document.getElementById(ACCOUNT_INPUT_IDS[accountErrors[0].key])?.focus(), 0)
+          return
+        }
+        setAccountErrors({})
         const signupRes = await fetch('/api/auth/signup-publish', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -934,20 +1097,13 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
           fuel: resolvedFuel,
           color: form.color || 'Não informado',
           body_type: resolvedBodyType,
-          private_vehicle_lookup: form.private_plate ? {
-            plate: form.private_plate,
-            brand: form.private_lookup_brand || form.brand,
-            model: form.private_lookup_model || form.model,
-            version: form.private_lookup_version || form.version,
-            year_model: parseBrazilianInt(form.private_lookup_year_model || form.yearModel),
-            fipe_model_name: form.private_fipe_model_name || null,
-            fipe_code: form.private_fipe_code || null,
-          } : null,
           city: form.city,
           state: form.state,
           optional_items: normalizeOptionalItems(form.optionalItems),
           engine: resolvedEngine,
           horsepower: Number.isFinite(resolvedHorsepower) ? resolvedHorsepower : null,
+          plate_final: normalizePlateFinal(form.plateFinal),
+          plate: privatePlateRef.current || null,
           doors: form.doors ? Number(form.doors) : null,
           vin: form.vin ? form.vin.trim().toUpperCase() : null,
           ...(form.vehicle_type === 'truck' ? {
@@ -978,20 +1134,20 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
         throw new Error(body.error || 'Falha ao criar anúncio.')
       }
 
-      const created = (await createResponse.json()) as { id: string; slug: string; emailStatus?: unknown }
-      console.log('[DEBUG-EMAIL] POST listing response emailStatus:', created.emailStatus)
-
+      const created = (await createResponse.json()) as { id: string; slug: string; status?: string; review?: { reason?: string } | null; emailStatus?: unknown }
       const uploaded: Array<{ storage_path: string; public_url: string; sort_order: number; is_primary: boolean }> = []
+      setImageUploadProgress({ completed: 0, total: images.length, currentImage: 1, phase: 'uploading' })
 
       try {
         for (let i = 0; i < images.length; i += 1) {
           const image = images[i]
+          setImageUploadProgress({ completed: i, total: images.length, currentImage: i + 1, phase: 'uploading' })
           const sanitizedName = image.file.name.replace(/[^a-zA-Z0-9_.-]/g, '-')
           const storagePath = `${session.user.id}/${created.id}/${String(i + 1).padStart(2, '0')}-${Date.now()}-${sanitizedName}`
 
           const { error: uploadError } = await supabase.storage
             .from('vehicle-listings')
-            .upload(storagePath, image.file, { upsert: false, contentType: image.file.type })
+            .upload(storagePath, image.file, { upsert: false, contentType: image.file.type, cacheControl: '31536000' })
 
           if (uploadError) {
             throw new Error(`Falha no upload de imagem: ${uploadError.message}`)
@@ -1005,8 +1161,10 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
             sort_order: i,
             is_primary: i === 0,
           })
+          setImageUploadProgress({ completed: i + 1, total: images.length, currentImage: null, phase: 'uploading' })
         }
 
+        setImageUploadProgress({ completed: images.length, total: images.length, currentImage: null, phase: 'saving' })
         const imageResponse = await fetch(`/api/marketplace/listings/${created.id}/images`, {
           method: 'POST',
           headers: authHeader(session.access_token),
@@ -1031,7 +1189,10 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
 
       localStorage.removeItem(LISTING_DRAFT_KEY)
       await clearListingDraftImages()
-      setSuccess('Carro anunciado com sucesso')
+      setSuccess(created.review?.reason
+        ? `Anúncio criado, mas oculto até corrigir o preço: ${created.review.reason} Acesse seus anúncios para ajustar o valor.`
+        : 'Anúncio publicado com sucesso. Redirecionando...')
+      setImageUploadProgress(null)
 
       trackEvent('create_listing', {
         item_brand: form.brand || '',
@@ -1040,18 +1201,20 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
         currency: 'BRL',
       })
       setTimeout(() => {
-        router.push(`/anuncios/${created.slug}`)
+        router.push(created.status === 'paused' ? '/minha-conta/anuncios' : `/anuncios/${created.slug}`)
       }, 800)
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : 'Falha ao publicar anúncio.')
     } finally {
       setSaving(false)
+      setImageUploadProgress(null)
     }
   }
 
   const handleAccountInput = (field: keyof typeof ACCOUNT_INITIAL, value: string) => {
     setAccount((prev) => ({ ...prev, [field]: value }))
     if (field === 'email') setAccountEmailExists(false)
+    if (accountErrors[field]) setAccountErrors((prev) => ({ ...prev, [field]: undefined }))
   }
 
   if (!sessionReady) {
@@ -1064,43 +1227,41 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
   }
 
   return (
-    <div className="listing-form-ref space-y-6 sm:space-y-8 pb-4 w-full max-w-none sm:max-w-3xl mx-auto">
-      <div className="listing-flow-stepper" role="group" aria-label={`Etapa ${currentStep} de 3`}>
-        <ol className="listing-flow-stepper-list">
-          {LISTING_FLOW_STEPS.map((step, index) => {
-            const isComplete = currentStep > step.id
-            const isCurrent = currentStep === step.id
+    <div
+      className="lf-form-layout"
+      aria-busy={saving || fipeLoading}
+    >
+      <div className="lf-form-column">
+        <ListingStepper variant="pill" currentStep={currentStep} onStepChange={(step) => {
+          if (step < currentStep) {
+            setError(null)
+            setValidationDetails([])
+            setStepDirection(-1)
+            setListingSubStep(1)
+            setCurrentStep(step)
+          }
+        }} />
 
-            return (
-              <li
-                key={step.id}
-                className="listing-flow-stepper-item"
-                data-state={isComplete ? 'complete' : isCurrent ? 'current' : 'upcoming'}
-              >
-                <div className="listing-flow-stepper-line">
-                  <span className="listing-flow-stepper-dot" aria-current={isCurrent ? 'step' : undefined}>
-                    {isComplete ? <Check className="h-4 w-4" aria-hidden="true" /> : step.id}
-                  </span>
-                  {index < LISTING_FLOW_STEPS.length - 1 && (
-                    <span className="listing-flow-stepper-connector" aria-hidden="true" />
-                  )}
-                </div>
-                <div className="listing-flow-stepper-copy">
-                  <span className="listing-flow-stepper-number">Etapa {step.id}</span>
-                  <span className="listing-flow-stepper-label">{step.label}</span>
-                  {isComplete && <span className="listing-flow-stepper-status">Concluída</span>}
-                </div>
-              </li>
-            )
-          })}
-        </ol>
-      </div>
-
-      <div className="space-y-6">
+        <div className="lf-form-card">
+          <div className="lf-card-caption">
+            <span>Anúncio · {currentStep === 1 ? 'Veículo' : currentStep === 2 ? 'Preço e fotos' : 'Revisão'}</span>
+            <span>{String(currentStep).padStart(2, '0')} / 03</span>
+          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={`${currentStep}-${listingSubStep}`}
+              className="lf-step"
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: stepDirection * 26, scale: 0.986 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, x: 0, scale: 1 }}
+              exit={shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, x: stepDirection * -16, scale: 0.996, transition: { duration: 0.18, ease: [0.4, 0, 0.2, 1] } }}
+              transition={shouldReduceMotion ? { duration: 0.12 } : { type: 'spring', stiffness: 380, damping: 34, mass: 0.9 }}
+            >
         {currentStep === 1 && (
           <div className="space-y-6">
             <div>
-              <h2 className="tfp-section-title">Selecione seu veículo</h2>
+              <h2 ref={stepHeadingRef} tabIndex={-1} className="tfp-section-title outline-none">Selecione seu veículo</h2>
               <p className="tfp-section-sub">
                 Comece pela placa. Com ela puxamos todos os dados automaticamente.
               </p>
@@ -1110,119 +1271,158 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
 
             {/* Sub-step 1: Plate Lookup */}
             {listingSubStep === 1 && (
-              <div className="fingen-flow-substep-card listing-flow-lookup-card space-y-4 animate-fade-in">
-                <PlateInput onPlateChange={() => {
-                  handleInput('private_plate', '')
-                  handleInput('private_lookup_brand', '')
-                  handleInput('private_lookup_model', '')
-                  handleInput('private_lookup_year_model', '')
-                  handleInput('private_lookup_version', '')
-                  handleInput('private_fipe_model_name', '')
-                  handleInput('private_fipe_code', '')
-                  setFipeResult(null)
-                }} onPlateFound={(data: PlateFormData) => {
-                   handleInput('brand', data.brand)
-                   handleInput('model', data.model)
-                   handleInput('year', String(data.year))
-                   handleInput('yearModel', String(data.yearModel))
-                   handleInput('color', data.color)
-                   handleInput('fuel', data.fuel)
-                   handleInput('engine', data.engine)
-                   handleInput('horsepower', data.horsepower)
-                   handleInput('transmission', data.transmission)
-                   handleInput('bodyType', data.bodyType)
-                   handleInput('private_plate', data.plate)
-                   handleInput('private_lookup_brand', data.brand)
-                   handleInput('private_lookup_model', data.model)
-                   handleInput('private_lookup_year_model', String(data.yearModel || data.year))
-                   handleInput('private_lookup_version', data.version || '')
-                   handleInput('private_fipe_model_name', data.fipeModelName || '')
-                   handleInput('private_fipe_code', data.fipeCode || '')
-                     if (data.fipePrice && data.fipePrice > 0) {
-                       setFipeResult({
-                         price: formatBRL(data.fipePrice),
-                         brand: data.brand,
-                         model: data.model,
-                         modelYear: data.yearModel || data.year,
-                         fuel: data.fuel || '',
-                         codeFipe: `plate-${data.plate}`,
-                         referenceMonth: data.fipeReference || '',
-                         vehicleType: 1,
-                         fuelAcronym: '',
-                       })
-                     }
-                     if (form.vehicle_type === 'truck') {
-                       handleInput('truck_type', data.truck_type || '')
-                       handleInput('truck_body_type', data.truck_body_type || '')
-                       handleInput('load_capacity', data.load_capacity == null ? '' : String(data.load_capacity))
-                       handleInput('axles', data.axles == null ? '' : String(data.axles))
-                       handleInput('cabin_type', data.cabin_type || '')
-                       handleInput('pbt', data.pbt == null ? '' : String(data.pbt))
-                       handleInput('cmt', data.cmt == null ? '' : String(data.cmt))
-                       handleInput('truck_category', data.truck_category || '')
-                       setForm((prev) => ({ ...prev, structured_data: { ...prev.structured_data, ...(data.structured_data || {}) } }))
-                     }
-                     if (data.version) {
-                      handleInput('version', data.version)
-                    }
-                  }} />
-                <button type="button" onClick={handleSubStepNext} className="fingen-flow-btn-primary w-full mt-2">
-                  Continuar <ArrowRight className="w-4 h-4" />
-                </button>
+              <div className="fingen-flow-substep-card lf-plate-section p-3 sm:p-5 space-y-3 sm:space-y-4">
+                {manualVehicleMode ? (
+                  <div className="space-y-4">
+                    <div>
+                      <p className="fingen-flow-field-label">Preencher manualmente</p>
+                      <p className="mt-1 text-[13px] text-[#3f3f3c]">Não conseguimos consultar a placa? Informe os dados básicos para continuar.</p>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {[
+                        ['manual-brand', 'brand', 'Marca', 'Ex: Volkswagen'],
+                        ['manual-model', 'model', 'Modelo', 'Ex: T-Cross'],
+                        ['manual-year', 'year', 'Ano de fabricação', 'Ex: 2020'],
+                        ['manual-year-model', 'yearModel', 'Ano/modelo', 'Ex: 2021'],
+                      ].map(([id, field, label, placeholder]) => (
+                        <div key={id}>
+                          <label htmlFor={id} className="listing-flow-field-label">{label}</label>
+                          <input
+                            id={id}
+                            className="fingen-flow-input listing-flow-input-field mt-1"
+                            value={form[field as keyof FormState] as string}
+                            onChange={(event) => handleInput(field as keyof FormState, event.target.value)}
+                            placeholder={placeholder}
+                            aria-invalid={fieldErrors[field] || undefined}
+                            aria-describedby={fieldErrors[field] ? `${id}-error` : undefined}
+                          />
+                          {fieldErrors[field] ? <p id={`${id}-error`} className="listing-field-error">Campo obrigatório.</p> : null}
+                        </div>
+                      ))}
+                    </div>
+                    <button type="button" onClick={continueManualVehicleEntry} className="fingen-flow-btn-primary w-full">
+                      Continuar <ArrowRight className="w-4 h-4" />
+                    </button>
+                    <button type="button" onClick={() => { setManualVehicleMode(false); setError(null) }} className="w-full text-center text-[13px] text-[#3f3f3c] font-medium hover:text-[#1A1A1A]">
+                      Voltar para consulta por placa
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <PlateInput onPlateFound={(data: PlateFormData) => {
+                      setManualVehicleMode(false)
+                      privatePlateRef.current = data.plate || ''
+                      handleInput('brand', data.brand)
+                      handleInput('model', data.model)
+                      handleInput('year', String(data.year))
+                      handleInput('yearModel', String(data.yearModel))
+                      handleInput('color', data.color)
+                      handleInput('fuel', data.fuel)
+                      handleInput('engine', data.engine)
+                      handleInput('horsepower', data.horsepower)
+                      handleInput('transmission', data.transmission)
+                      handleInput('bodyType', data.bodyType)
+                      handleInput('plateFinal', normalizePlateFinal(data.plate) || '')
+                      const nextFipeResult = buildFipeResultFromPlateLookup({
+                        brand: data.brand,
+                        model: data.model,
+                        yearModel: data.yearModel,
+                        fuel: data.fuel,
+                        plate: data.plate,
+                        fipePrice: data.fipePrice,
+                        fipeReference: data.fipeReference,
+                      })
+                      plateFipeLookupRef.current = Boolean(nextFipeResult)
+                      setFipeResult(nextFipeResult)
+                      if (form.vehicle_type === 'truck') {
+                        handleInput('truck_type', data.truck_type || '')
+                        handleInput('truck_body_type', data.truck_body_type || '')
+                        handleInput('load_capacity', data.load_capacity == null ? '' : String(data.load_capacity))
+                        handleInput('axles', data.axles == null ? '' : String(data.axles))
+                        handleInput('cabin_type', data.cabin_type || '')
+                        handleInput('pbt', data.pbt == null ? '' : String(data.pbt))
+                        handleInput('cmt', data.cmt == null ? '' : String(data.cmt))
+                        handleInput('truck_category', data.truck_category || '')
+                        setForm((prev) => ({ ...prev, structured_data: { ...prev.structured_data, ...(data.structured_data || {}) } }))
+                      }
+                      if (data.version) setForm((prev) => ({ ...prev, version: data.version }))
+                    }} />
+                    <button type="button" onClick={handleSubStepNext} className="fingen-flow-btn-primary w-full mt-2">
+                      Continuar <ArrowRight className="w-4 h-4" />
+                    </button>
+                    <button type="button" onClick={startManualVehicleEntry} className="w-full text-center text-[13px] text-[#3f3f3c] font-medium hover:text-[#1A1A1A]">
+                      Preencher dados manualmente
+                    </button>
+                  </>
+                )}
               </div>
             )}
 
             {/* Sub-step 2: Confirm auto-filled data */}
             {listingSubStep === 2 && (
-              <div className="fingen-flow-substep-card p-3 sm:p-5 space-y-3 sm:space-y-4 animate-fade-in">
+              <div className="fingen-flow-substep-card p-3 sm:p-5 space-y-3 sm:space-y-4">
                 <div className="flex items-center justify-between gap-3">
                   <p className="fingen-flow-field-label">Dados do veículo</p>
-                  <span className="fingen-flow-badge-accent text-[10px]">Verifique</span>
+                  <span className="fingen-flow-badge-accent text-[11px]">Verifique</span>
                 </div>
-                <p className="text-[12px] text-[#767676]">Revise os dados abaixo. Altere o que precisar.</p>
+                <p className="text-[13px] text-[#3f3f3c]">Revise os dados abaixo. Altere o que precisar.</p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                    <div>
                      <label htmlFor="vehicle-brand" className="listing-flow-field-label">Marca</label>
-                     <input id="vehicle-brand" className="fingen-flow-input listing-flow-input-field text-[12px] mt-1" value={form.brand} onChange={(e) => handleInput('brand', e.target.value)} />
+                     <input id="vehicle-brand" className="fingen-flow-input listing-flow-input-field text-sm mt-1" value={form.brand} onChange={(e) => handleInput('brand', e.target.value)} />
                    </div>
                    <div>
                      <label htmlFor="vehicle-model" className="listing-flow-field-label">Modelo</label>
-                     <input id="vehicle-model" className="fingen-flow-input listing-flow-input-field text-[12px] mt-1" value={form.model} onChange={(e) => handleInput('model', e.target.value)} />
+                     <input id="vehicle-model" className="fingen-flow-input listing-flow-input-field text-sm mt-1" value={form.model} onChange={(e) => handleInput('model', e.target.value)} />
                    </div>
                    <div>
                      <label htmlFor="vehicle-version" className="listing-flow-field-label">Versão</label>
-                     <input id="vehicle-version" className="fingen-flow-input listing-flow-input-field text-[12px] mt-1" value={form.version} onChange={(e) => handleInput('version', e.target.value)} placeholder="Ex: CROSSFOX" />
+                     <input id="vehicle-version" className="fingen-flow-input listing-flow-input-field text-sm mt-1" value={form.version} onChange={(e) => handleInput('version', e.target.value)} placeholder="Ex: CROSSFOX" />
                    </div>
                    <div>
                      <label htmlFor="vehicle-year" className="listing-flow-field-label">Ano de fabricação</label>
-                     <input id="vehicle-year" className="fingen-flow-input listing-flow-input-field text-[12px] mt-1" value={form.year} onChange={(e) => handleInput('year', e.target.value)} />
+                     <input id="vehicle-year" className="fingen-flow-input listing-flow-input-field text-sm mt-1" value={form.year} onChange={(e) => handleInput('year', e.target.value)} />
+                   </div>
+                   <div>
+                     <label htmlFor="vehicle-year-model" className="listing-flow-field-label">Ano/modelo</label>
+                     <input id="vehicle-year-model" className="fingen-flow-input listing-flow-input-field text-sm mt-1" value={form.yearModel} onChange={(e) => handleInput('yearModel', e.target.value)} />
                    </div>
                    <div>
                      <label htmlFor="vehicle-color" className="listing-flow-field-label">Cor</label>
-                     <input id="vehicle-color" className="fingen-flow-input listing-flow-input-field text-[12px] mt-1" value={form.color} onChange={(e) => handleInput('color', e.target.value)} />
+                     <input id="vehicle-color" className="fingen-flow-input listing-flow-input-field text-sm mt-1" value={form.color} onChange={(e) => handleInput('color', e.target.value)} />
                    </div>
                    <div>
                      <label htmlFor="vehicle-fuel" className="listing-flow-field-label">Combustível</label>
-                     <input id="vehicle-fuel" className="fingen-flow-input listing-flow-input-field text-[12px] mt-1" value={form.fuel} onChange={(e) => handleInput('fuel', e.target.value)} />
+                     <select id="vehicle-fuel" className="fingen-flow-input listing-flow-input-field text-sm mt-1" value={canonicalOption(FUEL_OPTIONS, form.fuel)} onChange={(e) => handleInput('fuel', e.target.value)}>
+                       <option value="">Selecione</option>
+                       {withSelectOption(FUEL_OPTIONS, form.fuel).map((option) => <option key={option} value={option}>{option}</option>)}
+                     </select>
                    </div>
                    <div>
                      <label htmlFor="vehicle-transmission" className="listing-flow-field-label">Câmbio</label>
-                     <input id="vehicle-transmission" className="fingen-flow-input listing-flow-input-field text-[12px] mt-1" value={form.transmission} onChange={(e) => handleInput('transmission', e.target.value)} />
+                     <select id="vehicle-transmission" className="fingen-flow-input listing-flow-input-field text-sm mt-1" value={canonicalOption(TRANSMISSION_OPTIONS, form.transmission)} onChange={(e) => handleInput('transmission', e.target.value)}>
+                       <option value="">Selecione</option>
+                       {withSelectOption(TRANSMISSION_OPTIONS, form.transmission).map((option) => <option key={option} value={option}>{option}</option>)}
+                     </select>
                    </div>
                    <div>
                      <label htmlFor="vehicle-engine" className="listing-flow-field-label">Motor</label>
-                     <input id="vehicle-engine" className="fingen-flow-input listing-flow-input-field text-[12px] mt-1" value={form.engine} onChange={(e) => handleInput('engine', e.target.value)} placeholder="Ex: 2.0 Turbo" />
+                     <input id="vehicle-engine" className="fingen-flow-input listing-flow-input-field text-sm mt-1" value={form.engine} onChange={(e) => handleInput('engine', e.target.value)} placeholder="Ex: 2.0 Turbo" />
                    </div>
                    <div>
                      <label htmlFor="vehicle-horsepower" className="listing-flow-field-label">Potência (cv)</label>
-                     <input id="vehicle-horsepower" className="fingen-flow-input listing-flow-input-field text-[12px] mt-1" value={form.horsepower} onChange={(e) => handleInput('horsepower', e.target.value)} placeholder="Ex: 116" />
+                     <input id="vehicle-horsepower" className="fingen-flow-input listing-flow-input-field text-sm mt-1" value={form.horsepower} onChange={(e) => handleInput('horsepower', e.target.value)} placeholder="Ex: 116" />
+                   </div>
+                   <div>
+                     <label htmlFor="vehicle-plate-final" className="listing-flow-field-label">Final da placa (opcional)</label>
+                     <input id="vehicle-plate-final" className="fingen-flow-input listing-flow-input-field text-sm mt-1 uppercase" value={normalizePlateFinal(form.plateFinal) || ''} onChange={(e) => handleInput('plateFinal', normalizePlateFinal(e.target.value) || '')} placeholder="Ex: 3" maxLength={1} />
                    </div>
                  </div>
-                <button type="button" onClick={() => { setCurrentStep(2); setListingSubStep(1); }} className="fingen-flow-btn-primary w-full mt-2">
+                <button type="button" onClick={nextStep} className="fingen-flow-btn-primary w-full mt-2">
                   <span className="truncate">Continuar para preço e fotos</span>
                   <ArrowRight className="h-4 w-4 shrink-0" />
                 </button>
-                <button type="button" onClick={() => setListingSubStep(1)} className="w-full text-center text-[13px] text-[#767676] font-medium mt-1 hover:text-[#1A1A1A]">
+                <button type="button" onClick={() => setListingSubStep(1)} className="w-full text-center text-[13px] text-[#3f3f3c] font-medium mt-1 hover:text-[#1A1A1A]">
                   Voltar e consultar outra placa
                 </button>
               </div>
@@ -1231,31 +1431,30 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
         )}
 
         {currentStep === 2 && (
-          <div className="space-y-8 animate-fade-in">
+          <div className="space-y-8">
             <div>
-              <h2 className="tfp-section-title">Dados essenciais</h2>
+              <h2 ref={stepHeadingRef} tabIndex={-1} className="tfp-section-title outline-none">Dados essenciais</h2>
               <p className="tfp-section-sub">
                 Só pedimos o necessário para publicar rápido. O restante pode ser completado depois.
               </p>
             </div>
             
              {form.vehicle_type === 'truck' && (
-               <div className="grid gap-3 sm:grid-cols-2 max-[330px]:grid-cols-1 rounded-2xl border border-[#D4F576]/40 bg-[#D4F576]/10 p-4">
+               <div className="grid gap-3 sm:grid-cols-2 max-[330px]:grid-cols-1 rounded-2xl border border-[#0071e3]/20 bg-[#0071e3]/5 p-4">
                  <p className="sm:col-span-2 text-sm font-semibold text-[#1A1A1A]">Dados do caminhão</p>
                  {([['truck_type', 'Tipo de caminhão'], ['load_capacity', 'Capacidade de carga (kg)'], ['axles', 'Eixos'], ['truck_body_type', 'Carroceria'], ['cabin_type', 'Cabine'], ['pbt', 'PBT (kg)'], ['cmt', 'CMT (kg)'], ['truck_category', 'Categoria']] as const).map(([field, label]) => (
                    <input key={field} className="fingen-flow-input" placeholder={label} value={form[field]} onChange={(e) => handleInput(field, e.target.value)} aria-label={label} />
                  ))}
-                 {!fipeResult && <p className="sm:col-span-2 text-xs font-medium text-amber-700">FIPE não disponível</p>}
-                 <p className="sm:col-span-2 text-xs text-[#767676]">Você pode preencher manualmente os dados que não vierem na consulta da placa.</p>
+                 <p className="sm:col-span-2 text-xs text-[#3f3f3c]">Você pode preencher manualmente os dados que não vierem na consulta da placa.</p>
                </div>
              )}
-            <div className="grid gap-3 sm:grid-cols-2 max-[330px]:grid-cols-1">
+            <div className="lf-card lf-fields-grid">
 
               <div>
-                <label htmlFor="listing-price" className="sr-only">Preço pedido</label>
+                <label htmlFor="listing-price" className="listing-flow-field-label">Preço pedido (R$)</label>
                 <input
                   id="listing-price"
-                  className="fingen-flow-input"
+                  className="fingen-flow-input mt-1"
                   placeholder="Preço (R$)"
                   value={formatPriceInput(form.price)}
                   onChange={(e) => {
@@ -1265,110 +1464,141 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                   }}
                   inputMode="decimal"
                   aria-label="Preço pedido"
+                  aria-invalid={fieldErrors.price || undefined}
+                  aria-describedby={fieldErrors.price ? 'listing-price-error' : undefined}
                 />
+                {fieldErrors.price ? <p id="listing-price-error" className="listing-field-error">Informe o preço pedido.</p> : null}
               </div>
               <div>
-                <label htmlFor="listing-mileage" className="sr-only">Quilometragem</label>
-                <input id="listing-mileage" className="fingen-flow-input" placeholder="Quilometragem" value={formatBrazilianInt(form.mileage)} onChange={(e) => handleInput('mileage', e.target.value.replace(/\D/g, ''))} aria-label="Quilometragem" />
+                <label htmlFor="listing-mileage" className="listing-flow-field-label">Quilometragem (km)</label>
+                <input id="listing-mileage" className="fingen-flow-input mt-1" placeholder="Ex: 45.000" inputMode="numeric" value={formatBrazilianInt(form.mileage)} onChange={(e) => handleInput('mileage', e.target.value.replace(/\D/g, ''))} aria-label="Quilometragem" aria-invalid={fieldErrors.mileage || undefined} aria-describedby={fieldErrors.mileage ? 'listing-mileage-error' : undefined} />
+                {fieldErrors.mileage ? <p id="listing-mileage-error" className="listing-field-error">Informe a quilometragem.</p> : null}
               </div>
               <div>
-                <label htmlFor="listing-fuel" className="sr-only">Combustível</label>
-                <input id="listing-fuel" className="fingen-flow-input" placeholder="Combustível" value={form.fuel || resolvedFuelValue} onChange={(e) => handleInput('fuel', e.target.value)} aria-label="Combustível" />
+                <label htmlFor="listing-fuel" className="listing-flow-field-label">Combustível</label>
+                <select id="listing-fuel" className="fingen-flow-input mt-1" value={canonicalOption(FUEL_OPTIONS, form.fuel || resolvedFuelValue)} onChange={(e) => handleInput('fuel', e.target.value)} aria-label="Combustível" aria-invalid={fieldErrors.fuel || undefined} aria-describedby={fieldErrors.fuel ? 'listing-fuel-error' : undefined}>
+                  <option value="">Selecione</option>
+                  {withSelectOption(FUEL_OPTIONS, form.fuel || resolvedFuelValue).map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+                {fieldErrors.fuel ? <p id="listing-fuel-error" className="listing-field-error">Selecione o combustível.</p> : null}
               </div>
               <div>
-                <label htmlFor="listing-transmission" className="sr-only">Câmbio</label>
-                <input id="listing-transmission" className="fingen-flow-input" placeholder="Câmbio" value={form.transmission || resolvedTransmissionValue} onChange={(e) => handleInput('transmission', e.target.value)} aria-label="Câmbio" />
+                <label htmlFor="listing-transmission" className="listing-flow-field-label">Câmbio</label>
+                <select id="listing-transmission" className="fingen-flow-input mt-1" value={canonicalOption(TRANSMISSION_OPTIONS, form.transmission || resolvedTransmissionValue)} onChange={(e) => handleInput('transmission', e.target.value)} aria-label="Câmbio" aria-invalid={fieldErrors.transmission || undefined} aria-describedby={fieldErrors.transmission ? 'listing-transmission-error' : undefined}>
+                  <option value="">Selecione</option>
+                  {withSelectOption(TRANSMISSION_OPTIONS, form.transmission || resolvedTransmissionValue).map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+                {fieldErrors.transmission ? <p id="listing-transmission-error" className="listing-field-error">Selecione o câmbio.</p> : null}
               </div>
               <div>
-                <label htmlFor="listing-color" className="sr-only">Cor</label>
-                <input id="listing-color" className="fingen-flow-input" placeholder="Cor" value={form.color} onChange={(e) => handleInput('color', e.target.value)} aria-label="Cor" />
+                <label htmlFor="listing-color" className="listing-flow-field-label">Cor</label>
+                <input id="listing-color" className="fingen-flow-input mt-1" placeholder="Ex: Branco" value={form.color} onChange={(e) => handleInput('color', e.target.value)} aria-label="Cor" aria-invalid={fieldErrors.color || undefined} aria-describedby={fieldErrors.color ? 'listing-color-error' : undefined} />
+                {fieldErrors.color ? <p id="listing-color-error" className="listing-field-error">Informe a cor.</p> : null}
               </div>
               <div>
-                <label htmlFor="listing-city" className="sr-only">Cidade</label>
-                <input id="listing-city" className="fingen-flow-input" placeholder="Cidade" value={form.city} onChange={(e) => handleInput('city', e.target.value)} aria-label="Cidade" />
+                <label htmlFor="listing-city" className="listing-flow-field-label">Cidade</label>
+                <input id="listing-city" className="fingen-flow-input mt-1" placeholder="Ex: São Paulo" value={form.city} onChange={(e) => handleInput('city', e.target.value)} aria-label="Cidade" aria-invalid={fieldErrors.city || undefined} aria-describedby={fieldErrors.city ? 'listing-city-error' : undefined} />
+                {fieldErrors.city ? <p id="listing-city-error" className="listing-field-error">Informe a cidade.</p> : null}
               </div>
               <div>
-                <label htmlFor="listing-state" className="sr-only">Estado</label>
-                <input id="listing-state" className="fingen-flow-input" placeholder="Estado (UF)" value={form.state} onChange={(e) => handleInput('state', e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2))} aria-label="Estado" />
+                <label htmlFor="listing-state" className="listing-flow-field-label">Estado (UF)</label>
+                <select id="listing-state" className="fingen-flow-input mt-1" value={form.state} onChange={(e) => handleInput('state', e.target.value)} aria-label="Estado (UF)" aria-invalid={fieldErrors.state || undefined} aria-describedby={fieldErrors.state ? 'listing-state-error' : undefined}>
+                  <option value="">Selecione</option>
+                  {BRAZIL_UFS.map((uf) => <option key={uf} value={uf}>{uf}</option>)}
+                </select>
+                {fieldErrors.state ? <p id="listing-state-error" className="listing-field-error">Selecione o estado.</p> : null}
               </div>
             </div>
 
-            {fipeResult ? (
-              <motion.div
-                key={fipeResult.codeFipe}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="listing-flow-fipe-card"
-                role="status"
-                aria-live="polite"
-              >
-                <div className="listing-flow-fipe-card-header">
+            {fipeLoading ? (
+              <div className="lf-fipe-card" role="status" aria-live="polite">
+                <div className="lf-fipe-loading">
+                  <Loader2 className="h-5 w-5 animate-spin" style={{ color: 'var(--lf-accent)' }} />
                   <div>
-                    <p className="listing-flow-fipe-eyebrow">Referência FIPE</p>
-                    <p className="listing-flow-fipe-value">{fipeResult.price}</p>
-                  </div>
-                  <span className={`listing-flow-fipe-status ${fipeComparisonStatusClass}`}>
-                    {fipeComparisonStatusLabel}
-                  </span>
-                </div>
-
-                <div className="listing-flow-fipe-summary">
-                  <div>
-                    <span>Seu preço</span>
-                    <strong>{hasAskingPrice ? formatBRL(priceNumber) : 'Informe abaixo'}</strong>
-                  </div>
-                  <div>
-                    <span>Percentual da FIPE</span>
-                    <strong className="listing-flow-fipe-percent">{askingPriceAsFipeLabel}</strong>
+                    <p className="font-semibold">Consultando a FIPE</p>
+                    <p className="mt-1 text-xs" style={{ color: 'rgba(255,255,255,.65)' }}>Buscando a referência mais recente para este veículo.</p>
                   </div>
                 </div>
-
-                <div className="listing-flow-fipe-meter" aria-label={askingPriceAsFipeLabel}>
-                  <div className="listing-flow-fipe-meter-labels">
-                    <span>0%</span>
-                    <span>FIPE · 100%</span>
-                    <span>150%</span>
+              </div>
+            ) : fipeResult ? (
+              <div className="lf-fipe-card">
+                <div className="lf-fipe-top">
+                  <div>
+                    <span className="lf-fipe-label">Tabela FIPE</span>
+                    <p className="lf-fipe-price">{fipeResult.price}</p>
                   </div>
-                  <div className="listing-flow-fipe-meter-track">
-                    <div className="listing-flow-fipe-meter-fill" style={{ width: fipeProgressWidth }} />
-                    <span className="listing-flow-fipe-meter-reference" aria-hidden="true" />
+                  <span className={`lf-fipe-status is-${comparison.status}`}>{fipeComparisonStatusLabel}</span>
+                </div>
+
+                <div className="lf-fipe-grid">
+                  <div className="lf-fipe-stat">
+                    <span>Preço anunciado</span>
+                    <strong>{hasAskingPrice ? formatBRL(priceNumber) : 'Informe acima'}</strong>
+                  </div>
+                  <div className="lf-fipe-stat">
+                    <span>Diferença</span>
+                    <strong>{fipeDiffValueLabel ?? 'Preencha o preço'}</strong>
+                  </div>
+                  <div className="lf-fipe-stat">
+                    <span>Percentual</span>
+                    <strong>{fipeDiffPercentLabel ?? '—'}</strong>
                   </div>
                 </div>
 
-                <div className="listing-flow-fipe-footer">
-                  <span>{fipeDiffValueLabel ? `Diferença ${fipeDiffValueLabel}` : 'Digite o preço para ver a diferença'}</span>
-                  <span>{fipeDiffPercentLabel ? `${fipeDiffPercentLabel} da FIPE` : fipeResult.referenceMonth || 'Valor atualizado pela FIPE'}</span>
+                <div className="lf-fipe-track">
+                  <div className="lf-fipe-track-bar">
+                    <motion.div
+                      className="lf-fipe-track-fill"
+                      initial={false}
+                      animate={{ width: fipeProgressWidth }}
+                      transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 32 }}
+                    />
+                  </div>
+                  <div className="lf-fipe-track-labels">
+                    <span>Abaixo da FIPE</span>
+                    <span>Acima da FIPE</span>
+                  </div>
+                  <p className="lf-fipe-ref">
+                    {fipeResult.referenceMonth ? `Referência ${fipeResult.referenceMonth} • Atualizado pela FIPE.` : 'Atualizado pela FIPE.'}
+                  </p>
                 </div>
-              </motion.div>
-            ) : null}
+              </div>
+            ) : (
+              <div className="lf-fipe-empty" role="status">
+                <strong>Não encontramos a referência FIPE</strong>
+                <p>Confira marca, modelo, ano e versão. Você pode continuar sem a FIPE e publicar com o preço informado.</p>
+              </div>
+            )}
 
             <div className="fingen-flow-substep-card p-4 space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <p className="fingen-flow-field-label">Recomendado, não obrigatório</p>
-                <span className="fingen-flow-badge-outline text-[10px]">Opcional</span>
+                <span className="fingen-flow-badge-outline text-[11px]">Opcional</span>
               </div>
               <div>
-                <label htmlFor="listing-description" className="sr-only">Descrição do veículo</label>
-                <textarea id="listing-description" className="fingen-flow-input min-h-[180px] sm:min-h-[200px] py-3 resize-none leading-relaxed" placeholder="Descrição do veículo... destaque pontos fortes, revisões e opcionais." value={form.description} onChange={(e) => handleInput('description', e.target.value)} aria-label="Descrição do veículo" />
+                <label htmlFor="listing-description" className="listing-flow-field-label">Descrição do veículo</label>
+                <textarea id="listing-description" className="fingen-flow-input listing-description-field min-h-[180px] sm:min-h-[200px] py-3 resize-none leading-relaxed" placeholder="Descrição do veículo... destaque pontos fortes, revisões e opcionais." value={form.description} onChange={(e) => handleInput('description', e.target.value)} aria-label="Descrição do veículo" />
               </div>
-              <DescriptionAiControls
-                value={form.description}
-                onApply={(next) => handleInput('description', next)}
-              />
               <div>
-                <label htmlFor="listing-optionals" className="sr-only">Opcionais extras</label>
-                <input id="listing-optionals" className="fingen-flow-input" placeholder="Opcionais extras (separados por vírgula)" value={form.optionalItems} onChange={(e) => handleInput('optionalItems', e.target.value)} aria-label="Opcionais extras" />
+                <label htmlFor="listing-optionals" className="listing-flow-field-label">Opcionais extras</label>
+                <input id="listing-optionals" className="fingen-flow-input listing-optionals-field" placeholder="Opcionais extras (separados por vírgula)" value={form.optionalItems} onChange={(e) => handleInput('optionalItems', e.target.value)} aria-label="Opcionais extras" />
               </div>
             </div>
 
 
 
             <label
-              className="fingen-flow-upload-area p-8 flex min-h-[160px] cursor-pointer flex-col items-center justify-center gap-3 text-sm font-medium text-[#4F4A3E] transition-all group max-[330px]:p-5 max-[330px]:min-h-[140px]"
+              className={`fingen-flow-upload-area p-8 flex min-h-[160px] cursor-pointer flex-col items-center justify-center gap-3 text-sm font-medium text-[#424245] transition-all group max-[330px]:p-5 max-[330px]:min-h-[140px] focus-within:ring-2 focus-within:ring-[#0071e3] focus-within:ring-offset-2 ${isDraggingImages ? 'is-dragging' : ''}${fieldErrors.images ? ' listing-upload-invalid' : ''}`}
+              onDragEnter={(event) => {
+                event.preventDefault()
+                setIsDraggingImages(true)
+              }}
               onDragOver={(event) => {
                 event.preventDefault()
                 event.stopPropagation()
+              }}
+              onDragLeave={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsDraggingImages(false)
               }}
               onDrop={onDropFiles}
             >
@@ -1376,17 +1606,40 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                 <ImagePlus className="h-6 w-6 text-[#1A1A1A]" />
               </div>
               <span className="text-sm text-[#1A1A1A] mt-1 max-[330px]:text-[13px]">Arraste fotos ou clique ({images.length}/{LISTING_MAX_IMAGES})</span>
-              <span className="fingen-flow-badge-accent text-[10px] mt-1">JPG, PNG, WEBP • Até 10 imagens</span>
-              <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={(e) => handleImageSelect(e.target.files)} />
+              <span className="fingen-flow-badge-accent text-[11px] mt-1">JPG, PNG, WEBP • Até 10 imagens • 10 MB por imagem</span>
+              <input
+                id="listing-images"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                className="sr-only"
+                onChange={(e) => {
+                  handleImageSelect(e.target.files)
+                  e.target.value = ''
+                }}
+                aria-invalid={fieldErrors.images || undefined}
+                aria-describedby={fieldErrors.images ? 'listing-images-help listing-images-error' : 'listing-images-help'}
+              />
             </label>
-            <p className="text-xs font-medium text-[#6F6F6F] text-center">Inclua pelo menos 1 foto para publicar.</p>
+            <p id="listing-images-help" className="text-xs font-medium text-[#6F6F6F] text-center">Inclua pelo menos 1 foto para publicar. Cada arquivo pode ter até {LISTING_MAX_IMAGE_SIZE_MB} MB.</p>
+            {fieldErrors.images ? <p id="listing-images-error" className="listing-field-error text-center">Adicione pelo menos uma foto para continuar.</p> : null}
+            {imageErrors.length > 0 && (
+              <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3 text-sm text-[#B91C1C]" role="alert">
+                <p className="font-semibold">Não adicionamos algumas imagens:</p>
+                <ul className="mt-1 list-disc pl-5 text-xs">
+                  {imageErrors.map((imageError) => <li key={imageError}>{imageError}</li>)}
+                </ul>
+              </div>
+            )}
 
             {images.length > 0 && (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 mt-8 max-[330px]:grid-cols-1 max-[330px]:gap-4">
+              <div className="lf-photo-grid">
                 {images.map((image, index) => (
-                  <div key={image.previewUrl} className="fingen-flow-substep-card p-3 hover:shadow-md transition-shadow max-[330px]:p-2.5">
+                  <div key={image.previewUrl} className="lf-photo-card">
+                    {/* Object URLs are generated locally for instant previews before upload. */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={image.previewUrl} alt={`Preview ${index + 1}`} width={1920} height={1080} className="aspect-video w-full rounded-xl object-cover" />
-                    <p className="mt-4 px-2 text-[10px] font-semibold uppercase tracking-wider text-[#6F6F6F] max-[330px]:mt-3">{index === 0 ? 'Foto principal' : `Foto ${index + 1}`}</p>
+                    <p className="mt-4 px-2 text-[11px] font-semibold uppercase tracking-wider text-[#6F6F6F] max-[330px]:mt-3">{index === 0 ? 'Foto principal' : `Foto ${index + 1}`}</p>
                     <div className="mt-3 flex items-center gap-2 px-2 pb-1 max-[330px]:gap-1.5">
                       <button type="button" className="w-11 h-11 rounded-xl bg-[#F5F5F5] flex items-center justify-center text-[#6F6F6F] hover:text-[#1A1A1A] hover:bg-[#E5E5E5] transition-colors" onClick={() => moveImage(index, -1)} disabled={index === 0} aria-label="Mover imagem para a esquerda">
                         <MoveLeft className="h-4 w-4" />
@@ -1406,43 +1659,93 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
         )}
 
         {currentStep === 3 && (
-          <div className="animate-fade-in">
-            {/* Header */}
-            <div className="mb-10">
-              <p className="tfp-section-label">Confirmação</p>
-              <h2 className="tfp-section-title">
+          <div className="lf-review">
+            <div className="lf-step-head">
+              <h2 ref={stepHeadingRef} tabIndex={-1} className="tfp-section-title outline-none">
                 Confira os dados do seu veículo
               </h2>
-              <p className="tfp-section-sub">
-                Revise as informações abaixo antes de continuar.
-              </p>
+              <p className="tfp-section-sub">Revise a prévia e os dados antes de publicar.</p>
             </div>
 
-            {/* Quality Score — clean, no card */}
-            <div className="mb-10">
-              <div className="flex items-baseline gap-3 mb-3">
-                <span className="text-[40px] sm:text-[48px] font-black text-[#111] leading-none tracking-[-0.03em]">{qualityScore}</span>
-                <span className="text-lg font-medium text-[#999]">/100</span>
+            <div className="lf-review-hero">
+              <div className="lf-review-media">
+                {images[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={images[0].previewUrl} alt={`Foto principal de ${form.brand} ${form.model}`} />
+                ) : (
+                  <div className="lf-review-placeholder"><Car size={36} strokeWidth={1.5} aria-hidden="true" /></div>
+                )}
               </div>
-              <div className="h-1.5 bg-[#EAEAEA] rounded-full overflow-hidden mb-3">
-                <div className="h-full bg-[#111] rounded-full transition-all duration-700" style={{ width: `${qualityScore}%` }} />
+              <div className="lf-review-copy">
+                <span className="lf-review-eyebrow">{form.brand || 'Marca'} · {form.yearModel || 'Ano'}</span>
+                <h3 className="lf-review-title">{form.model || 'Modelo'}{form.version ? ` ${form.version}` : ''}</h3>
+                <p className="lf-review-price">{form.price ? formatBRL(parseMoneyInputToNumber(form.price)) : 'Preço a definir'}</p>
+                <div className="lf-review-chips">
+                  <span><Calendar size={11} aria-hidden="true" /> {form.year || '—'}/{form.yearModel || '—'}</span>
+                  <span><Gauge size={11} aria-hidden="true" /> {form.mileage ? `${Number(form.mileage).toLocaleString('pt-BR')} km` : 'Km não informada'}</span>
+                  <span><MapPin size={11} aria-hidden="true" /> {form.city || 'Cidade'}{form.state ? `/${form.state}` : ''}</span>
+                </div>
+                <div className="lf-review-fipe">
+                  <span>Tabela FIPE</span>
+                  <strong>{fipeResult?.price || 'Sem referência'}</strong>
+                </div>
               </div>
-              <p className="text-sm text-[#666]">{qualityLabel}</p>
-              {missingRequiredLabels.length > 0 && (
-                <p className="mt-2 text-sm font-medium text-[#DC2626]">
-                  Faltam: {missingRequiredLabels.join(', ')}
-                </p>
-              )}
             </div>
 
-            {/* Divider */}
-            <div className="h-px bg-[#EAEAEA] mb-10" />
+            <div className="lf-review-grid">
+              <div className="lf-card lf-review-score">
+                <div className="lf-score-head">
+                  <div className="lf-card-title-row">
+                    <span className="lf-tile-icon" aria-hidden="true"><Gauge size={16} /></span>
+                    <h3 className="lf-card-title">Qualidade do anúncio</h3>
+                  </div>
+                  <p className="lf-score-value">{qualityScore}<small>/100</small></p>
+                </div>
+                <div className="lf-score-bar">
+                  <motion.span
+                    initial={{ width: 0 }}
+                    animate={{ width: `${qualityScore}%` }}
+                    transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 120, damping: 24 }}
+                  />
+                </div>
+                <p className="lf-score-label">{qualityLabel}</p>
+                {missingRequiredLabels.length > 0 && (
+                  <p className="lf-score-missing">Faltam: {missingRequiredLabels.join(', ')}</p>
+                )}
+              </div>
 
-            {/* Vehicle Info — no card, clean rows */}
-            <div className="mb-10">
-              <h3 className="text-sm font-semibold text-[#111] mb-6 uppercase tracking-[0.08em]">Informações</h3>
-              <div className="space-y-5">
+              <div className="lf-card lf-review-specs">
+                <div className="lf-card-title-row">
+                  <span className="lf-tile-icon" aria-hidden="true"><Car size={16} /></span>
+                  <h3 className="lf-card-title">Ficha técnica</h3>
+                </div>
+                <div className="lf-specs-grid">
+                  {[
+                    { label: 'Motor', value: form.engine || technical.engine },
+                    { label: 'Potência', value: technical.horsepower },
+                    { label: 'Torque', value: technical.torque },
+                    { label: 'Combustível', value: technical.fuel },
+                    { label: 'Câmbio', value: technical.transmission },
+                    { label: 'Consumo', value: technical.consumption },
+                    { label: 'Categoria', value: technical.category },
+                  ].map((item) => (
+                    <div key={item.label} className="lf-spec-item">
+                      <span>{item.label}</span>
+                      <strong>{item.value}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="lf-card lf-review-info">
+              <div className="lf-card-title-row">
+                <span className="lf-tile-icon" aria-hidden="true"><ClipboardCheck size={16} /></span>
+                <h3 className="lf-card-title">Informações do anúncio</h3>
+              </div>
+              <div className="lf-info-list">
                 {[
+                  { label: 'Final da placa', value: normalizePlateFinal(form.plateFinal) || 'Não informado' },
                   { label: 'Veículo', value: `${form.brand} ${form.model} ${form.version}` },
                   { label: 'Ano', value: `${form.year}/${form.yearModel}` },
                   { label: 'Motor', value: form.engine || 'Não informado' },
@@ -1452,71 +1755,41 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                   { label: 'Cidade/UF', value: `${form.city || '-'}${form.state ? `/${form.state}` : ''}` },
                   { label: 'Fotos', value: `${images.length} de ${LISTING_MAX_IMAGES}` },
                 ].map((item) => (
-                  <div key={item.label} className="flex items-center justify-between py-2 border-b border-[#F0F0F0]">
-                    <span className="text-sm text-[#999]">{item.label}</span>
-                    <span className="text-sm font-semibold text-[#111] text-right">{item.value}</span>
+                  <div key={item.label} className="lf-info-row">
+                    <span>{item.label}</span>
+                    <strong>{item.value}</strong>
                   </div>
                 ))}
               </div>
               {form.description.trim() && (
-                <div className="mt-6">
-                  <span className="text-sm text-[#999] block mb-2">Descrição</span>
-                  <div className="text-sm text-[#333] leading-relaxed">
-                    {parseDescription(form.description).map((paragraph, index) => (
-                      <p key={index} className="mb-2 last:mb-0">
-                        {paragraph.lines.map((line, lineIndex) => (
-                          <span key={lineIndex}>
-                            {line}
-                            {lineIndex < paragraph.lines.length - 1 ? <br /> : null}
-                          </span>
-                        ))}
-                      </p>
-                    ))}
-                  </div>
+                <div className="lf-description">
+                  <span className="lf-card-sub">Descrição</span>
+                  {parseDescription(form.description).map((paragraph, index) => (
+                    <p key={index}>
+                      {paragraph.lines.map((line, lineIndex) => (
+                        <span key={lineIndex}>
+                          {line}
+                          {lineIndex < paragraph.lines.length - 1 ? <br /> : null}
+                        </span>
+                      ))}
+                    </p>
+                  ))}
                 </div>
               )}
             </div>
 
-            {/* Divider */}
-            <div className="h-px bg-[#EAEAEA] mb-10" />
-
-            {/* Technical Specs — minimal grid */}
-            <div className="mb-10">
-              <div className="flex items-center gap-2 mb-6">
-                <span className="text-[10px] font-bold uppercase tracking-wider bg-[#111] text-white px-2 py-0.5 rounded">AI</span>
-                <h3 className="text-sm font-semibold text-[#111] uppercase tracking-[0.08em]">Ficha técnica</h3>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-5">
-                {[
-                  { label: 'Motor', value: form.engine || technical.engine },
-                  { label: 'Potência', value: technical.horsepower },
-                  { label: 'Torque', value: technical.torque },
-                  { label: 'Combustível', value: technical.fuel },
-                  { label: 'Câmbio', value: technical.transmission },
-                  { label: 'Consumo', value: technical.consumption },
-                  { label: 'Categoria', value: technical.category },
-                ].map((item) => (
-                  <div key={item.label}>
-                    <span className="text-xs text-[#999] block mb-1">{item.label}</span>
-                    <span className="text-sm font-semibold text-[#111]">{item.value}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Security note */}
-            <div className="flex items-center gap-2 text-xs text-[#999] mb-8">
-              <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
-              </svg>
+            <div className="lf-security-note">
+              <ShieldCheck size={15} aria-hidden="true" />
               <span>Contato protegido via chat seguro da plataforma.</span>
             </div>
 
             {!isAuthenticated ? (
-              <div className="fingen-flow-substep-card p-4 sm:p-6 space-y-4 mt-10">
-                <div className="space-y-1">
-                  <p className="fingen-flow-field-label text-base">Crie sua conta para publicar</p>
-                  <p className="text-[13px] text-[#767676]">Seus dados do anúncio são guardados e a publicação é imediata.</p>
+              <div className="lf-card lf-account-card">
+                <div className="lf-account-head">
+                  <div>
+                    <h3 className="lf-account-title">Crie sua conta para publicar</h3>
+                    <p className="lf-account-sub">Seu rascunho fica salvo. Entre ou crie sua conta somente agora, antes de publicar.</p>
+                  </div>
                 </div>
 
                 {accountEmailExists ? (
@@ -1534,69 +1807,98 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                 ) : (
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <label className="text-[10px] font-medium text-[#767676]" htmlFor="account-name">Nome completo</label>
+                      <label className="text-xs font-medium text-[#3f3f3c]" htmlFor="account-name">Nome completo</label>
                       <input
                         id="account-name"
                         className="fingen-flow-input mt-1"
                         placeholder="Seu nome completo"
+                        autoComplete="name"
                         value={account.name}
                         onChange={(e) => handleAccountInput('name', e.target.value)}
+                        aria-invalid={accountErrors.name ? true : undefined}
+                        aria-describedby={accountErrors.name ? 'account-name-error' : undefined}
                       />
+                      {accountErrors.name ? <p id="account-name-error" className="listing-field-error">{accountErrors.name}</p> : null}
                     </div>
                     <div>
-                      <label className="text-[10px] font-medium text-[#767676]" htmlFor="account-phone">Telefone</label>
+                      <label className="text-xs font-medium text-[#3f3f3c]" htmlFor="account-phone">Telefone</label>
                       <input
                         id="account-phone"
                         className="fingen-flow-input mt-1"
                         placeholder="(00) 00000-0000"
                         inputMode="tel"
+                        autoComplete="tel"
                         value={account.phone}
                         onChange={(e) => handleAccountInput('phone', formatPhone(e.target.value))}
+                        aria-invalid={accountErrors.phone ? true : undefined}
+                        aria-describedby={accountErrors.phone ? 'account-phone-error' : undefined}
                       />
+                      {accountErrors.phone ? <p id="account-phone-error" className="listing-field-error">{accountErrors.phone}</p> : null}
                     </div>
                     <div>
-                      <label className="text-[10px] font-medium text-[#767676]" htmlFor="account-cpf">CPF</label>
+                      <label className="text-xs font-medium text-[#3f3f3c]" htmlFor="account-cpf">CPF</label>
                       <input
                         id="account-cpf"
                         className="fingen-flow-input mt-1"
                         placeholder="000.000.000-00"
                         maxLength={14}
+                        autoComplete="off"
                         value={account.cpf}
                         onChange={(e) => handleAccountInput('cpf', formatCPF(e.target.value))}
+                        aria-invalid={accountErrors.cpf ? true : undefined}
+                        aria-describedby={accountErrors.cpf ? 'account-cpf-error' : undefined}
                       />
+                      {accountErrors.cpf ? <p id="account-cpf-error" className="listing-field-error">{accountErrors.cpf}</p> : null}
+                      <p className="mt-1 text-[11px] leading-relaxed text-[#6F6F6F]">
+                        Usamos o CPF para validar sua identidade e ajudar a prevenir golpes. Ele não aparece no anúncio.{' '}
+                        <Link href="/privacidade" className="font-semibold underline underline-offset-2">Saiba como tratamos seus dados</Link>.
+                      </p>
                     </div>
                     <div className="sm:col-span-2">
-                      <label className="text-[10px] font-medium text-[#767676]" htmlFor="account-email">E-mail</label>
+                      <label className="text-xs font-medium text-[#3f3f3c]" htmlFor="account-email">E-mail</label>
                       <input
                         id="account-email"
                         type="email"
                         className="fingen-flow-input mt-1"
                         placeholder="voce@email.com"
+                        autoComplete="email"
                         value={account.email}
                         onChange={(e) => handleAccountInput('email', e.target.value)}
+                        aria-invalid={accountErrors.email ? true : undefined}
+                        aria-describedby={accountErrors.email ? 'account-email-error' : undefined}
                       />
+                      {accountErrors.email ? <p id="account-email-error" className="listing-field-error">{accountErrors.email}</p> : null}
                     </div>
                     <div>
-                      <label className="text-[10px] font-medium text-[#767676]" htmlFor="account-password">Senha</label>
+                      <label className="text-xs font-medium text-[#3f3f3c]" htmlFor="account-password">Senha</label>
                       <input
                         id="account-password"
                         type="password"
                         className="fingen-flow-input mt-1"
                         placeholder="Crie uma senha"
+                        autoComplete="new-password"
                         value={account.password}
                         onChange={(e) => handleAccountInput('password', e.target.value)}
+                        aria-invalid={accountErrors.password ? true : undefined}
+                        aria-describedby={accountErrors.password ? 'account-password-error' : undefined}
                       />
+                      {accountErrors.password ? <p id="account-password-error" className="listing-field-error">{accountErrors.password}</p> : null}
+                      <p className="mt-1 text-[11px] leading-relaxed text-[#3f3f3c]">Use 8+ caracteres, com uma letra maiúscula, um número e um símbolo.</p>
                     </div>
                     <div>
-                      <label className="text-[10px] font-medium text-[#767676]" htmlFor="account-confirm">Confirmar senha</label>
+                      <label className="text-xs font-medium text-[#3f3f3c]" htmlFor="account-confirm">Confirmar senha</label>
                       <input
                         id="account-confirm"
                         type="password"
                         className="fingen-flow-input mt-1"
                         placeholder="Repita a senha"
+                        autoComplete="new-password"
                         value={account.confirmPassword}
                         onChange={(e) => handleAccountInput('confirmPassword', e.target.value)}
+                        aria-invalid={accountErrors.confirmPassword ? true : undefined}
+                        aria-describedby={accountErrors.confirmPassword ? 'account-confirm-error' : undefined}
                       />
+                      {accountErrors.confirmPassword ? <p id="account-confirm-error" className="listing-field-error">{accountErrors.confirmPassword}</p> : null}
                     </div>
                   </div>
                 )}
@@ -1604,53 +1906,52 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
             ) : null}
           </div>
         )}
+            </motion.div>
+          </AnimatePresence>
 
-        {error ? (
-          <div className="rounded-2xl p-5 bg-[#FEF2F2] border border-[#FECACA]" role="alert">
-            <p className="text-sm font-bold text-[#DC2626]">{error}</p>
-            {validationDetails.length > 0 ? (
-              <ul className="mt-3 space-y-1.5 text-xs font-medium text-[#B91C1C] bg-white/60 p-4 rounded-xl">
-                {validationDetails.map((detail) => (
-                  <li key={detail} className="flex items-start gap-2">
-                    <span className="text-[#DC2626] mt-0.5">•</span>
-                    {detail}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        ) : null}
+          {imageUploadProgress && currentStep === 3 ? (
+            <div className="hidden sm:block">
+              <ImageUploadStatus progress={imageUploadProgress} />
+            </div>
+          ) : null}
 
-        {success ? (
-          <div className="rounded-2xl p-5 text-center bg-[#F0FDF4] border border-[#BBF7D0]" role="status">
-            <p className="text-base font-bold text-[#16A34A]">{success}</p>
-          </div>
-        ) : null}
+          {error ? (
+            <div className="listing-form-error" role="alert">
+              <p className="listing-form-error-copy">{error}</p>
+              {validationDetails.length > 0 ? (
+                <ul className="listing-form-error-details">
+                  {validationDetails.map((detail) => (
+                    <li key={detail} className="flex items-start gap-2">
+                      <span className="listing-form-error-bullet mt-0.5">•</span>
+                      {detail}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          ) : null}
 
-        <div className="mt-12 pt-8 border-t border-[#EAEAEA]">
-          <div className="flex flex-col-reverse justify-between gap-4 sm:flex-row">
-            {currentStep > 1 ? (
+          {success ? (
+            <div className="lf-success" role="status">{success}</div>
+          ) : null}
+
+          {currentStep > 1 ? (
+            <div className="lf-form-footer">
               <button
                 type="button"
                 onClick={prevStep}
                 className="tfp-btn-secondary"
-                disabled={saving}
+                disabled={saving || fipeLoading}
               >
                 <ArrowLeft className="h-4 w-4" />
                 Voltar
               </button>
-            ) : (
-              <div />
-            )}
 
-            {currentStep === 1 ? (
-              <div />
-            ) : (
               <button
                 type="button"
                 onClick={currentStep === 3 ? handleSubmit : nextStep}
-                className="tfp-btn-primary"
-                disabled={saving}
+                className={`tfp-btn-primary listing-next-step-button${currentStep === 3 ? ' listing-final-submit-button' : ''}`}
+                disabled={saving || fipeLoading}
               >
                 {saving ? (
                   <>
@@ -1666,32 +1967,65 @@ export default function ListingForm({ vehicleType = 'car' }: { vehicleType?: 'ca
                   </>
                 )}
               </button>
-            )}
-          </div>
+            </div>
+          ) : null}
         </div>
-
-        {currentStep === 3 ? (
-          <div className="fixed inset-x-0 bottom-0 z-30 p-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:hidden bg-gradient-to-t from-white via-white to-transparent">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={handleSubmit}
-              className="tfp-btn-primary w-full justify-center"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Publicando...
-                </>
-              ) : (
-                !isAuthenticated ? 'Criar conta e publicar' : 'Publicar anúncio'
-              )}
-            </button>
-          </div>
-        ) : null}
       </div>
 
+      <aside className="lf-rail" aria-label="Prévia do anúncio">
+        <ListingLivePreview
+          brand={form.brand}
+          model={form.model}
+          version={form.version}
+          year={form.year}
+          yearModel={form.yearModel}
+          price={form.price}
+          mileage={form.mileage}
+          transmission={form.transmission || resolvedTransmissionValue}
+          fuel={form.fuel || resolvedFuelValue}
+          city={form.city}
+          state={form.state}
+          imageUrl={images[0]?.previewUrl || null}
+          fipePrice={fipeResult?.price || null}
+          fipePercent={comparison.diffPercent !== null ? Math.round(comparison.diffPercent) : null}
+        />
+        <div className="lf-rail-note">
+          <strong>Publicação gratuita</strong>
+          <p>Até 5 anúncios ativos por conta e 10 fotos por anúncio.</p>
+          <ul className="lf-rail-list">
+            <li><Check size={13} aria-hidden="true" /> Sem taxa para publicar</li>
+            <li><MessageCircle size={13} aria-hidden="true" /> Contato pelo chat interno</li>
+            <li><Camera size={13} aria-hidden="true" /> Você pode editar depois</li>
+          </ul>
+        </div>
+      </aside>
 
+      {currentStep >= 2 ? (
+        <div className="lf-mobile-cta fixed inset-x-0 bottom-0 z-30 p-4 pb-[max(16px,env(safe-area-inset-bottom))] sm:hidden">
+          {currentStep === 3 && imageUploadProgress ? (
+            <div className="mb-3">
+              <ImageUploadStatus progress={imageUploadProgress} />
+            </div>
+          ) : null}
+          <button
+            type="button"
+            disabled={saving || fipeLoading}
+            onClick={currentStep === 3 ? handleSubmit : nextStep}
+            className="tfp-btn-primary w-full justify-center"
+          >
+            {currentStep === 2 ? (
+              <>Próxima etapa <ArrowRight className="h-4 w-4" /></>
+            ) : saving ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                {imageUploadProgress ? 'Enviando fotos...' : 'Preparando publicação...'}
+              </>
+            ) : (
+              !isAuthenticated ? 'Criar conta e publicar' : 'Publicar anúncio'
+            )}
+          </button>
+        </div>
+      ) : null}
     </div>
   )
 }

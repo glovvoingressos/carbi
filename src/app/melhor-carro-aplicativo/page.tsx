@@ -3,10 +3,21 @@ import Link from 'next/link'
 import { CheckCircle2, DollarSign, Zap, ArrowRight, ShieldCheck, Star } from 'lucide-react'
 
 export const metadata: Metadata = {
-  title: 'Melhor carro para aplicativo em 2026',
+  title: 'Melhor Carro para Aplicativo 2026 | Ranking carbi',
   description: 'Descubra qual o melhor carro para trabalhar na Uber e 99 em 2026. Ranking completo com economia por km, custo de manutenção e ROI.',
   keywords: 'melhor carro aplicativo, carro mais economico uber, carro uber 2026, carro eletrico para trabaho, carbi ranking',
   alternates: { canonical: '/melhor-carro-aplicativo' },
+  openGraph: {
+    title: 'Melhor Carro para Aplicativo 2026',
+    description: 'Descubra qual o melhor carro para trabalhar na Uber e 99 em 2026. Ranking com economia por km e custo de manutenção.',
+    url: '/melhor-carro-aplicativo',
+    type: 'article',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Melhor Carro para Aplicativo 2026',
+    description: 'Ranking de carros para Uber e 99, com economia por km e custo de manutenção.',
+  },
 }
 
 const ranking = [
@@ -50,7 +61,7 @@ const ranking = [
 
 export default function AppRankingPage() {
   return (
-    <main className="fingen-shell">
+    <main className="fingen-shell ec-page">
       {/* Hero SEO */}
       <section className="fingen-dark-hero" style={{ textAlign: "center" }}>
         <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">

@@ -1,16 +1,22 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Loader2, TrendingDown } from 'lucide-react'
+import { motion, useReducedMotion } from 'motion/react'
+import { TrendDown, TrendUp } from 'iconsax-react'
+
+import CountUp from '@/components/react-bits/CountUp'
+import { NumberTicker } from '@/components/magicui/number-ticker'
+import { IconsaxIcon } from '@/components/ui/iconsax-icon'
 import { formatBRL } from '@/data/cars'
 
 interface Props {
-  listingId: string
   brand: string
   model: string
   version?: string | null
   year: number
-  currentFipePrice?: number | null
+  currentFipePrice: number
+  askingPrice: number
+  referenceMonth?: string | null
 }
 
 interface DataPoint {
@@ -19,23 +25,47 @@ interface DataPoint {
   priceNum: number
 }
 
-export default function FipeHistoryChart({ listingId, brand, model, version, year, currentFipePrice }: Props) {
+type ChartPoint = { x: number; y: number; value: number }
+
+const CHART = { width: 560, height: 200, left: 34, right: 526, top: 26, bottom: 142 }
+
+function smoothPath(points: ChartPoint[]) {
+  if (points.length === 0) return ''
+  let path = `M ${points[0].x} ${points[0].y}`
+  for (let i = 1; i < points.length; i += 1) {
+    const previous = points[i - 1]
+    const current = points[i]
+    const middle = (previous.x + current.x) / 2
+    path += ` C ${middle} ${previous.y}, ${middle} ${current.y}, ${current.x} ${current.y}`
+  }
+  return path
+}
+
+export default function FipeHistoryChart({
+  brand,
+  model,
+  version,
+  year,
+  currentFipePrice,
+  askingPrice,
+  referenceMonth,
+}: Props) {
   const [data, setData] = useState<DataPoint[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
-  const [historySource, setHistorySource] = useState<'historical' | 'current-snapshot'>('historical')
+  const shouldReduceMotion = useReducedMotion()
 
   useEffect(() => {
     let cancelled = false
     ;(async () => {
       try {
-        const params = new URLSearchParams({ listingId })
+        const params = new URLSearchParams({ brand, model, year: String(year) })
+        if (version) params.set('version', version)
         const res = await fetch(`/api/fipe/history?${params}`)
         if (!res.ok) throw new Error('API error')
         const result: DataPoint[] = await res.json()
         if (!cancelled) {
           setData(result)
-          setHistorySource(res.headers.get('x-fipe-history-source') === 'current-snapshot' ? 'current-snapshot' : 'historical')
           if (result.length === 0) setError(true)
         }
       } catch {
@@ -44,136 +74,179 @@ export default function FipeHistoryChart({ listingId, brand, model, version, yea
         if (!cancelled) setLoading(false)
       }
     })()
-    return () => { cancelled = true }
-  }, [listingId, brand, model, version, year])
+    return () => {
+      cancelled = true
+    }
+  }, [brand, model, version, year])
 
-  if (loading) {
-    return (
-      <section className="fingen-detail-card-dark">
-        <div className="fingen-detail-dark-header">
-          <h3 style={{ color: '#FFFFFF' }}>Histórico FIPE</h3>
-          <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>Carregando…</span>
-        </div>
-        <div className="flex items-center justify-center gap-2 py-6" role="status" aria-live="polite">
-          <Loader2 className="w-5 h-5 animate-spin" style={{ color: 'rgba(255,255,255,0.4)' }} />
-          <span style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)' }}>Carregando histórico FIPE…</span>
-        </div>
-      </section>
-    )
-  }
+  const isBelow = askingPrice <= currentFipePrice
+  const difference = askingPrice - currentFipePrice
+  const percent = currentFipePrice > 0 ? Math.abs((difference / currentFipePrice) * 100) : 0
 
-  const values = [...data.map(d => d.priceNum), ...(currentFipePrice && currentFipePrice > 0 ? [currentFipePrice] : [])]
-  const maxPrice = values.length > 0 ? Math.max(...values) : 0
-  const minPrice = values.length > 0 ? Math.min(...values) : 0
-  const range = maxPrice - minPrice || 1
+  const historyValues = data.length > 0 ? data.map((point) => point.priceNum) : [currentFipePrice]
+  const values = currentFipePrice > 0 && askingPrice > 0
+    ? [...historyValues, askingPrice]
+    : historyValues
+
+  const minimum = Math.min(...values)
+  const maximum = Math.max(...values)
+  const spread = maximum - minimum || Math.max(maximum * 0.08, 1)
+  const lower = minimum - spread * 0.35
+  const upper = maximum + spread * 0.35
+  const range = upper - lower
+
+  const points: ChartPoint[] = values.map((value, index) => {
+    const ratio = values.length > 1 ? index / (values.length - 1) : 1
+    return {
+      x: CHART.left + ratio * (CHART.right - CHART.left),
+      y: CHART.top + ((upper - value) / range) * (CHART.bottom - CHART.top),
+      value,
+    }
+  })
+
+  const line = smoothPath(points)
+  const area = points.length > 0
+    ? `${line} L ${points[points.length - 1].x} ${CHART.bottom} L ${points[0].x} ${CHART.bottom} Z`
+    : ''
+
+  const last = points[points.length - 1]
+  const fipePoint = points.length > 1 ? points[points.length - 2] : points[0]
+  const fipeY = fipePoint?.y ?? CHART.bottom
+  const accent = isBelow ? '#1f7a4d' : '#b3261e'
+  const labelY = last ? Math.max(14, last.y - 20) : 0
+  const valueY = last ? (last.y + 24 > CHART.height - 12 ? last.y - 38 : last.y + 24) : 0
+  const ticks = Array.from({ length: 28 }, (_, index) => CHART.left + index * 18)
 
   return (
-    <section className="fingen-detail-card-dark">
-      <div className="fingen-detail-dark-header">
-        <h3 style={{ color: '#FFFFFF' }}>Histórico FIPE</h3>
-        {data.length > 0 ? (
-          <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.4)' }}>
-            {historySource === 'current-snapshot' ? 'último valor salvo' : `últimos ${data.length} registros`}
+    <section className={`fipe-history-card${isBelow ? ' is-good' : ' is-bad'}`}>
+      <div className="fipe-history-head">
+        <div className="fipe-history-copy">
+          <span className="fipe-history-eyebrow">fipe hoje</span>
+          <div className="fipe-history-value">
+            <CountUp to={currentFipePrice} prefix="R$ " separator="." duration={0.8} />
+            <span className="fipe-history-unit">
+              tabela fipe{referenceMonth ? ` · ${referenceMonth.toLowerCase()}` : ''}
+            </span>
+          </div>
+          <span className="fipe-history-status">
+            <IconsaxIcon icon={isBelow ? TrendDown : TrendUp} size={14} aria-hidden="true" />
+            {isBelow ? 'abaixo da fipe' : 'acima da fipe'} · <NumberTicker value={percent} decimalPlaces={1} />%
           </span>
-        ) : null}
+        </div>
       </div>
 
-      {data.length > 0 ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 16 }}>
-          {data.map((d, i) => {
-            const isLatest = i === data.length - 1
-            const pct = ((d.priceNum - minPrice) / range) * 100
-            const barPct = 20 + (pct / 100) * 60
-            const barColor = barPct >= 70 ? '#D4F576' : barPct >= 50 ? '#16855C' : '#146B4A'
+      <div className="fipe-history-chart" style={{ color: accent }}>
+        <svg viewBox={`0 0 ${CHART.width} ${CHART.height}`} role="img" aria-label="Histórico FIPE e preço anunciado">
+          <defs>
+            <linearGradient id="fipe-history-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={accent} stopOpacity="0.16" />
+              <stop offset="100%" stopColor={accent} stopOpacity="0" />
+            </linearGradient>
+          </defs>
 
-            return (
-              <div key={d.month} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span style={{
-                  width: 82,
-                  flexShrink: 0,
-                  fontSize: 11,
-                  color: 'rgba(255,255,255,0.5)',
-                  textAlign: 'right',
-                }}>
-                  {d.month}
-                </span>
-                <div style={{
-                  flex: 1,
-                  height: 30,
-                  background: 'rgba(255,255,255,0.05)',
-                  borderRadius: 6,
-                  overflow: 'hidden',
-                }}>
-                  <div
-                    className="fipe-chart-bar"
-                    style={{
-                      height: '100%',
-                      width: `${barPct + 20}%`,
-                      background: `linear-gradient(90deg, ${isLatest ? '#D4F576' : barColor}, ${isLatest ? '#E8FF7A' : barColor})`,
-                      borderRadius: 6,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'flex-end',
-                      paddingRight: 10,
-                      opacity: isLatest ? 1 : 0.85,
-                      animationDelay: `${i * 0.1}s`,
-                    }}
-                  >
-                    <span style={{
-                      fontSize: 11,
-                      fontWeight: 700,
-                      color: isLatest ? '#1A1A1A' : '#fff',
-                    }}>
-                      {d.price}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )
-          })}
+          <line
+            x1={CHART.left}
+            x2={CHART.right}
+            y1={fipeY}
+            y2={fipeY}
+            className="fipe-history-guide"
+          />
 
-          {data.length > 1 && <div style={{
-            marginTop: 12,
-            padding: '10px 12px',
-            background: 'rgba(255,255,255,0.04)',
-            borderRadius: 8,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            fontSize: 12,
-            color: 'rgba(255,255,255,0.55)',
-          }}>
-            <TrendingDown size={14} />
-            Variação de {formatBRL(minPrice)} a {formatBRL(maxPrice)}
-          </div>}
-          {historySource === 'current-snapshot' && (
-            <p style={{ marginTop: 10, fontSize: 12, lineHeight: 1.5, color: 'rgba(255,255,255,0.55)' }}>
-              A FIPE não disponibilizou a série histórica agora. Este é o último valor salvo pela consulta da placa.
-            </p>
-          )}
-        </div>
-      ) : (
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 8,
-          padding: '20px 0',
-          fontSize: 13,
-          color: 'rgba(255,255,255,0.4)',
-        }}>
-          Histórico FIPE indisponível no momento.
-        </div>
-      )}
+          <motion.path
+            d={area}
+            fill="url(#fipe-history-fill)"
+            initial={shouldReduceMotion ? false : { opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 0.7, delay: 0.2 }}
+          />
 
-      <style>{`
-        .fipe-chart-bar {
-          animation: fipeBarGrow 0.7s ease-out both;
-        }
-        @keyframes fipeBarGrow {
-          from { width: 0 !important; }
-        }
-      `}</style>
+          <motion.path
+            d={line}
+            fill="none"
+            stroke={accent}
+            className="fipe-history-line"
+            initial={shouldReduceMotion ? false : { pathLength: 0, opacity: 0 }}
+            whileInView={{ pathLength: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+          />
+
+          {points.slice(0, -1).map((point, index) => (
+            <motion.circle
+              key={`${point.value}-${index}`}
+              cx={point.x}
+              cy={point.y}
+              r={3.2}
+              fill={accent}
+              opacity={0.5}
+              initial={shouldReduceMotion ? false : { scale: 0 }}
+              whileInView={{ scale: 1 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 24, delay: 0.35 + index * 0.08 }}
+            />
+          ))}
+
+          <motion.circle
+            cx={fipePoint?.x ?? CHART.right}
+            cy={fipeY}
+            r={4.5}
+            fill="#ffffff"
+            stroke={accent}
+            strokeWidth={2}
+            initial={shouldReduceMotion ? false : { scale: 0 }}
+            whileInView={{ scale: 1 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 22, delay: 0.55 }}
+          />
+
+          <motion.circle
+            cx={last?.x ?? CHART.right}
+            cy={last?.y ?? CHART.bottom}
+            r={7.5}
+            fill={accent}
+            stroke="#ffffff"
+            strokeWidth={3}
+            initial={shouldReduceMotion ? false : { scale: 0 }}
+            whileInView={{ scale: 1 }}
+            viewport={{ once: true, amount: 0.4 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 20, delay: 0.95 }}
+          />
+
+          <text x={last?.x ?? CHART.right} y={labelY} textAnchor="end" className="fipe-history-chart-label">
+            seu anúncio
+          </text>
+          <text x={last?.x ?? CHART.right} y={valueY} textAnchor="end" className="fipe-history-chart-value">
+            {formatBRL(askingPrice)}
+          </text>
+
+          <line
+            x1={CHART.left}
+            x2={CHART.right}
+            y1={CHART.bottom + 22}
+            y2={CHART.bottom + 22}
+            className="fipe-history-baseline"
+          />
+          {ticks.map((x) => (
+            <line
+              key={x}
+              x1={x}
+              x2={x}
+              y1={CHART.bottom + 16}
+              y2={CHART.bottom + 28}
+              className="fipe-history-tick"
+            />
+          ))}
+        </svg>
+      </div>
+
+      <p className="fipe-history-foot">
+        {loading
+          ? 'carregando o histórico…'
+          : error || data.length === 0
+            ? 'histórico indisponível · comparativo com a fipe de hoje'
+            : `histórico dos últimos ${data.length} meses · ${data[0].month} a ${data[data.length - 1].month}`}
+      </p>
     </section>
   )
 }

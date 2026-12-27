@@ -1,18 +1,27 @@
-'use client'
+import type { Metadata } from 'next'
+import ListingForm from '@/components/marketplace/ListingForm'
+import CarListingFlowShell from '@/components/marketplace/CarListingFlowShell'
 
-import { useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+const description = 'Crie seu anúncio de carro sem custo no plano gratuito: até 5 anúncios ativos por conta e até 10 fotos em cada anúncio.'
+
+export const metadata: Metadata = {
+  title: 'Anunciar carro grátis | Venda seu carro na Carbi',
+  description,
+  keywords: ['anunciar carro', 'anunciar carro grátis', 'vender carro online', 'vender carro rápido'],
+  alternates: { canonical: '/anunciar-carro' },
+  openGraph: {
+    title: 'Anunciar carro grátis | Venda seu carro na Carbi',
+    description,
+    url: '/anunciar-carro',
+    type: 'website',
+  },
+  robots: { index: true, follow: true },
+}
 
 export default function AnunciarCarroPage() {
-  const router = useRouter()
-
-  useEffect(() => {
-    router.replace('/anunciar-carro/fluxo')
-  }, [router])
-
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
-      <p style={{ color: 'var(--color-text-secondary)' }}>Verificando autenticação...</p>
-    </div>
+    <CarListingFlowShell>
+      <ListingForm />
+    </CarListingFlowShell>
   )
 }

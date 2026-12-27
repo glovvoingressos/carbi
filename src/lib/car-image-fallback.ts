@@ -3,13 +3,57 @@ import { availableCarAssetPaths } from '@/data/carAssetManifest'
 export const CAR_IMAGE_WIDTH = 1920
 export const CAR_IMAGE_HEIGHT = 1080
 
-export function getCarImageUrl(
+const SUPABASE_PUBLIC_MARKER = '/storage/v1/object/public/'
+const SUPABASE_RENDER_MARKER = '/storage/v1/render/image/public/'
+const DEFAULT_IMAGE_WIDTH = 1280
+const MIN_IMAGE_WIDTH = 160
+const MAX_IMAGE_WIDTH = 2560
+
+/**
+ * Anúncios guardam o arquivo original no Supabase (frequentemente 12 MP).
+ * O endpoint de render entrega a mesma foto redimensionada e em WebP,
+ * evitando decodificar dezenas de megapixels por card.
+ * Retorna null quando a URL não é de storage público do Supabase.
+ */
+export function getSupabaseRenderUrl(
   url: string | null | undefined,
-  _width?: number,
-  _height?: number,
+  width?: number,
+  quality = 72,
 ): string | null {
   if (!url) return null
-  return url
+  const value = url.trim()
+  if (!value || value.startsWith('/')) return null
+  if (value.includes(SUPABASE_RENDER_MARKER)) return value
+  if (!value.includes(SUPABASE_PUBLIC_MARKER)) return null
+
+  try {
+    const parsed = new URL(value)
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null
+
+    const target = Math.min(
+      MAX_IMAGE_WIDTH,
+      Math.max(MIN_IMAGE_WIDTH, Math.round(width || DEFAULT_IMAGE_WIDTH)),
+    )
+    parsed.pathname = parsed.pathname.replace(SUPABASE_PUBLIC_MARKER, SUPABASE_RENDER_MARKER)
+    parsed.searchParams.set('width', String(target))
+    parsed.searchParams.set('quality', String(quality))
+    parsed.searchParams.set('format', 'webp')
+    parsed.searchParams.set('resize', 'contain')
+    return parsed.toString()
+  } catch {
+    return null
+  }
+}
+
+export function getCarImageUrl(
+  url: string | null | undefined,
+  width?: number,
+  _height?: number,
+  preferTransformed = true,
+): string | null {
+  if (!url) return null
+  if (!preferTransformed) return url
+  return getSupabaseRenderUrl(url, width) || url
 }
 
 function addUniqueUrl(urls: string[], url: string | null | undefined) {
@@ -20,15 +64,21 @@ function addUniqueUrl(urls: string[], url: string | null | undefined) {
 
 export function getCarImageCandidates(
   urls: Array<string | null | undefined>,
-  _width?: number,
+  width?: number,
   _height?: number,
-  _preferTransformed?: boolean,
+  preferTransformed = true,
 ): string[] {
   const candidates: string[] = []
 
   for (const url of urls) {
-    const value = getCarImageUrl(url)
+    const value = url?.trim()
     if (!value) continue
+
+    // Versão otimizada primeiro; o original entra como fallback caso a
+    // transformação esteja indisponível no projeto Supabase.
+    if (preferTransformed) {
+      addUniqueUrl(candidates, getSupabaseRenderUrl(value, width))
+    }
     addUniqueUrl(candidates, value)
   }
 

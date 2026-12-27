@@ -204,7 +204,7 @@ export default function ProcurarMeuCarroWizard({
   const hasResults = results && results.length > 0
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 pb-20">
+    <div className="ec-page mx-auto w-full max-w-5xl px-4 pb-20">
       {/* Step 1 — input */}
       {view === 'input' && (
         <section className="buyer-hero">

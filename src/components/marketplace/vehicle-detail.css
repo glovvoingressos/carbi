@@ -1,0 +1,2470 @@
+/* ============================================================
+   Página de anúncio (/anuncios/[slug]) no design da home
+   Barlow Condensed nos títulos, cards #f8f8f8 com raio 24,
+   pílulas pretas, laranja #f2803f nos acentos.
+
+   Só UI/UX: nada aqui muda dados, o comparativo FIPE, o histórico
+   FIPE ou a navegação — apenas aparência, movimento e foco.
+   Escopo .vehicle-detail-page (carregado só nesta rota, então a página de
+   anúncio de caminhão e a página de tráfego pago não mudam).
+   ============================================================ */
+
+.vehicle-detail-page {
+  background: #f3f3ef;
+  padding-bottom: 110px; /* espaço da barra fixa no celular */
+  /* Cards da FIPE (comparativo e histórico) em verde oliva claro.
+     As variáveis abaixo alimentam o gráfico; o padrão escuro continua valendo
+     para a página de anúncio de caminhão, que não carrega este arquivo. */
+  --fipe-track: #ffffff;
+  --fipe-muted: #5c6046;
+  --fipe-footer-bg: #ffffff;
+  --fipe-footer-text: #55583f;
+  --fipe-empty: #5c6046;
+  --fipe-bar-text: #ffffff;
+  --fipe-bar-text-latest: #111111;
+  --fipe-radius: 999px;
+  --fipe-footer-radius: 16px;
+}
+
+/* O fundo do shell global é branco; a página do anúncio usa um tom mais quente
+   para que os cards brancos se destaquem. */
+main.vehicle-detail-page {
+  background: #f3f3ef;
+}
+
+
+@media (min-width: 768px) {
+  .vehicle-detail-page {
+    padding-bottom: 56px;
+  }
+}
+
+/* ── Breadcrumb ── */
+.vehicle-detail-page .fingen-breadcrumb {
+  padding-top: 20px;
+  color: #5f5f5c;
+  font-size: 13px;
+}
+
+.vehicle-detail-page .fingen-breadcrumb a {
+  color: #5f5f5c;
+  font-weight: 500;
+}
+
+.vehicle-detail-page .fingen-breadcrumb a:hover {
+  color: #111111;
+}
+
+.vehicle-detail-page .fingen-breadcrumb span:last-child {
+  color: #111111;
+  font-weight: 600;
+}
+
+/* ── Ações do topo (voltar / favoritar / compartilhar) ──
+   Fora da imagem, compactas e em carbon para não competir com a foto. */
+.vehicle-detail-page .fingen-detail-header {
+  position: static;
+  padding: 16px 0 10px;
+  pointer-events: auto;
+}
+
+.vehicle-detail-page .fingen-detail-back,
+.vehicle-detail-page .fingen-detail-action-btn {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #1c1c1a;
+  background: #1c1c1a;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(17, 17, 17, 0.14);
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.vehicle-detail-page .fingen-detail-back svg,
+.vehicle-detail-page .fingen-detail-action-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.vehicle-detail-page .fingen-detail-back:hover,
+.vehicle-detail-page .fingen-detail-action-btn:hover {
+  border-color: #000000;
+  background: #000000;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.vehicle-detail-page .fingen-detail-back:active,
+.vehicle-detail-page .fingen-detail-action-btn:active {
+  transform: scale(0.94);
+}
+
+/* Favoritado: o coração ganha a cor de destaque (:has é melhoria progressiva) */
+.vehicle-detail-page .fingen-detail-action-btn:has(.fill-current) {
+  background: #f2803f;
+  border-color: #f2803f;
+  color: #111111;
+}
+
+/* ── Galeria ── */
+.vehicle-detail-page .ref-ad-gallery {
+  background: #f8f8f8;
+  border-radius: 24px;
+}
+
+.vehicle-detail-page .ref-ad-gallery-main {
+  border-radius: 24px;
+  background: #efefec;
+}
+
+.vehicle-detail-page .ref-ad-gallery-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 6px 8px;
+}
+
+.vehicle-detail-page .ref-ad-gallery-controls .ref-ad-gallery-arrow {
+  position: static;
+  transform: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #1c1c1a;
+  border-radius: 999px;
+  background: #1c1c1a;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(17, 17, 17, 0.14);
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.vehicle-detail-page .ref-ad-gallery-controls .ref-ad-gallery-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.vehicle-detail-page .ref-ad-gallery-controls .ref-ad-gallery-arrow:hover {
+  background: #000000;
+  border-color: #000000;
+  transform: translateY(-1px);
+}
+
+.vehicle-detail-page .ref-ad-gallery-controls .ref-ad-gallery-count {
+  position: static;
+  padding: 5px 12px;
+  border: 1px solid #e4e4df;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1c1c1a;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  backdrop-filter: none;
+}
+
+.vehicle-detail-page .ref-ad-gallery-thumbs {
+  gap: 10px;
+  padding: 12px 0 0;
+}
+
+.vehicle-detail-page .ref-ad-thumb {
+  width: 84px;
+  height: 62px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  padding: 0;
+  opacity: 1;
+  background: #efefec;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.vehicle-detail-page .ref-ad-thumb:hover {
+  transform: translateY(-2px);
+}
+
+.vehicle-detail-page .ref-ad-thumb.active {
+  border-color: #777;
+}
+
+/* Zoom suave na foto principal (só onde há mouse) */
+@media (hover: hover) {
+  .vehicle-detail-page .ref-ad-gallery-zoom img {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .vehicle-detail-page .ref-ad-gallery-zoom:hover img {
+    transform: scale(1.03);
+  }
+}
+
+/* ── Card de preço ── */
+.vehicle-detail-page .fingen-detail-price-card {
+  background: #ffffff;
+  border: 1px solid #e8e8e3;
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04);
+}
+
+.vehicle-detail-page .fingen-detail-price-make {
+  color: #76766f;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.vehicle-detail-page .fingen-detail-price-title {
+  font-family: var(--hh-font), sans-serif;
+  font-size: clamp(30px, 6vw, 44px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+
+.vehicle-detail-page .fingen-detail-price-sub {
+  color: #5a5a5a;
+  font-size: 14px;
+}
+
+.vehicle-detail-page .fingen-detail-seller-inline {
+  color: #5f5f5c;
+  font-size: 13px;
+}
+
+.vehicle-detail-page .fingen-detail-seller-inline strong {
+  color: #111111;
+}
+
+.vehicle-detail-page .fingen-detail-price-main {
+  font-family: var(--hh-font), sans-serif;
+  font-size: clamp(38px, 8vw, 54px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.vehicle-detail-page .fingen-detail-price-fipe {
+  color: #5f5f5c;
+  font-size: 13px;
+}
+
+.vehicle-detail-page .fingen-detail-price-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #efefec;
+  color: #3f3f3c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Mesma semântica de cor dos cards da home */
+.vehicle-detail-page .fingen-detail-price-badge.is-good {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.vehicle-detail-page .fingen-detail-price-badge.is-bad {
+  background: #ffe4e6;
+  color: #9f1239;
+}
+
+.vehicle-detail-page .fingen-detail-specs-row {
+  gap: 8px;
+}
+
+.vehicle-detail-page .fingen-detail-specs-row span {
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #3f3f3c;
+  font-size: 12px;
+}
+
+.vehicle-detail-page .fingen-detail-location {
+  color: #5f5f5c;
+  font-size: 13px;
+}
+
+/* ── Botões de contato (pílula preta, laranja no hover) ── */
+.vehicle-detail-page .btn.btn-primary {
+  min-height: 52px;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 10px 24px rgba(17, 17, 17, 0.16);
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vehicle-detail-page .btn.btn-primary:hover {
+  background: #f2803f;
+  color: #111111;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px rgba(242, 128, 63, 0.32);
+}
+
+.vehicle-detail-page .btn.btn-primary:active {
+  transform: scale(0.97);
+}
+
+.vehicle-detail-page .btn.btn-primary:disabled {
+  opacity: 0.6;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ── Cards da FIPE (comparativo e histórico): fundo carbon ── */
+.vehicle-detail-page .fingen-detail-card-dark {
+  padding: 22px;
+  border: 1px solid #2c2c28;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #20201d 0%, #171715 100%);
+  color: #f4f4ef;
+  /* Variáveis do gráfico no tema escuro */
+  --fipe-track: rgba(255, 255, 255, 0.12);
+  --fipe-muted: #b6b6ac;
+  --fipe-footer-bg: rgba(255, 255, 255, 0.07);
+  --fipe-footer-text: #d8d8cd;
+  --fipe-empty: #b6b6ac;
+  --fipe-bar-text: #ffffff;
+  --fipe-bar-text-latest: #111111;
+}
+
+.vehicle-detail-page .fingen-detail-dark-header h3 {
+  font-family: var(--hh-font), sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #f7f7f2;
+}
+
+.vehicle-detail-page .fingen-detail-dark-badge {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #f4f4ef;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
+.vehicle-detail-page .fingen-detail-dark-badge.success {
+  background: #d4f576;
+  color: #14140f;
+}
+
+.vehicle-detail-page .fingen-detail-dark-value {
+  font-family: var(--hh-font), sans-serif;
+  font-size: clamp(30px, 6vw, 42px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.vehicle-detail-page .fingen-detail-dark-label {
+  color: #a9a9a0;
+}
+
+.vehicle-detail-page .fingen-detail-dark-diff span {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.vehicle-detail-page .fingen-detail-dark-diff .positive {
+  background: rgba(212, 245, 118, 0.16);
+  color: #d4f576;
+}
+
+.vehicle-detail-page .fingen-detail-dark-diff .negative {
+  background: rgba(255, 143, 122, 0.16);
+  color: #ff9a86;
+}
+
+/* ── Cards claros ── */
+.vehicle-detail-page .fingen-detail-card {
+  padding: 22px;
+  border: 1px solid #e8e8e3;
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.04);
+}
+
+.vehicle-detail-page .fingen-detail-card-title {
+  font-family: var(--hh-font), sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 16px;
+}
+
+/* ── Organização em cards ──
+   Cada seção é um card independente, com respiro consistente. O grid vale
+   também no celular (antes o espaçamento vinha só das margens dos blocos). */
+.vehicle-detail-page .fingen-detail-rest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 24px;
+  align-items: start;
+}
+
+.vehicle-detail-page .fingen-detail-rest > * {
+  margin-bottom: 0;
+}
+
+/* Cards da FIPE continuam em carbon, separados dos cards brancos */
+.vehicle-detail-page .fingen-detail-rest > .fingen-detail-card-dark {
+  border: 1px solid #2c2c28;
+}
+
+@media (min-width: 768px) {
+  .vehicle-detail-page .fingen-detail-rest {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .vehicle-detail-page .fingen-detail-rest > .fingen-detail-card-dark,
+  .vehicle-detail-page .fingen-detail-rest .fingen-detail-report--full {
+    grid-column: 1 / -1;
+  }
+}
+
+.vehicle-detail-page .fingen-detail-specs-grid {
+  gap: 10px;
+}
+
+.vehicle-detail-page .fingen-detail-spec-item {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #f6f6f2;
+}
+
+.vehicle-detail-page .fingen-detail-spec-label {
+  color: #76766f;
+  font-size: 12px;
+}
+
+.vehicle-detail-page .fingen-detail-spec-value {
+  color: #111111;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.vehicle-detail-page .fingen-detail-optional-item {
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: #f6f6f2;
+  color: #3f3f3c;
+  font-size: 13px;
+}
+
+.vehicle-detail-page .fingen-detail-optional-item svg {
+  color: #f2803f;
+}
+
+.vehicle-detail-page .fingen-detail-description {
+  color: #3f3f3c;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.vehicle-detail-page .fingen-detail-safety-item {
+  padding: 14px;
+  border-radius: 16px;
+  background: #f6f6f2;
+  color: #3f3f3c;
+}
+
+.vehicle-detail-page .fingen-detail-safety-item svg {
+  flex: none;
+  color: #f2803f;
+}
+
+.vehicle-detail-page .fingen-detail-seller-avatar {
+  width: 56px;
+  height: 56px;
+  background: #efefec;
+  color: #111111;
+  font-family: var(--hh-font), sans-serif;
+  font-size: 22px;
+}
+
+.vehicle-detail-page .fingen-detail-seller-name {
+  color: #111111;
+  font-size: 16px;
+}
+
+.vehicle-detail-page .fingen-detail-seller-type {
+  color: #5f5f5c;
+}
+
+.vehicle-detail-page .fingen-detail-seller-stats strong {
+  font-family: var(--hh-font), sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.vehicle-detail-page .fingen-detail-seller-stats span {
+  color: #76766f;
+}
+
+.vehicle-detail-page .fingen-detail-share-btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1.5px solid #e4e4e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111111;
+  font-size: 14px;
+  font-weight: 600;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.vehicle-detail-page .fingen-detail-share-btn:hover {
+  border-color: #111111;
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.vehicle-detail-page .fingen-detail-report {
+  border: 1.5px solid #ececea;
+  border-radius: 999px;
+  color: #5f5f5c;
+  font-weight: 600;
+}
+
+/* ── Similares ── */
+.vehicle-detail-page .fingen-detail-section-header h3 {
+  font-family: var(--hh-font), sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.vehicle-detail-page .fingen-detail-section-header a {
+  color: #5f5f5c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.vehicle-detail-page .fingen-detail-section-header a:hover {
+  color: #111111;
+}
+
+.vehicle-detail-page .fingen-detail-similar-grid {
+  scroll-snap-type: x mandatory;
+}
+
+.vehicle-detail-page .fingen-detail-similar-card {
+  scroll-snap-align: start;
+  background: #ffffff;
+  border: 1px solid #e8e8e3;
+  border-radius: 24px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.vehicle-detail-page .fingen-detail-similar-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(17, 17, 17, 0.1);
+}
+
+.vehicle-detail-page .fingen-detail-similar-img {
+  border-radius: 24px 24px 0 0;
+  overflow: hidden;
+  background: #efefec;
+}
+
+.vehicle-detail-page .fingen-detail-similar-img img {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vehicle-detail-page .fingen-detail-similar-card:hover .fingen-detail-similar-img img {
+  transform: scale(1.05);
+}
+
+.vehicle-detail-page .fingen-detail-similar-brand {
+  color: #76766f;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+.vehicle-detail-page .fingen-detail-similar-name {
+  color: #111111;
+  font-size: 15px;
+}
+
+.vehicle-detail-page .fingen-detail-similar-price {
+  font-family: var(--hh-font), sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.vehicle-detail-page .fingen-detail-similar-meta {
+  color: #5f5f5c;
+}
+
+/* ── Barra fixa do celular ── */
+.vehicle-detail-page .fingen-detail-mobile-bar {
+  background: #ffffff;
+  border-top: 1px solid #f0f0ee;
+}
+
+.vehicle-detail-page .fingen-detail-mobile-price strong {
+  font-family: var(--hh-font), sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.vehicle-detail-page .fingen-detail-mobile-price span {
+  color: #76766f;
+}
+
+/* ── Foco visível em toda a página ── */
+.vehicle-detail-page a:focus-visible,
+.vehicle-detail-page button:focus-visible {
+  outline: 3px solid #111111;
+  outline-offset: 3px;
+}
+
+/* ══════════════════════════════════════════════
+   Movimento: entradas em cascata e micro-interações.
+   Só opacity/transform — nada de layout ou JS extra.
+   ══════════════════════════════════════════════ */
+@keyframes anuncio-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes anuncio-bar-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.vehicle-detail-page .fingen-detail-price-card {
+  animation: anuncio-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vehicle-detail-page .fingen-detail-cta {
+  animation: anuncio-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.vehicle-detail-page .fingen-detail-rest > * {
+  animation: anuncio-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vehicle-detail-page .fingen-detail-rest > *:nth-child(1) { animation-delay: 0.04s; }
+.vehicle-detail-page .fingen-detail-rest > *:nth-child(2) { animation-delay: 0.08s; }
+.vehicle-detail-page .fingen-detail-rest > *:nth-child(3) { animation-delay: 0.12s; }
+.vehicle-detail-page .fingen-detail-rest > *:nth-child(4) { animation-delay: 0.16s; }
+.vehicle-detail-page .fingen-detail-rest > *:nth-child(5) { animation-delay: 0.2s; }
+.vehicle-detail-page .fingen-detail-rest > *:nth-child(6) { animation-delay: 0.24s; }
+.vehicle-detail-page .fingen-detail-rest > *:nth-child(7) { animation-delay: 0.28s; }
+.vehicle-detail-page .fingen-detail-rest > *:nth-child(8) { animation-delay: 0.32s; }
+
+.vehicle-detail-page .fingen-detail-similar-section {
+  animation: anuncio-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.vehicle-detail-page .fingen-detail-mobile-bar {
+  animation: anuncio-bar-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* O selo de preço dá um "pop" ao aparecer */
+.vehicle-detail-page .fingen-detail-price-badge {
+  animation: anuncio-rise 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vehicle-detail-page .fingen-detail-price-card,
+  .vehicle-detail-page .fingen-detail-cta,
+  .vehicle-detail-page .fingen-detail-rest > *,
+  .vehicle-detail-page .fingen-detail-similar-section,
+  .vehicle-detail-page .fingen-detail-mobile-bar,
+  .vehicle-detail-page .fingen-detail-price-badge,
+  .vehicle-detail-page .ref-ad-gallery-zoom img,
+  .vehicle-detail-page .fingen-detail-similar-img img,
+  .vehicle-detail-page .fingen-detail-similar-card,
+  .vehicle-detail-page .ref-ad-thumb,
+  .vehicle-detail-page .ref-ad-gallery-arrow,
+  .vehicle-detail-page .fingen-detail-back,
+  .vehicle-detail-page .fingen-detail-action-btn,
+  .vehicle-detail-page .fingen-detail-share-btn,
+  .vehicle-detail-page .btn.btn-primary {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .vehicle-detail-page .ref-ad-gallery-zoom:hover img,
+  .vehicle-detail-page .fingen-detail-similar-card:hover .fingen-detail-similar-img img {
+    transform: none;
+  }
+}
+
+/* Página de veículo: superfícies e tipografia editorial */
+main.vehicle-detail-page { background: #f2f3f4; }
+.vehicle-detail-page h1, .vehicle-detail-page h2, .vehicle-detail-page h3 {
+  font-family: var(--font-heading), sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+.vehicle-detail-page .ref-ad-gallery {
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+}
+.vehicle-detail-page .fingen-detail-action-btn:has(.fill-current) { background: #d4f576; border-color: #d4f576; }
+.vehicle-detail-page h1, .vehicle-detail-page h2, .vehicle-detail-page h3 { font-family: var(--font-display-anton), sans-serif; }
+
+/* Uma única reserva de espaço para a barra fixa no celular. */
+main.page-shell:has(> .vehicle-detail-page) { padding-bottom: 0; }
+.vehicle-detail-page .fingen-detail-page { padding-bottom: 0; }
+main.vehicle-detail-page { padding-bottom: 32px; }
+@media (max-width: 767px) {
+  main.vehicle-detail-page { padding-bottom: 96px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Sistema editorial da home no detalhe do anúncio
+   ═══════════════════════════════════════════════════════════════ */
+
+.vehicle-detail-page,
+main.vehicle-detail-page {
+  --fipe-track: #e9e9e4;
+  --fipe-muted: #6b6b68;
+  --fipe-footer-bg: #ffffff;
+  --fipe-footer-text: #6b6b68;
+  --fipe-empty: #8a8a86;
+  --fipe-bar-text: #ffffff;
+  --fipe-bar-text-latest: #ffffff;
+  --fipe-radius: 0;
+  --fipe-footer-radius: 0;
+  background: #ffffff;
+}
+
+.vehicle-detail-page .fingen-shell-content {
+  max-width: 1400px;
+  padding-inline: clamp(16px, 4vw, 48px);
+}
+
+.vehicle-detail-page h1,
+.vehicle-detail-page h2,
+.vehicle-detail-page h3 {
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  font-weight: 400 !important;
+}
+
+.vehicle-detail-page .fingen-breadcrumb {
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fingen-breadcrumb a {
+  color: #8a8a86;
+  font-weight: 400;
+}
+
+.vehicle-detail-page .fingen-breadcrumb span:last-child {
+  color: #111110;
+  font-weight: 400;
+}
+
+.vehicle-detail-page .fingen-detail-back,
+.vehicle-detail-page .fingen-detail-action-btn {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(17, 17, 16, 0.14);
+  background: #ffffff;
+  color: #111110;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .fingen-detail-back:hover,
+.vehicle-detail-page .fingen-detail-action-btn:hover {
+  border-color: rgba(17, 17, 16, 0.18);
+  background: #ffffff;
+  color: #111110;
+  transform: none;
+}
+
+.vehicle-detail-page .fingen-detail-action-btn:has(.fill-current) {
+  border-color: #111110;
+  background: #111110;
+  color: #ffffff;
+}
+
+.vehicle-detail-page .ref-ad-gallery {
+  border-radius: 0;
+  background: transparent;
+}
+
+.vehicle-detail-page .ref-ad-gallery-main {
+  border-radius: 0;
+  background: #f2f2ef;
+}
+
+.vehicle-detail-page .ref-ad-gallery-controls {
+  padding: 14px 0 0;
+}
+
+.vehicle-detail-page .ref-ad-gallery-controls .ref-ad-gallery-arrow {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(17, 17, 16, 0.14);
+  border-radius: 50%;
+  background: #ffffff;
+  color: #111110;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .ref-ad-gallery-controls .ref-ad-gallery-arrow:hover {
+  border-color: rgba(17, 17, 16, 0.18);
+  background: #ffffff;
+}
+
+.vehicle-detail-page .ref-ad-gallery-controls .ref-ad-gallery-count {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #6b6b68;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+
+.vehicle-detail-page .ref-ad-gallery-thumbs {
+  gap: 8px;
+  padding-top: 12px;
+}
+
+.vehicle-detail-page .ref-ad-thumb {
+  width: 78px;
+  height: 58px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: #f2f2ef;
+}
+
+.vehicle-detail-page .ref-ad-thumb.active {
+  border-color: #111110;
+}
+
+.vehicle-detail-page .ref-ad-thumb:hover {
+  transform: none;
+}
+
+.vehicle-detail-page .fingen-detail-price-card {
+  padding: 28px;
+  border: 0;
+  border-radius: 0;
+  background: #f9f9f9;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .fingen-detail-price-make {
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fingen-detail-price-title {
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  font-size: clamp(2.3rem, 4.5vw, 3.8rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.vehicle-detail-page .fingen-detail-price-sub,
+.vehicle-detail-page .fingen-detail-seller-inline {
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+}
+
+.vehicle-detail-page .fingen-detail-seller-inline strong {
+  color: #111110;
+  font-weight: 400;
+}
+
+.vehicle-detail-page .fingen-detail-price-main {
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+.vehicle-detail-page .fingen-detail-price-fipe,
+.vehicle-detail-page .fingen-detail-location {
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+}
+
+.vehicle-detail-page .fingen-detail-price-badge {
+  border: 1px solid rgba(17, 17, 16, 0.12);
+  border-radius: 0;
+  background: #ffffff;
+  color: #111110;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fingen-detail-price-badge.is-good {
+  border-color: #1f7a4d;
+  background: #1f7a4d;
+  color: #ffffff;
+}
+
+.vehicle-detail-page .fingen-detail-price-badge.is-bad {
+  border-color: #b3261e;
+  background: #b3261e;
+  color: #ffffff;
+}
+
+.vehicle-detail-page .fingen-detail-specs-row span {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #6b6b68;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+}
+
+.vehicle-detail-page .fingen-detail-specs-row span svg {
+  color: #8a8a86;
+}
+
+.vehicle-detail-page .btn.btn-primary {
+  min-height: 50px;
+  border-radius: 999px;
+  background: #111110;
+  color: #ffffff;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 400;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .btn.btn-primary:hover {
+  background: #000000;
+  color: #ffffff;
+  transform: none;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .fingen-detail-card,
+.vehicle-detail-page .fingen-detail-card-dark {
+  padding: 28px;
+  border: 0;
+  border-radius: 0;
+  background: #f9f9f9;
+  color: #111110;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .fingen-detail-rest > .fingen-detail-card-dark {
+  border: 0;
+}
+
+.vehicle-detail-page .fingen-detail-dark-header h3,
+.vehicle-detail-page .fingen-detail-card-title,
+.vehicle-detail-page .fingen-detail-section-header h3 {
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.vehicle-detail-page .fingen-detail-dark-badge {
+  border: 1px solid rgba(17, 17, 16, 0.12);
+  border-radius: 0;
+  background: #ffffff;
+  color: #111110;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fingen-detail-dark-badge.success {
+  background: #ffffff;
+  color: #111110;
+}
+
+.vehicle-detail-page .fingen-detail-dark-value {
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif !important;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+}
+
+.vehicle-detail-page .fingen-detail-dark-label {
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+}
+
+.vehicle-detail-page .fingen-detail-dark-diff span {
+  border: 1px solid rgba(17, 17, 16, 0.12);
+  border-radius: 0;
+  background: #ffffff;
+  color: #111110;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+}
+
+.vehicle-detail-page .fingen-detail-dark-diff .positive,
+.vehicle-detail-page .fingen-detail-dark-diff .negative {
+  background: #ffffff;
+  color: #111110;
+}
+
+.vehicle-detail-page .fingen-detail-specs-grid {
+  gap: 0;
+}
+
+.vehicle-detail-page .fingen-detail-spec-item {
+  padding: 12px 0;
+  border-top: 1px solid rgba(17, 17, 16, 0.09);
+  border-radius: 0;
+  background: transparent;
+}
+
+.vehicle-detail-page .fingen-detail-spec-label {
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fingen-detail-spec-value {
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.vehicle-detail-page .fingen-detail-optional-item {
+  padding: 7px 11px;
+  border: 1px solid rgba(17, 17, 16, 0.1);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #6b6b68;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+}
+
+.vehicle-detail-page .fingen-detail-optional-item svg {
+  color: #111110;
+}
+
+.vehicle-detail-page .fingen-detail-description {
+  color: #3f3f3c;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.vehicle-detail-page .fingen-detail-safety-item {
+  padding: 12px 14px;
+  border: 1px solid rgba(17, 17, 16, 0.1);
+  border-radius: 0;
+  background: #ffffff;
+  color: #3f3f3c;
+  font-size: 0.875rem;
+}
+
+.vehicle-detail-page .fingen-detail-safety-item svg {
+  color: #111110;
+}
+
+.vehicle-detail-page .fingen-detail-seller-avatar {
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgba(17, 17, 16, 0.1);
+  border-radius: 50%;
+  background: #ffffff;
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1rem;
+}
+
+.vehicle-detail-page .fingen-detail-seller-name {
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.vehicle-detail-page .fingen-detail-seller-type {
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+}
+
+.vehicle-detail-page .fingen-detail-seller-stats strong {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.vehicle-detail-page .fingen-detail-section-header a {
+  border-bottom: 1px solid rgba(17, 17, 16, 0.18);
+  color: #6b6b68;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  text-decoration: none;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fingen-detail-section-header a:hover {
+  border-color: #111110;
+  color: #111110;
+}
+
+.vehicle-detail-page .fingen-detail-similar-card {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.vehicle-detail-page .fingen-detail-similar-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .fingen-detail-similar-img {
+  border-radius: 0;
+  background: #f2f2ef;
+}
+
+.vehicle-detail-page .fingen-detail-similar-brand {
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fingen-detail-similar-name {
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.vehicle-detail-page .fingen-detail-similar-price {
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.vehicle-detail-page .fingen-detail-similar-meta {
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+}
+
+.vehicle-detail-page .fingen-detail-share-btn {
+  min-height: 0;
+  padding: 0 0 4px;
+  border: 0;
+  border-bottom: 1px solid rgba(17, 17, 16, 0.18);
+  border-radius: 0;
+  background: transparent;
+  color: #6b6b68;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fingen-detail-share-btn:hover {
+  border-color: #111110;
+  background: transparent;
+  color: #111110;
+}
+
+.vehicle-detail-page .fingen-detail-report {
+  border: 0;
+  border-bottom: 1px solid rgba(17, 17, 16, 0.18);
+  border-radius: 0;
+  color: #6b6b68;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fingen-detail-mobile-bar {
+  background: #ffffff;
+  border-top: 1px solid rgba(17, 17, 16, 0.09);
+}
+
+.vehicle-detail-page .fingen-detail-mobile-price strong {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+.vehicle-detail-page .fingen-detail-mobile-price span {
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+}
+
+.vehicle-detail-page .fingen-detail-card-dark {
+  --fipe-track: #e9e9e4;
+  --fipe-muted: #6b6b68;
+  --fipe-footer-bg: #ffffff;
+  --fipe-footer-text: #6b6b68;
+  --fipe-empty: #8a8a86;
+  --fipe-bar-text: #ffffff;
+  --fipe-bar-text-latest: #ffffff;
+  --fipe-radius: 0;
+  --fipe-footer-radius: 0;
+}
+
+/* Cards de conteúdo em coluna única, como as seções da home */
+.vehicle-detail-page .fingen-detail-rest {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+
+/* ── Histórico FIPE no estilo do card de meta ───────────────── */
+.vehicle-detail-page .fipe-history-card {
+  --fipe-accent: #1f7a4d;
+  position: relative;
+  padding: clamp(20px, 3vw, 28px);
+  border: 0;
+  border-radius: 0;
+  background: #f9f9f9;
+  box-shadow: none;
+  color: #111110;
+  overflow: hidden;
+}
+
+.vehicle-detail-page .fipe-history-card.is-bad {
+  --fipe-accent: #b3261e;
+}
+
+.vehicle-detail-page .fipe-history-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.vehicle-detail-page .fipe-history-copy {
+  min-width: 0;
+}
+
+.vehicle-detail-page .fipe-history-eyebrow {
+  display: block;
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fipe-history-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 6px;
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-detail-page .fipe-history-unit {
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fipe-history-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--fipe-accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  text-transform: lowercase;
+}
+
+
+
+.vehicle-detail-page .fipe-history-link:hover {
+  border-color: #111110;
+  transform: translateY(-1px);
+}
+
+.vehicle-detail-page .fipe-history-chart {
+  margin-top: 6px;
+  color: var(--fipe-accent);
+}
+
+.vehicle-detail-page .fipe-history-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.vehicle-detail-page .fipe-history-line {
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.vehicle-detail-page .fipe-history-guide {
+  stroke: rgba(17, 17, 16, 0.18);
+  stroke-width: 1;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+}
+
+.vehicle-detail-page .fipe-history-baseline {
+  stroke: rgba(17, 17, 16, 0.12);
+  stroke-width: 1;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+}
+
+.vehicle-detail-page .fipe-history-tick {
+  stroke: rgba(17, 17, 16, 0.1);
+  stroke-width: 1;
+}
+
+.vehicle-detail-page .fipe-history-chart-label {
+  fill: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 9px;
+  letter-spacing: 0.01em;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .fipe-history-chart-value {
+  fill: var(--fipe-accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.vehicle-detail-page .fipe-history-foot {
+  margin: 12px 0 0;
+  color: #8a8a86;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+  text-transform: lowercase;
+}
+
+/* Desktop: números à esquerda, gráfico à direita.
+   O card deixa de ser um bloco alto de largura total e vira um grid. */
+@media (min-width: 900px) {
+  .vehicle-detail-page .fipe-history-card {
+    display: grid;
+    grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(28px, 4vw, 64px);
+    align-items: start;
+  }
+
+  .vehicle-detail-page .fipe-history-head {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .vehicle-detail-page .fipe-history-value {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .vehicle-detail-page .fipe-history-chart {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin-top: 0;
+  }
+
+  .vehicle-detail-page .fipe-history-foot {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    max-width: 32ch;
+    margin-top: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .vehicle-detail-page .fipe-history-card {
+    padding: 18px;
+  }
+
+  .vehicle-detail-page .fipe-history-value {
+    font-size: 30px;
+  }
+}
+
+/* Galeria no sistema editorial: sem lima, sem vidro, cantos retos */
+.vehicle-detail-page .ref-ad-gallery-tag,
+.vehicle-detail-page .ref-ad-gallery-fipe-tag {
+  border-radius: 0;
+  background: #ffffff;
+  color: #111110;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  padding: 6px 10px;
+  text-transform: lowercase;
+}
+
+.vehicle-detail-page .ref-ad-gallery-count {
+  border-radius: 0;
+  background: #111110;
+  color: #ffffff;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.625rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  padding: 6px 10px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.vehicle-detail-page .ref-ad-gallery-arrow {
+  border: 1px solid rgba(17, 17, 16, 0.14);
+  background: #ffffff;
+  color: #111110;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .ref-ad-gallery-arrow:hover {
+  background: #f2f2ef;
+}
+
+.vehicle-detail-page .ref-ad-thumb {
+  border: 1px solid rgba(17, 17, 16, 0.12);
+  border-radius: 0;
+  background: #f2f2ef;
+  opacity: 1;
+}
+
+.vehicle-detail-page .ref-ad-thumb.active {
+  border-color: #111110;
+  opacity: 1;
+}
+
+/* Ações do topo alinhadas exatamente às bordas da galeria/resumo. */
+.vehicle-detail-page .fingen-detail-header {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-inline: auto;
+  padding: 12px 0 8px;
+}
+
+.vehicle-detail-page .fingen-detail-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.vehicle-detail-page .fingen-detail-back,
+.vehicle-detail-page .fingen-detail-action-btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  line-height: 0;
+}
+
+@media (min-width: 768px) {
+  .vehicle-detail-page .fingen-detail-header {
+    width: min(1320px, 100%);
+    padding: 16px 16px 10px;
+  }
+}
+
+/* Sessões do detalhe sem painel: fundo transparente separadas por fio. */
+.vehicle-detail-page .fingen-detail-page {
+  background: #ffffff;
+}
+
+.vehicle-detail-page .fingen-detail-rest {
+  gap: 0;
+}
+
+.vehicle-detail-page .fingen-detail-rest > .fingen-detail-card,
+.vehicle-detail-page .fingen-detail-rest > .fingen-detail-card-dark,
+.vehicle-detail-page .fingen-detail-rest > .fipe-history-card {
+  border: 0;
+  border-top: 1px solid rgba(17, 17, 16, 0.09);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 28px 0;
+}
+
+.vehicle-detail-page .fingen-detail-rest > .fingen-detail-report--full {
+  border: 0;
+  border-top: 1px solid rgba(17, 17, 16, 0.09);
+  background: transparent;
+  padding: 20px 0 28px;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Camada final — superfícies cinza-claro sobre fundo branco
+   (sem bordas decorativas e sem sombras; sobrescreve as camadas editoriais; TASA + sans)
+   ═══════════════════════════════════════════════════════════════ */
+
+body:has(.vehicle-detail-page) {
+  background: #ffffff;
+  overflow-x: clip;
+}
+
+.vehicle-detail-page,
+main.vehicle-detail-page {
+  background: #ffffff !important;
+  color: #111110;
+  overflow-x: clip;
+}
+
+.vehicle-detail-page .fingen-shell-content {
+  max-width: 1320px;
+  padding-inline: clamp(16px, 3vw, 32px);
+}
+
+.vehicle-detail-page .fingen-detail-page {
+  background: transparent;
+  padding-bottom: 0;
+}
+
+@media (max-width: 767px) {
+  main.vehicle-detail-page { padding-bottom: 96px; }
+  .vehicle-detail-page .fingen-shell-content { padding-inline: 16px; }
+  .vehicle-detail-page .fingen-breadcrumb { padding-top: 32px; }
+}
+
+/* Breadcrumb */
+.vehicle-detail-page .fingen-breadcrumb {
+  padding-top: 40px;
+  color: #8a8a86;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.vehicle-detail-page .fingen-breadcrumb a {
+  color: #8a8a86;
+  font-weight: 500;
+}
+
+.vehicle-detail-page .fingen-breadcrumb a:hover { color: #111110; }
+
+.vehicle-detail-page .fingen-breadcrumb span:last-child {
+  color: #111110;
+  font-weight: 500;
+}
+
+/* Header: ações circulares de 44px */
+.vehicle-detail-page .fingen-detail-header {
+  width: 100%;
+  padding: 8px 0 12px;
+}
+
+.vehicle-detail-page .fingen-detail-header-actions { gap: 8px; }
+
+.vehicle-detail-page .fingen-detail-back,
+.vehicle-detail-page .fingen-detail-action-btn {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #f7f8f6;
+  color: #111110;
+  box-shadow: none;
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.vehicle-detail-page .fingen-detail-back svg,
+.vehicle-detail-page .fingen-detail-action-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.vehicle-detail-page .fingen-detail-back:hover,
+.vehicle-detail-page .fingen-detail-action-btn:hover {
+  background: #ebedea;
+  color: #111110;
+  transform: translateY(-1px);
+}
+
+.vehicle-detail-page .fingen-detail-action-btn:has(.fill-current) {
+  background: #111110;
+  color: #ffffff;
+}
+
+/* Layout principal */
+.vehicle-detail-page .fingen-detail-layout {
+  gap: 16px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 768px) {
+  .vehicle-detail-page .fingen-detail-layout {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .vehicle-detail-page .fingen-detail-gallery { margin-bottom: 0; }
+
+  .vehicle-detail-page .fingen-detail-summary {
+    position: sticky;
+    top: 20px;
+    gap: 16px;
+  }
+}
+
+/* Galeria direta sobre o fundo branco, sem card */
+.vehicle-detail-page .ref-ad-gallery {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.vehicle-detail-page .ref-ad-gallery-main {
+  aspect-ratio: 16 / 10;
+  border-radius: 20px;
+  background: #ebedea;
+  overflow: hidden;
+}
+
+.vehicle-detail-page .ref-ad-gallery-zoom {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.vehicle-detail-page .ref-ad-gallery-zoom img {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vehicle-detail-page .ref-ad-gallery-zoom:hover img { transform: scale(1.02); }
+
+.vehicle-detail-page .ref-ad-gallery-tag,
+.vehicle-detail-page .ref-ad-gallery-fipe-tag {
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.vehicle-detail-page .ref-ad-gallery-count {
+  border-radius: 999px;
+  padding: 8px 12px;
+  background: rgba(17, 17, 16, 0.82);
+  color: #ffffff;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.vehicle-detail-page .ref-ad-gallery-controls {
+  gap: 10px;
+  padding: 12px 2px 4px;
+}
+
+.vehicle-detail-page .ref-ad-gallery-controls .ref-ad-gallery-arrow,
+.vehicle-detail-page .ref-ad-gallery-arrow {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #f7f8f6;
+  color: #111110;
+  box-shadow: none;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.vehicle-detail-page .ref-ad-gallery-controls .ref-ad-gallery-arrow:hover,
+.vehicle-detail-page .ref-ad-gallery-arrow:hover {
+  background: #ebedea;
+  transform: none;
+}
+
+.vehicle-detail-page .ref-ad-gallery-controls .ref-ad-gallery-count {
+  border: 0;
+  border-radius: 0;
+  padding: 0 6px;
+  background: transparent;
+  color: #787874;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.vehicle-detail-page .ref-ad-gallery-thumbs {
+  gap: 8px;
+  padding-top: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.vehicle-detail-page .ref-ad-gallery-thumbs::-webkit-scrollbar { display: none; }
+
+.vehicle-detail-page .ref-ad-thumb {
+  flex: none;
+  width: 78px;
+  height: 58px;
+  border: 0;
+  border-radius: 12px;
+  background: #ebedea;
+  overflow: hidden;
+  opacity: 0.58;
+  transition: opacity 0.15s ease;
+}
+
+.vehicle-detail-page .ref-ad-thumb.active { opacity: 1; }
+.vehicle-detail-page .ref-ad-thumb:hover { opacity: 1; transform: none; }
+
+/* Cartão de preço */
+.vehicle-detail-page .fingen-detail-price-card {
+  padding: 24px;
+  border: 0;
+  border-radius: 28px;
+  background: #f7f8f6;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .fingen-detail-price-header { margin-bottom: 16px; }
+
+.vehicle-detail-page .fingen-detail-price-make {
+  margin-bottom: 6px;
+  color: #8a8a86;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vehicle-detail-page .fingen-detail-price-title {
+  color: #111110;
+  font-family: var(--hh-font), var(--font-sans), system-ui, sans-serif !important;
+  font-size: clamp(1.6rem, 3vw, 2.15rem) !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1.12 !important;
+  text-transform: none !important;
+  overflow-wrap: anywhere;
+}
+
+.vehicle-detail-page .fingen-detail-price-sub,
+.vehicle-detail-page .fingen-detail-seller-inline {
+  color: #6b6b68;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.vehicle-detail-page .fingen-detail-price-sub { margin-top: 6px; }
+.vehicle-detail-page .fingen-detail-seller-inline { margin-top: 8px; }
+
+.vehicle-detail-page .fingen-detail-seller-inline strong {
+  color: #111110;
+  font-weight: 600;
+}
+
+.vehicle-detail-page .fingen-detail-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: 4px;
+}
+
+.vehicle-detail-page .fingen-detail-price-main {
+  color: #111110;
+  font-family: var(--hh-font), var(--font-sans), system-ui, sans-serif !important;
+  font-size: clamp(2rem, 4vw, 2.75rem) !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.035em !important;
+  line-height: 1 !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-detail-page .fingen-detail-price-fipe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  color: #787874;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-transform: none;
+}
+
+.vehicle-detail-page .fingen-detail-price-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: #eff1ee;
+  color: #3f3f3c;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-transform: none;
+}
+
+.vehicle-detail-page .fingen-detail-price-badge.is-good {
+  border-color: #16855c;
+  background: #16855c;
+  color: #ffffff;
+}
+
+.vehicle-detail-page .fingen-detail-price-badge.is-bad {
+  background: #eff1ee;
+  color: #8a3a32;
+}
+
+.vehicle-detail-page .fingen-detail-specs-row {
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.vehicle-detail-page .fingen-detail-specs-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #eff1ee;
+  color: #4b4b48;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.vehicle-detail-page .fingen-detail-specs-row span svg { color: #8a8a86; }
+
+.vehicle-detail-page .fingen-detail-location {
+  margin-top: 14px;
+  color: #6b6b68;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* CTA (apenas o botão, direto sobre o fundo) */
+.vehicle-detail-page .fingen-detail-cta {
+  gap: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .btn.btn-primary {
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 999px;
+  background: #111110;
+  color: #ffffff;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  box-shadow: none;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.vehicle-detail-page .btn.btn-primary:hover {
+  background: #000000;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: none;
+}
+
+.vehicle-detail-page .btn.btn-primary:active { transform: scale(0.985); }
+
+/* Resto do anúncio: cartões brancos */
+.vehicle-detail-page .fingen-detail-rest {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  max-width: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+.vehicle-detail-page .fingen-detail-rest > .fingen-detail-card,
+.vehicle-detail-page .fingen-detail-rest > .fingen-detail-card-dark,
+.vehicle-detail-page .fingen-detail-rest > .fipe-history-card {
+  padding: 24px;
+  border: 0;
+  border-radius: 28px;
+  background: #f7f8f6;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .fingen-detail-card,
+.vehicle-detail-page .fingen-detail-card-dark {
+  border: 0;
+  border-radius: 28px;
+  background: #f7f8f6;
+  color: #111110;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .fingen-detail-dark-header h3,
+.vehicle-detail-page .fingen-detail-card-title,
+.vehicle-detail-page .fingen-detail-section-header h3 {
+  color: #111110;
+  font-family: var(--hh-font), var(--font-sans), system-ui, sans-serif !important;
+  font-size: 1.375rem;
+  font-weight: 500 !important;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-transform: none !important;
+}
+
+.vehicle-detail-page .fingen-detail-card-title { margin-bottom: 14px; }
+
+.vehicle-detail-page .fingen-detail-specs-grid {
+  gap: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 768px) {
+  .vehicle-detail-page .fingen-detail-specs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.vehicle-detail-page .fingen-detail-spec-item {
+  padding: 12px 12px 12px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.vehicle-detail-page .fingen-detail-spec-label {
+  color: #8a8a86;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-transform: none;
+}
+
+.vehicle-detail-page .fingen-detail-spec-value {
+  margin-top: 2px;
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.vehicle-detail-page .fingen-detail-optionals-grid { gap: 8px; }
+
+.vehicle-detail-page .fingen-detail-optional-item {
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: #ebedea;
+  color: #3f3f3c;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-transform: none;
+}
+
+.vehicle-detail-page .fingen-detail-optional-item svg { color: #16855c; }
+
+.vehicle-detail-page .fingen-detail-description {
+  color: #3f3f3c;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.vehicle-detail-page .fingen-detail-safety-list { gap: 8px; }
+
+.vehicle-detail-page .fingen-detail-safety-item {
+  padding: 13px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: #ebedea;
+  color: #3f3f3c;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-transform: none;
+}
+
+.vehicle-detail-page .fingen-detail-safety-item svg {
+  flex: none;
+  color: #16855c;
+}
+
+.vehicle-detail-page .fingen-detail-seller-avatar {
+  width: 52px;
+  height: 52px;
+  border: 0;
+  background: #ebedea;
+  color: #111110;
+  font-family: var(--hh-font), var(--font-sans), system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.vehicle-detail-page .fingen-detail-seller-name {
+  color: #111110;
+  font-family: var(--hh-font), var(--font-sans), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.vehicle-detail-page .fingen-detail-seller-type {
+  color: #8a8a86;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.vehicle-detail-page .fingen-detail-seller-stats { gap: 24px; }
+
+.vehicle-detail-page .fingen-detail-seller-stats strong {
+  color: #111110;
+  font-family: var(--hh-font), var(--font-sans), system-ui, sans-serif;
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.vehicle-detail-page .fingen-detail-seller-stats span {
+  color: #787874;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.75rem;
+}
+
+.vehicle-detail-page .fingen-detail-share-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #eff1ee;
+  color: #111110;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: none;
+  transition: background-color 0.15s ease;
+}
+
+.vehicle-detail-page .fingen-detail-share-btn:hover {
+  background: #e6e8e4;
+  transform: none;
+}
+
+.vehicle-detail-page .fingen-detail-rest > .fingen-detail-report--full {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8a8a86;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: none;
+}
+
+.vehicle-detail-page .fingen-detail-report:hover { color: #111110; }
+
+/* Histórico FIPE em cartão branco */
+.vehicle-detail-page .fipe-history-card {
+  --fipe-accent: #16855c;
+  --fipe-track: #e6e8e4;
+  --fipe-muted: #6b6b68;
+  --fipe-footer-bg: #f7f8f6;
+  --fipe-footer-text: #6b6b68;
+  --fipe-empty: #8a8a86;
+  padding: 24px;
+  border: 0;
+  border-radius: 28px;
+  background: #f7f8f6;
+  color: #111110;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .fipe-history-card.is-bad { --fipe-accent: #b3261e; }
+
+.vehicle-detail-page .fipe-history-eyebrow,
+.vehicle-detail-page .fipe-history-unit,
+.vehicle-detail-page .fipe-history-status,
+.vehicle-detail-page .fipe-history-foot {
+  color: #8a8a86;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.vehicle-detail-page .fipe-history-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.vehicle-detail-page .fipe-history-value {
+  gap: 6px;
+  margin-top: 4px;
+  color: #111110;
+  font-family: var(--hh-font), var(--font-sans), system-ui, sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.vehicle-detail-page .fipe-history-unit {
+  color: #8a8a86;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.vehicle-detail-page .fipe-history-status {
+  margin-top: 8px;
+  color: var(--fipe-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.vehicle-detail-page .fipe-history-chart { margin-top: 14px; }
+
+.vehicle-detail-page .fipe-history-chart-label {
+  fill: #8a8a86;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 9px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.vehicle-detail-page .fipe-history-chart-value {
+  fill: var(--fipe-accent);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.vehicle-detail-page .fipe-history-foot {
+  color: #787874;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .vehicle-detail-page .fingen-detail-price-card,
+  .vehicle-detail-page .fingen-detail-rest > .fingen-detail-card,
+  .vehicle-detail-page .fingen-detail-rest > .fingen-detail-card-dark,
+  .vehicle-detail-page .fingen-detail-rest > .fipe-history-card,
+  .vehicle-detail-page .fipe-history-card {
+    padding: 18px;
+    border-radius: 24px;
+  }
+
+  .vehicle-detail-page .ref-ad-gallery-main,
+  .vehicle-detail-page .ref-ad-gallery-zoom { border-radius: 16px; }
+}
+
+/* Similares */
+.vehicle-detail-page .fingen-detail-similar-section {
+  max-width: none;
+  margin: 32px 0 0;
+  padding: 0;
+}
+
+.vehicle-detail-page .fingen-detail-section-header { margin-bottom: 14px; }
+
+.vehicle-detail-page .fingen-detail-section-header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  border: 0;
+  color: #6b6b68;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.vehicle-detail-page .fingen-detail-section-header a:hover { color: #111110; }
+
+.vehicle-detail-page .fingen-detail-similar-grid {
+  gap: 14px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  max-width: 100%;
+}
+
+.vehicle-detail-page .fingen-detail-similar-card {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border: 0;
+  border-radius: 22px;
+  background: #f7f8f6;
+  box-shadow: none;
+  transition: transform 0.25s ease, background-color 0.2s ease;
+}
+
+.vehicle-detail-page .fingen-detail-similar-card:hover {
+  transform: translateY(-2px);
+  background: #eff1ee;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .fingen-detail-similar-img {
+  aspect-ratio: 4 / 3;
+  border-radius: 15px;
+  background: #ebedea;
+  overflow: hidden;
+}
+
+.vehicle-detail-page .fingen-detail-similar-body { padding: 12px 6px 4px; }
+
+.vehicle-detail-page .fingen-detail-similar-brand {
+  color: #8a8a86;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.vehicle-detail-page .fingen-detail-similar-name {
+  margin-top: 3px;
+  color: #111110;
+  font-family: var(--hh-font), var(--font-sans), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.vehicle-detail-page .fingen-detail-similar-price {
+  margin-top: 6px;
+  color: #111110;
+  font-family: var(--hh-font), var(--font-sans), system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-detail-page .fingen-detail-similar-meta {
+  margin-top: 4px;
+  color: #787874;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (min-width: 768px) {
+  .vehicle-detail-page .fingen-detail-similar-section { margin-top: 36px; }
+
+  .vehicle-detail-page .fingen-detail-similar-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    overflow: visible;
+  }
+
+  .vehicle-detail-page .fingen-detail-similar-card {
+    flex: none;
+    width: auto;
+  }
+}
+
+/* Barra fixa do celular */
+.vehicle-detail-page .fingen-detail-mobile-bar {
+  gap: 10px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 0;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: none;
+  backdrop-filter: saturate(1.4) blur(16px);
+  -webkit-backdrop-filter: saturate(1.4) blur(16px);
+}
+
+.vehicle-detail-page .fingen-detail-mobile-price { min-width: 0; }
+
+.vehicle-detail-page .fingen-detail-mobile-price span {
+  display: block;
+  overflow: hidden;
+  color: #8a8a86;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vehicle-detail-page .fingen-detail-mobile-price strong {
+  color: #111110;
+  font-family: var(--hh-font), var(--font-sans), system-ui, sans-serif;
+  font-size: 1.1875rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.vehicle-detail-page .fingen-detail-mobile-chat { flex: 0 0 auto; }
+
+.vehicle-detail-page .fingen-detail-mobile-chat .btn.btn-primary {
+  min-height: 46px;
+  padding: 0 18px;
+}
+
+/* Foco visível */
+.vehicle-detail-page a:focus-visible,
+.vehicle-detail-page button:focus-visible,
+.vehicle-detail-page summary:focus-visible {
+  outline: 2px solid #111110;
+  outline-offset: 3px;
+}
+
+/* Movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  .vehicle-detail-page .fingen-detail-price-card,
+  .vehicle-detail-page .fingen-detail-cta,
+  .vehicle-detail-page .fingen-detail-rest > *,
+  .vehicle-detail-page .fingen-detail-similar-section,
+  .vehicle-detail-page .fingen-detail-mobile-bar,
+  .vehicle-detail-page .fingen-detail-price-badge,
+  .vehicle-detail-page .ref-ad-gallery-zoom img,
+  .vehicle-detail-page .fingen-detail-similar-img img,
+  .vehicle-detail-page .fingen-detail-similar-card,
+  .vehicle-detail-page .ref-ad-thumb,
+  .vehicle-detail-page .ref-ad-gallery-arrow,
+  .vehicle-detail-page .fingen-detail-back,
+  .vehicle-detail-page .fingen-detail-action-btn,
+  .vehicle-detail-page .fingen-detail-share-btn,
+  .vehicle-detail-page .btn.btn-primary {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .vehicle-detail-page .ref-ad-gallery-zoom:hover img,
+  .vehicle-detail-page .fingen-detail-similar-card:hover,
+  .vehicle-detail-page .fingen-detail-similar-card:hover .fingen-detail-similar-img img,
+  .vehicle-detail-page .btn.btn-primary:hover,
+  .vehicle-detail-page .fingen-detail-back:hover,
+  .vehicle-detail-page .fingen-detail-action-btn:hover {
+    transform: none;
+  }
+}

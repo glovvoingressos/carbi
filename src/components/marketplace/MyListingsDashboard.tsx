@@ -1,23 +1,29 @@
 'use client'
 
 import { useEffect, useMemo, useState, useCallback, useRef } from 'react'
-import { useRouter } from 'next/navigation'
-import { Loader2, Save, Upload, Trash2, Check, AlertCircle, Image as ImageIcon, GripVertical, Star, X, Search, Car, Plus, Filter, Grid, List, Eye, TrendingUp, BarChart3 } from 'lucide-react'
-import { motion, AnimatePresence, Reorder } from 'motion/react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { Loader2, Save, Upload, Trash2, Check, AlertCircle, Image as ImageIcon, GripVertical, Star, X, Search, Car, Plus, Eye, TrendingUp, BarChart3 } from 'lucide-react'
+import { motion, Reorder } from 'motion/react'
 import { getSupabaseBrowserClient, isSupabaseBrowserConfigured } from '@/lib/supabase-browser'
-import { LISTING_ALLOWED_TYPES, LISTING_MAX_IMAGES, LISTING_MAX_IMAGE_SIZE_MB, parseMoneyInputToNumber, parseBrazilianInt, formatBrazilianInt } from '@/lib/marketplace'
+import { formatBrazilianInt, getListingPriceReview, LISTING_ALLOWED_TYPES, LISTING_MAX_IMAGES, LISTING_MAX_IMAGE_SIZE_MB, normalizePlateFinal, parseBrazilianInt, parseMoneyInputToNumber, publicListingPath } from '@/lib/marketplace'
 import AuthCard from '@/components/marketplace/AuthCard'
 import { formatBRL } from '@/data/cars'
 import MarketplaceListingImage from './MarketplaceListingImage'
 import PlateInput from './PlateInput'
+import { LISTING_STATUS_LABELS } from './listing-status'
+import './member-tools.css'
+import {
+  FUEL_OPTIONS,
+  TRANSMISSION_OPTIONS,
+  normalizeFuel,
+  normalizeTransmission,
+} from '@/lib/vehicle-filter-normalization'
 
 interface DashboardImage { id: string; public_url: string; storage_path: string; sort_order: number; is_primary: boolean }
-interface DashboardListing { id: string; slug: string; title: string; description: string; vehicle_type?: 'car' | 'truck'; brand: string; model: string; version: string | null; year: number; year_model: number; vin?: string | null; mileage: number; price: number; city: string; state: string; status: string; transmission: string; fuel: string; color: string; body_type: string; optional_items: string[]; engine: string | null; horsepower: number | null; doors: number | null; plate_final: string | null; truck_type?: string | null; load_capacity?: number | null; axles?: number | null; truck_body_type?: string | null; structured_data?: Record<string, unknown> | null; images: DashboardImage[] | null; view_count?: number }
+interface DashboardListing { id: string; slug: string; title: string; description: string; vehicle_type?: 'car' | 'truck'; brand: string; model: string; version: string | null; year: number; year_model: number; vin?: string | null; mileage: number; price: number; fipe_price?: number | null; fipe_reference_month?: string | null; city: string; state: string; status: string; transmission: string; fuel: string; color: string; body_type: string; optional_items: string[]; engine: string | null; horsepower: number | null; doors: number | null; plate_final: string | null; truck_type?: string | null; load_capacity?: number | null; axles?: number | null; truck_body_type?: string | null; structured_data?: Record<string, unknown> | null; images: DashboardImage[] | null; view_count?: number }
 interface UploadImageItem { id: string; file?: File; previewUrl: string; isExisting: boolean; originalImage?: DashboardImage; is_primary: boolean; sort_order: number }
 
 const authH = (t: string) => ({ Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' })
-
-const ease = [0.23, 1, 0.32, 1] as const
 
 // Price formatting helpers
 const formatPriceDisplay = (value: number | string): string => {
@@ -34,25 +40,30 @@ const parsePriceInput = (input: string): number => {
   return parseInt(cleaned, 10)
 }
 
+function canonicalOptionValue(
+  value: string | null | undefined,
+  options: readonly string[],
+  normalize: (value: string | null | undefined) => string,
+  fallback: string,
+) {
+  const raw = String(value || '').trim()
+  const direct = options.find((option) => option.toLowerCase() === raw.toLowerCase())
+  if (direct) return direct
+  const normalized = normalize(raw)
+  return options.includes(normalized) ? normalized : fallback
+}
+
+const canonicalTransmission = (value: string | null | undefined) =>
+  canonicalOptionValue(value, TRANSMISSION_OPTIONS, normalizeTransmission, 'Manual')
+
+const canonicalFuel = (value: string | null | undefined) =>
+  canonicalOptionValue(value, FUEL_OPTIONS, normalizeFuel, 'Flex')
+
 // ── StatusBadge ────────────────────────────────────────
-function StatusBadge({ status, isSelected = false }: { status: string; isSelected?: boolean }) {
-  const l: Record<string, string> = { active: 'Ativo', paused: 'Pausado', sold: 'Vendido', archived: 'Arquivado' }
-
-  const getStyles = () => {
-    if (isSelected) {
-      return { backgroundColor: 'rgba(255,255,255,0.2)', color: '#FFFFFF' }
-    }
-    switch (status) {
-      case 'active': return { backgroundColor: 'rgba(22,133,92,0.1)', color: '#16855C' }
-      case 'paused': return { backgroundColor: 'rgba(245,158,11,0.1)', color: '#F59E0B' }
-      case 'sold': return { backgroundColor: '#F3F4F6', color: '#6B7280' }
-      default: return { backgroundColor: 'rgba(22,133,92,0.1)', color: '#16855C' }
-    }
-  }
-
+function StatusBadge({ status }: { status: string }) {
   return (
-    <span className="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold" style={getStyles()}>
-      {l[status] || status}
+    <span className="member-status" data-status={status}>
+      {LISTING_STATUS_LABELS[status] || status}
     </span>
   )
 }
@@ -64,74 +75,70 @@ function PhotoGrid({ images, isDragging, onDragEnter, onDragLeave, onDragOver, o
   isUploading: boolean; pendingUploads: number; imageError: string | null; isDirty: boolean
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6">
-      <div className="flex items-center justify-between mb-4 sm:mb-5">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#16855C]/10 flex items-center justify-center">
-            <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 text-[#16855C]" strokeWidth={1.75} />
-          </div>
-          <div>
-            <h3 className="text-sm sm:text-base font-bold text-[#1A1A1A]">Fotos do veículo</h3>
-            <p className="text-[11px] sm:text-xs text-gray-500">Arraste para reordenar. A primeira é a capa.</p>
-          </div>
+    <div className="member-tools-panel">
+      <div className="member-tools-panel-head">
+        <div>
+          <span className="member-tools-eyebrow">fotos</span>
+          <h3 className="member-tools-subheading">Fotos do veículo</h3>
+          <p className="member-tools-hint">Arraste para reordenar. A primeira é a capa.</p>
         </div>
-        <div className="flex gap-2">
-          <label className="h-10 px-4 rounded-xl bg-[#F8F9FA] hover:bg-gray-200 text-[#1A1A1A] text-sm font-semibold flex items-center gap-2 cursor-pointer transition-colors border border-gray-200">
+        <div className="member-tools-photo-actions">
+          <label className="member-tools-button member-tools-button-quiet">
             <Upload className="w-4 h-4" /> Adicionar
             <input type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { onAdd(e.target.files); e.target.value = '' }} />
           </label>
-          <button onClick={onSync} disabled={!isDirty || isUploading} className="h-10 px-5 rounded-xl text-white text-sm font-semibold flex items-center gap-2 disabled:opacity-40 transition-colors" style={{ backgroundColor: '#16855C' }}>
-            {isUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Salvar
+          <button onClick={onSync} disabled={!isDirty || isUploading} className="member-tools-button member-tools-button-dark">
+            {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Salvar
           </button>
         </div>
       </div>
 
       <div
-        className={`rounded-2xl border-2 border-dashed transition-all ${isDragging ? 'border-[#16855C] bg-[#16855C]/5' : 'border-gray-200 bg-[#F8F9FA]'}`}
+        className={`member-tools-dropzone${isDragging ? ' is-dragging' : ''}`}
         onDragEnter={onDragEnter} onDragLeave={onDragLeave} onDragOver={onDragOver} onDrop={onDrop}
       >
         {(isUploading || pendingUploads > 0) && (
-          <div className="flex items-center gap-2 px-4 py-3 bg-[#16855C]/5 text-sm text-[#16855C] m-4 rounded-xl">
+          <div className="member-tools-note">
             <Loader2 className="w-4 h-4 animate-spin" />
             {isUploading ? 'Enviando fotos...' : `${pendingUploads} foto(s) prontas para salvar`}
           </div>
         )}
         {imageError && (
-          <div className="flex items-start gap-2 px-4 py-3 bg-[#DC2626]/5 text-sm text-[#DC2626] m-4 rounded-xl">
+          <div className="member-tools-error">
             <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" /> {imageError}
           </div>
         )}
 
         {images.length === 0 ? (
-          <label className="block cursor-pointer p-12 text-center transition-colors hover:bg-gray-100 rounded-2xl">
-            <ImageIcon className="mx-auto mb-4 h-12 w-12 text-gray-300" />
-            <p className="text-base font-semibold text-[#1A1A1A]">Arraste fotos ou clique para selecionar</p>
-            <p className="text-sm text-gray-500 mt-2">JPG, PNG ou WEBP · até {LISTING_MAX_IMAGES} imagens · máx {LISTING_MAX_IMAGE_SIZE_MB}MB cada</p>
+          <label className="member-tools-dropzone-empty">
+            <ImageIcon className="h-8 w-8" strokeWidth={1.25} aria-hidden="true" />
+            <span className="member-tools-dropzone-title">Arraste fotos ou clique para selecionar</span>
+            <span className="member-tools-hint">JPG, PNG ou WEBP · até {LISTING_MAX_IMAGES} imagens · máx {LISTING_MAX_IMAGE_SIZE_MB}MB cada</span>
             <input type="file" multiple accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => { onAdd(e.target.files); e.target.value = '' }} />
           </label>
         ) : (
-          <Reorder.Group axis="x" values={images} onReorder={onReorder} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 p-4">
+          <Reorder.Group axis="x" values={images} onReorder={onReorder} className="member-tools-photo-grid">
             {images.map((img) => (
-              <Reorder.Item key={img.id} value={img} className="relative aspect-[4/3] rounded-xl overflow-hidden group cursor-grab active:cursor-grabbing bg-gray-100">
+              <Reorder.Item key={img.id} value={img} className="member-tools-photo-item">
                 <img src={img.previewUrl} className="w-full h-full object-cover select-none" alt="" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-3">
+                <div className="member-tools-photo-controls absolute inset-0 flex flex-col justify-between p-2">
                   <div className="flex justify-between">
-                    <div className="bg-white/90 p-1.5 rounded-lg"><GripVertical className="w-4 h-4 text-gray-600" /></div>
-                    <button onClick={() => onRemove(img.id)} className="w-8 h-8 bg-[#DC2626] text-white rounded-full flex items-center justify-center hover:bg-[#DC2626]/90 transition-colors">
-                      <X className="w-4 h-4" />
+                    <div className="member-tools-photo-grip"><GripVertical className="w-4 h-4" /></div>
+                    <button type="button" onClick={() => onRemove(img.id)} aria-label="Remover foto" className="member-tools-photo-remove">
+                      <X className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
-                  <button onClick={() => onSetPrimary(img.id)} className={`w-full py-2 rounded-lg text-xs font-semibold transition-colors ${img.is_primary ? 'bg-[#16855C] text-white' : 'bg-white text-[#1A1A1A]'}`}>
-                    {img.is_primary ? '✓ Capa' : 'Definir como capa'}
+                  <button onClick={() => onSetPrimary(img.id)} className={`member-tools-photo-primary${img.is_primary ? ' is-primary' : ''}`}>
+                    {img.is_primary ? 'capa' : 'definir capa'}
                   </button>
                 </div>
                 {img.is_primary && (
-                  <div className="absolute top-2 left-2 bg-[#16855C] text-white px-2.5 py-1 rounded-full text-[10px] font-semibold flex items-center gap-1">
-                    <Star className="w-3 h-3 fill-current" /> Capa
+                  <div className="member-tools-photo-badge">
+                    <Star className="w-3 h-3 fill-current" /> capa
                   </div>
                 )}
                 {!img.isExisting && (
-                  <div className="absolute top-2 right-2 bg-[#D4F576] text-[#1A1A1A] px-2.5 py-1 rounded-full text-[10px] font-semibold">Novo</div>
+                  <div className="member-tools-photo-badge member-tools-photo-badge--new">novo</div>
                 )}
               </Reorder.Item>
             ))}
@@ -144,32 +151,33 @@ function PhotoGrid({ images, isDragging, onDragEnter, onDragLeave, onDragOver, o
 
 // ── ListingCard ─────────────────────────────────────────
 function ListingCard({ listing, isSelected, onSelect }: { listing: DashboardListing; isSelected: boolean; onSelect: () => void }) {
+  const priceReview = listing.vehicle_type === 'truck' ? null : getListingPriceReview(listing.price, listing.fipe_price)
   return (
     <motion.button
-      whileHover={{ scale: 1.01 }}
-      whileTap={{ scale: 0.99 }}
       onClick={onSelect}
-      className="w-full text-left p-3 rounded-2xl transition-all border"
-      style={{
-        backgroundColor: isSelected ? '#16855C' : '#FFFFFF',
-        borderColor: isSelected ? '#16855C' : '#E5E7EB',
-        boxShadow: isSelected ? '0 4px 12px rgba(22,133,92,0.25)' : undefined
-      }}
+      type="button"
+      aria-pressed={isSelected}
+      className="member-tools-listing"
     >
-      <div className="flex gap-3">
-        <div className="w-16 h-12 rounded-xl overflow-hidden flex-shrink-0" style={{ backgroundColor: isSelected ? '#146B4A' : '#F3F4F6' }}>
-          <MarketplaceListingImage brand={listing.brand} model={listing.model} year={listing.year_model} imageUrls={listing.images?.map((img) => img.public_url) || []} alt={listing.title} className="h-full w-full object-cover" />
+      <div className="member-tools-listing-row">
+        <div className="member-tools-listing-thumb">
+          <MarketplaceListingImage brand={listing.brand} model={listing.model} year={listing.year_model} imageUrls={listing.images?.map((img) => img.public_url) || []} alt={listing.title} className="h-full w-full object-cover" width={240} />
         </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-xs font-bold truncate" style={{ color: isSelected ? '#FFFFFF' : '#1A1A1A' }}>{listing.title}</p>
-            <StatusBadge status={listing.status} isSelected={isSelected} />
+        <div className="member-tools-listing-copy">
+          <div className="member-tools-listing-head">
+            <p className="member-tools-listing-title">{listing.title}</p>
+            <StatusBadge status={listing.status} />
           </div>
-          <p className="text-sm font-bold mt-1" style={{ color: isSelected ? '#FFFFFF' : '#1A1A1A' }}>{formatBRL(listing.price)}</p>
-          <div className="flex items-center gap-2 mt-1">
-            <span className="text-[10px]" style={{ color: isSelected ? 'rgba(255,255,255,0.7)' : '#6B7280' }}>{listing.year}/{listing.year_model}</span>
-            <span className="text-[10px]" style={{ color: isSelected ? 'rgba(255,255,255,0.7)' : '#6B7280' }}>{listing.mileage?.toLocaleString('pt-BR')} km</span>
+          <p className="member-tools-listing-price">{formatBRL(listing.price)}</p>
+          <div className="member-tools-listing-meta">
+            <span>{listing.year}/{listing.year_model}</span>
+            <span>{listing.mileage?.toLocaleString('pt-BR')} km</span>
           </div>
+          {priceReview && (
+            <p className={`member-tools-listing-review ${priceReview.direction === 'above' ? 'is-bad' : 'is-good'}`}>
+              {priceReview.differencePercent.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}% {priceReview.direction === 'above' ? 'acima' : 'abaixo'} da FIPE
+            </p>
+          )}
         </div>
       </div>
     </motion.button>
@@ -196,45 +204,37 @@ function ListingEditor({ listing, formData, setFormData, errors, setErrors, isDi
     setErrors(next)
   }, [errors, setFormData, setIsDirty, setErrors])
 
-  const ic = (f: string, x = '') => `w-full h-11 sm:h-12 px-3 sm:px-4 rounded-xl bg-[#F8F9FA] border border-gray-200 text-sm text-[#1A1A1A] placeholder-gray-400 focus:outline-none focus:border-[#16855C] focus:ring-2 focus:ring-[#16855C]/10 transition-all ${x} ${errors[f] ? '!border-[#DC2626] !text-[#DC2626]' : ''}`
+  const ic = (f: string, x = '') => `member-tools-field ${x} ${errors[f] ? 'member-tools-field-error' : ''}`
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="member-tools-editor">
       {/* Toolbar */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-3 sm:p-5 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
-        <div className={`flex items-center gap-2 text-sm font-medium ${saveStatus === 'saving' ? 'text-[#F59E0B]' : saveStatus === 'saved' ? 'text-[#16855C]' : saveStatus === 'error' ? 'text-[#DC2626]' : 'text-gray-500'}`}>
-          {saveStatus === 'saving' ? <Loader2 className="w-4 h-4 animate-spin" /> : saveStatus === 'saved' ? <Check className="w-4 h-4" /> : saveStatus === 'error' ? <AlertCircle className="w-4 h-4" /> : <div className="w-2 h-2 rounded-full bg-[#16855C]" />}
-          {saveStatus === 'saving' ? 'Salvando alterações...' : saveStatus === 'saved' ? 'Alterações salvas' : saveStatus === 'error' ? 'Erro ao salvar' : 'Todas alterações salvas'}
+      <div className="member-tools-action-strip">
+        <div aria-live="polite" className={`member-tools-save-state ${saveStatus === 'error' ? 'member-tools-save-error' : ''}`}>
+          {saveStatus === 'saving' ? <Loader2 className="h-4 w-4 animate-spin" /> : saveStatus === 'saved' ? <Check className="h-4 w-4" /> : saveStatus === 'error' ? <AlertCircle className="h-4 w-4" /> : <div className="h-2 w-2 rounded-full bg-[#0A0A0A]" />}
+          {saveStatus === 'saving' ? 'Salvando alterações...' : saveStatus === 'saved' ? 'Alterações salvas' : saveStatus === 'error' ? 'Erro ao salvar' : isDirty ? 'Alterações pendentes' : 'Todas alterações salvas'}
         </div>
-        <div className="flex items-center gap-3">
-          <button onClick={onDelete} disabled={isDeleting} className="h-11 px-5 rounded-xl border border-gray-200 flex items-center gap-2 text-sm font-medium text-[#DC2626] hover:bg-[#DC2626]/5 transition-colors disabled:opacity-40">
-            {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+        <div className="member-tools-actions">
+          <button onClick={onDelete} disabled={isDeleting} className="member-tools-button member-tools-button-quiet">
+            {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
             Excluir
           </button>
-          <button onClick={onSave} disabled={!isDirty || saveStatus === 'saving'} className="h-11 px-8 rounded-xl text-white text-sm font-bold flex items-center gap-2 transition-colors disabled:opacity-40" style={{ backgroundColor: '#16855C', boxShadow: '0 4px 12px rgba(22,133,92,0.25)' }}>
-            <Save className="w-4 h-4" /> Salvar anúncio
+          <button onClick={onSave} disabled={!isDirty || saveStatus === 'saving'} className="member-tools-button member-tools-button-dark">
+            <Save className="h-4 w-4" /> Salvar anúncio
           </button>
         </div>
       </div>
 
-      {/* Stats Header */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4 sm:gap-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#16855C]/10 flex items-center justify-center">
-                <Eye className="w-5 h-5 sm:w-6 sm:h-6 text-[#16855C]" strokeWidth={1.75} />
-              </div>
-              <div>
-                <span className="text-xl sm:text-3xl font-bold text-[#1A1A1A] block leading-none">{(listing.view_count || 0).toLocaleString('pt-BR')}</span>
-                <span className="text-[11px] sm:text-xs text-gray-500 mt-1 block">visualizações</span>
-              </div>
-            </div>
-          </div>
-          <a href={`/anuncios/${listing.slug}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-3 sm:px-5 py-2 sm:py-2.5 bg-[#16855C]/10 text-[#16855C] rounded-xl text-xs sm:text-sm font-semibold hover:bg-[#16855C]/20 transition-colors">
-            Ver ao vivo →
-          </a>
-        </div>
+      <div className="member-tools-editor-context">
+        <div className="member-tools-editor-title"><h3 className="member-tools-panel-heading">{listing.title}</h3><StatusBadge status={listing.status} /></div>
+        {listing.vehicle_type !== 'truck' && getListingPriceReview(listing.price, listing.fipe_price) && (
+          <p className="member-tools-note mt-2" role="status">
+            Revisão de preço: {getListingPriceReview(listing.price, listing.fipe_price)?.reason}
+            {listing.fipe_reference_month ? ` Referência FIPE: ${listing.fipe_reference_month}.` : ''} Ajuste o valor e salve para solicitar nova publicação.
+          </p>
+        )}
+        <span className="member-tools-views"><Eye size={14} /> {(listing.view_count || 0).toLocaleString('pt-BR')} visualizações</span>
+        <a href={publicListingPath(listing)} target="_blank" rel="noopener noreferrer" className="member-tools-live-link">Ver ao vivo →</a>
       </div>
 
       {/* Plate Input */}
@@ -250,9 +250,9 @@ function ListingEditor({ listing, formData, setFormData, errors, setErrors, isDi
           if (data.yearModel && !prev.year_model) newData.year_model = data.yearModel
           else if (data.year && !prev.year_model) newData.year_model = data.year
           if (data.color && !prev.color) newData.color = data.color
-          if (data.fuel && !prev.fuel) newData.fuel = data.fuel
+          if (data.fuel && !prev.fuel) newData.fuel = canonicalFuel(data.fuel)
           if (data.engine && !prev.engine) newData.engine = data.engine
-          if (data.transmission && !prev.transmission) newData.transmission = data.transmission
+          if (data.transmission && !prev.transmission) newData.transmission = canonicalTransmission(data.transmission)
           if (data.bodyType && !prev.body_type) newData.body_type = data.bodyType
           if (data.plate && !prev.plate_final) newData.plate_final = data.plate.slice(-1).toUpperCase()
           
@@ -273,13 +273,13 @@ function ListingEditor({ listing, formData, setFormData, errors, setErrors, isDi
       }} />
 
       {/* Basic Info */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6">
+      <div className="member-tools-panel">
         <div className="flex items-center gap-3 mb-4 sm:mb-6">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#16855C]/10 flex items-center justify-center">
-            <Car className="w-4 h-4 sm:w-5 sm:h-5 text-[#16855C]" strokeWidth={1.75} />
+          <div className="member-tools-section-icon">
+            <Car className="h-4 w-4 text-[#0A0A0A] sm:h-5 sm:w-5" strokeWidth={1.75} />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-[#1A1A1A]">Informações do veículo</h3>
+            <h3 className="text-[14px] font-bold text-[#0A0A0A] md:text-[15px]">Informações do veículo</h3>
             <p className="text-[11px] sm:text-xs text-gray-500">Dados básicos do anúncio</p>
           </div>
         </div>
@@ -289,7 +289,7 @@ function ListingEditor({ listing, formData, setFormData, errors, setErrors, isDi
             <input className={ic('title')} value={formData.title || ''} onChange={(e) => update('title', e.target.value)} placeholder="Ex: Toyota Corolla 2.0 XEi 2024" />
             {errors.title && <p className="text-sm font-medium text-[#DC2626] mt-2">{errors.title}</p>}
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 min-[480px]:grid-cols-2 sm:grid-cols-4 gap-4">
             <div><label className="text-sm font-semibold text-[#1A1A1A] mb-2 block">Marca</label><input className={ic('brand')} value={formData.brand || ''} onChange={(e) => update('brand', e.target.value)} /></div>
             <div><label className="text-sm font-semibold text-[#1A1A1A] mb-2 block">Modelo</label><input className={ic('model')} value={formData.model || ''} onChange={(e) => update('model', e.target.value)} /></div>
             <div><label className="text-sm font-semibold text-[#1A1A1A] mb-2 block">Ano Fabricação</label><input type="number" className={ic('year')} value={formData.year || ''} onChange={(e) => update('year', parseBrazilianInt(e.target.value))} /></div>
@@ -308,13 +308,13 @@ function ListingEditor({ listing, formData, setFormData, errors, setErrors, isDi
       </div>
 
       {/* Price & Location */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6">
+      <div className="member-tools-panel">
         <div className="flex items-center gap-3 mb-4 sm:mb-6">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#16855C]/10 flex items-center justify-center">
-            <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-[#16855C]" strokeWidth={1.75} />
+          <div className="member-tools-section-icon">
+            <TrendingUp className="h-4 w-4 text-[#0A0A0A] sm:h-5 sm:w-5" strokeWidth={1.75} />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-[#1A1A1A]">Preço e localização</h3>
+            <h3 className="text-[14px] font-bold text-[#0A0A0A] md:text-[15px]">Preço e localização</h3>
             <p className="text-[11px] sm:text-xs text-gray-500">Onde está o veículo</p>
           </div>
         </div>
@@ -352,35 +352,27 @@ function ListingEditor({ listing, formData, setFormData, errors, setErrors, isDi
       </div>
 
       {/* Specs */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6">
+      <div className="member-tools-panel">
         <div className="flex items-center gap-3 mb-4 sm:mb-6">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#16855C]/10 flex items-center justify-center">
-            <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-[#16855C]" strokeWidth={1.75} />
+          <div className="member-tools-section-icon">
+            <BarChart3 className="h-4 w-4 text-[#0A0A0A] sm:h-5 sm:w-5" strokeWidth={1.75} />
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-[#1A1A1A]">Especificações</h3>
+            <h3 className="text-[14px] font-bold text-[#0A0A0A] md:text-[15px]">Especificações</h3>
             <p className="text-[11px] sm:text-xs text-gray-500">Detalhes técnicos do veículo</p>
           </div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 min-[480px]:grid-cols-2 sm:grid-cols-3 gap-4">
           <div>
             <label className="text-sm font-semibold text-[#1A1A1A] mb-2 block">Câmbio</label>
-            <select className={`${ic('transmission')} cursor-pointer`} value={formData.transmission || ''} onChange={(e) => update('transmission', e.target.value)}>
-              <option value="Manual">Manual</option>
-              <option value="Automático">Automático</option>
-              <option value="CVT">CVT</option>
-              <option value="DCT">Automático DCT</option>
+            <select className={`${ic('transmission')} cursor-pointer`} value={canonicalTransmission(formData.transmission)} onChange={(e) => update('transmission', e.target.value)}>
+              {TRANSMISSION_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
             </select>
           </div>
           <div>
             <label className="text-sm font-semibold text-[#1A1A1A] mb-2 block">Combustível</label>
-            <select className={`${ic('fuel')} cursor-pointer`} value={formData.fuel || ''} onChange={(e) => update('fuel', e.target.value)}>
-              <option value="Flex">Flex</option>
-              <option value="Gasolina">Gasolina</option>
-              <option value="Etanol">Etanol</option>
-              <option value="Diesel">Diesel</option>
-              <option value="Híbrido">Híbrido</option>
-              <option value="Elétrico">Elétrico</option>
+            <select className={`${ic('fuel')} cursor-pointer`} value={canonicalFuel(formData.fuel)} onChange={(e) => update('fuel', e.target.value)}>
+              {FUEL_OPTIONS.map((option) => <option key={option} value={option}>{option}</option>)}
             </select>
           </div>
           <div>
@@ -401,7 +393,7 @@ function ListingEditor({ listing, formData, setFormData, errors, setErrors, isDi
           </div>
         </div>
          {formData.vehicle_type === 'truck' && (
-           <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-4 rounded-xl bg-[#D4F576]/20 p-4">
+           <div className="member-tools-subpanel mt-4 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 sm:grid-cols-3">
              {([['truck_type', 'Tipo de caminhão'], ['load_capacity', 'Capacidade (kg)'], ['axles', 'Eixos'], ['truck_body_type', 'Carroceria']] as const).map(([field, label]) => (
                <div key={field}><label className="text-sm font-semibold text-[#1A1A1A] mb-2 block">{label}</label><input type={field === 'load_capacity' || field === 'axles' ? 'number' : 'text'} className={ic(field)} value={formData[field] ?? ''} onChange={(e) => update(field, field === 'load_capacity' || field === 'axles' ? parseBrazilianInt(e.target.value) : e.target.value)} /></div>
              ))}
@@ -414,23 +406,23 @@ function ListingEditor({ listing, formData, setFormData, errors, setErrors, isDi
       </div>
 
       {/* Description */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6">
+      <div className="member-tools-panel">
         <div className="flex items-center gap-3 mb-4 sm:mb-6">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#16855C]/10 flex items-center justify-center">
-            <span className="text-[#16855C] text-base sm:text-lg font-bold">Aa</span>
+          <div className="member-tools-section-icon">
+              <span className="text-[14px] font-bold text-[#0A0A0A] md:text-[15px]">Aa</span>
           </div>
           <div>
-            <h3 className="text-sm sm:text-base font-bold text-[#1A1A1A]">Descrição</h3>
+            <h3 className="text-[14px] font-bold text-[#0A0A0A] md:text-[15px]">Descrição</h3>
             <p className="text-[11px] sm:text-xs text-gray-500">Detalhes sobre o veículo</p>
           </div>
         </div>
         <textarea
-          className={`w-full min-h-[140px] p-4 rounded-xl bg-[#F8F9FA] border border-gray-200 text-sm text-[#1A1A1A] placeholder-gray-400 focus:outline-none focus:border-[#1A1A1A] focus:ring-2 focus:ring-[#1A1A1A]/10 transition-all resize-y leading-relaxed ${errors.description ? '!border-[#DC2626] !text-[#DC2626]' : ''}`}
+          className={`member-tools-field member-tools-description ${errors.description ? 'member-tools-field-error' : ''}`}
           value={formData.description || ''}
           onChange={(e) => update('description', e.target.value)}
           placeholder="Descreva o estado de conservação, revisões feitas, opcionais e diferenciais do veículo..."
         />
-        <div className="flex justify-between items-center mt-3">
+        <div className="flex flex-col gap-1 sm:flex-row sm:justify-between sm:items-center mt-3">
           {errors.description ? <p className="text-sm font-medium text-[#DC2626]">{errors.description}</p> : <p className="text-sm text-gray-500">Seja transparente sobre o estado do veículo</p>}
           <p className="text-sm text-gray-400 font-medium">{(formData.description || '').length} caracteres</p>
         </div>
@@ -445,15 +437,18 @@ function ListingEditor({ listing, formData, setFormData, errors, setErrors, isDi
 // ── Main Dashboard ─────────────────────────────────────
 export default function MyListingsDashboard({ vehicleType }: { vehicleType?: 'car' | 'truck' } = {}) {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const vehicleFromQuery = searchParams.get('vehicle')
+  const appliedVehicleQuery = useRef<string | null | undefined>(undefined)
   const supabaseReady = isSupabaseBrowserConfigured()
   const [sessionReady, setSessionReady] = useState(false)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [listings, setListings] = useState<DashboardListing[]>([])
   const [selectedId, setSelectedId] = useState('')
   const [loadingListings, setLoadingListings] = useState(false)
+  const [listingsLoaded, setListingsLoaded] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('list')
   const [formData, setFormData] = useState<Partial<DashboardListing>>({})
   const [localImages, setLocalImages] = useState<UploadImageItem[]>([])
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -470,6 +465,9 @@ export default function MyListingsDashboard({ vehicleType }: { vehicleType?: 'ca
   const localImgRef = useRef<UploadImageItem[]>([])
   const dragC = useRef(0)
   const selected = useMemo(() => listings.find((l) => l.id === selectedId) || null, [listings, selectedId])
+  const selectedRef = useRef(selected)
+
+  useEffect(() => { selectedRef.current = selected }, [selected])
 
   // Auth
   useEffect(() => {
@@ -482,29 +480,47 @@ export default function MyListingsDashboard({ vehicleType }: { vehicleType?: 'ca
     void boot(); return () => { unsub?.() }
   }, [supabaseReady])
 
-  const loadListings = useCallback(async (selectFirst = false) => {
+  const loadListings = useCallback(async () => {
      if (!supabaseReady) return; setLoadingListings(true); setGlobalError(null)
-     try { const sb = getSupabaseBrowserClient(); const { data: { session } } = await sb.auth.getSession(); if (!session?.access_token) { setGlobalError('Faça login.'); return }; const res = await fetch('/api/marketplace/my-listings', { headers: authH(session.access_token) }); const p = await res.json().catch(() => []); if (!res.ok) throw new Error(p.error || 'Falha ao carregar.'); const list = Array.isArray(p) ? (p as (DashboardListing & { vehicle_type?: string })[]) : []; const filteredList = vehicleType ? list.filter((item) => item.vehicle_type === vehicleType) : list; setListings(filteredList); if (selectFirst && filteredList.length > 0) setSelectedId(filteredList[0].id) }
+     try { const sb = getSupabaseBrowserClient(); const { data: { session } } = await sb.auth.getSession(); if (!session?.access_token) { setGlobalError('Faça login.'); return }; const res = await fetch('/api/marketplace/my-listings', { headers: authH(session.access_token) }); const p = await res.json().catch(() => []); if (!res.ok) throw new Error(p.error || 'Falha ao carregar.'); const list = Array.isArray(p) ? (p as (DashboardListing & { vehicle_type?: string })[]) : []; const filteredList = vehicleType ? list.filter((item) => item.vehicle_type === vehicleType) : list; const normalizedList = filteredList.map((item) => ({ ...item, transmission: canonicalTransmission(item.transmission), fuel: canonicalFuel(item.fuel) })); setListings(normalizedList); setListingsLoaded(true) }
      catch (err) { setGlobalError(err instanceof Error ? err.message : 'Falha ao carregar.') } finally { setLoadingListings(false) }
   }, [supabaseReady, vehicleType])
 
   useEffect(() => {
     if (!isAuthenticated) return
-    const timer = setTimeout(() => { void loadListings(true) }, 0)
+    const timer = setTimeout(() => { void loadListings() }, 0)
     return () => clearTimeout(timer)
   }, [isAuthenticated, loadListings])
 
+  const selectListing = useCallback((id: string) => {
+    if (id === selectedId) return
+    if (isDirty && !window.confirm('Há alterações não salvas. Deseja trocar de anúncio e descartá-las?')) return
+    if (syncTimer.current) clearTimeout(syncTimer.current)
+    setSelectedId(id)
+  }, [selectedId, isDirty])
+
+  // Consume each URL request once, so refreshing data or editing never resets selection.
+  useEffect(() => {
+    if (!listingsLoaded || loadingListings || appliedVehicleQuery.current === vehicleFromQuery) return
+    appliedVehicleQuery.current = vehicleFromQuery
+    const requested = listings.find((item) => item.id === vehicleFromQuery)
+    const fallback = listings.find((item) => item.id === selectedId) || listings[0]
+    selectListing(requested?.id || fallback?.id || '')
+  }, [vehicleFromQuery, listingsLoaded, loadingListings, listings, selectedId, selectListing])
+
   // Sync form
   useEffect(() => {
-    if (!selected) return
-    localImages.forEach((img) => { if (!img.isExisting) URL.revokeObjectURL(img.previewUrl) })
+    if (!selectedId) return
+    localImgRef.current.forEach((img) => { if (!img.isExisting) URL.revokeObjectURL(img.previewUrl) })
     const timer = setTimeout(() => {
-      setFormData({ title: selected.title, description: selected.description, vehicle_type: selected.vehicle_type, price: selected.price, vin: selected.vin || '', status: selected.status, mileage: selected.mileage, brand: selected.brand, model: selected.model, version: selected.version, year: selected.year, year_model: selected.year_model, transmission: selected.transmission, fuel: selected.fuel, color: selected.color, body_type: selected.body_type, city: selected.city, state: selected.state, optional_items: selected.optional_items || [], engine: selected.engine, horsepower: selected.horsepower, doors: selected.doors, plate_final: selected.plate_final, truck_type: selected.truck_type, load_capacity: selected.load_capacity, axles: selected.axles, truck_body_type: selected.truck_body_type, structured_data: selected.structured_data || null })
-      setLocalImages((selected.images || []).map((img) => ({ id: img.id, previewUrl: img.public_url, isExisting: true, originalImage: img, is_primary: img.is_primary, sort_order: img.sort_order })).sort((a, b) => a.sort_order - b.sort_order))
+      const listing = selectedRef.current
+      if (!listing || listing.id !== selectedId) return
+      setFormData({ title: listing.title, description: listing.description, vehicle_type: listing.vehicle_type, price: listing.price, vin: listing.vin || '', status: listing.status, mileage: listing.mileage, brand: listing.brand, model: listing.model, version: listing.version, year: listing.year, year_model: listing.year_model, transmission: canonicalTransmission(listing.transmission), fuel: canonicalFuel(listing.fuel), color: listing.color, body_type: listing.body_type, city: listing.city, state: listing.state, optional_items: listing.optional_items || [], engine: listing.engine, horsepower: listing.horsepower, doors: listing.doors, plate_final: normalizePlateFinal(listing.plate_final), truck_type: listing.truck_type, load_capacity: listing.load_capacity, axles: listing.axles, truck_body_type: listing.truck_body_type, structured_data: listing.structured_data || null })
+      setLocalImages((listing.images || []).map((img) => ({ id: img.id, previewUrl: img.public_url, isExisting: true, originalImage: img, is_primary: img.is_primary, sort_order: img.sort_order })).sort((a, b) => a.sort_order - b.sort_order))
       setIsDirty(false); setSaveStatus('idle'); setErrors({})
     }, 0)
     return () => clearTimeout(timer)
-  }, [selected?.id])
+  }, [selectedId])
 
   useEffect(() => { localImgRef.current = localImages }, [localImages])
 
@@ -523,10 +539,23 @@ export default function MyListingsDashboard({ vehicleType }: { vehicleType?: 'ca
     } catch (err) { setSaveStatus('error'); setGlobalError(err instanceof Error ? err.message : 'Falha ao salvar.') }
   }, [selected, isDirty, errors, formData])
 
-  useEffect(() => { if (!isDirty) return; const t = setTimeout(() => { void saveListing() }, 2000); return () => clearTimeout(t) }, [formData])
+  useEffect(() => { if (!isDirty) return; const t = setTimeout(() => { void saveListing() }, 2000); return () => clearTimeout(t) }, [saveListing, isDirty])
+
+  const syncImages = useCallback(async (snap: UploadImageItem[] = localImgRef.current) => {
+    if (!selected || isUploading) return; setIsUploading(true); setGlobalError(null); setImageError(null)
+    try {
+      const sb = getSupabaseBrowserClient(); const { data: { session } } = await sb.auth.getSession(); if (!session?.access_token || !session.user) throw new Error('Sessão expirada.')
+      const final: any[] = []; for (let i = 0; i < snap.length; i++) { const item = snap[i]; if (item.isExisting && item.originalImage) { final.push({ ...item.originalImage, sort_order: i, is_primary: i === 0 }); continue }; if (!item.file) continue; const nm = item.file.name.replace(/[^a-zA-Z0-9_.-]/g, '-'); const path = `${session.user.id}/${selected.id}/${String(i + 1).padStart(2, '0')}-${Date.now()}-${nm}`; const { error: ue } = await sb.storage.from('vehicle-listings').upload(path, item.file, { upsert: false, contentType: item.file.type, cacheControl: '31536000' }); if (ue) { setLocalImages((p) => p.filter((img) => img.id !== item.id)); throw new Error(`Upload falhou: ${ue.message}`) }; const { data: ud } = sb.storage.from('vehicle-listings').getPublicUrl(path); final.push({ storage_path: path, public_url: ud.publicUrl, sort_order: i, is_primary: i === 0 }); setPendingUploads((p) => Math.max(0, p - 1)) }
+      const res = await fetch(`/api/marketplace/listings/${selected.id}/images`, { method: 'POST', headers: authH(session.access_token), body: JSON.stringify({ images: final }) }); if (!res.ok) { const p = await res.json().catch(() => ({})); throw new Error(p.error || 'Falha ao salvar fotos') }
+      setSaveStatus('saved'); setIsDirty(false); setPendingUploads(0); await loadListings()
+    } catch (err) { const msg = err instanceof Error ? err.message : 'Erro ao atualizar fotos'; setGlobalError(msg); setImageError(msg) } finally { setIsUploading(false) }
+  }, [selected, isUploading, loadListings])
 
   // Images
-  function schedSync(snap: UploadImageItem[] = localImgRef.current) { if (syncTimer.current) clearTimeout(syncTimer.current); syncTimer.current = setTimeout(() => { void syncImages(snap) }, 700) }
+  const schedSync = useCallback((snap: UploadImageItem[] = localImgRef.current) => {
+    if (syncTimer.current) clearTimeout(syncTimer.current)
+    syncTimer.current = setTimeout(() => { void syncImages(snap) }, 700)
+  }, [syncImages])
 
   const handleImageSelect = useCallback((fileList: FileList | null) => {
     if (!fileList?.length) return; const next = [...localImgRef.current]; const ok: File[] = []; const rej: { name: string; reason: string }[] = []
@@ -535,22 +564,12 @@ export default function MyListingsDashboard({ vehicleType }: { vehicleType?: 'ca
     if (rej.length > 0) { setImageError(rej.map((r) => `${r.name}: ${r.reason}`).join(' · ')); setTimeout(() => setImageError(null), 6000) }
   }, [schedSync])
 
-  const removeImage = useCallback((id: string) => { setLocalImages((prev) => { const n = prev.filter((img) => img.id !== id).map((img, i) => ({ ...img, sort_order: i, is_primary: i === 0 })); localImgRef.current = n; return n }); setIsDirty(true); schedSync() }, [])
+  const removeImage = useCallback((id: string) => { setLocalImages((prev) => { const n = prev.filter((img) => img.id !== id).map((img, i) => ({ ...img, sort_order: i, is_primary: i === 0 })); localImgRef.current = n; return n }); setIsDirty(true); schedSync() }, [schedSync])
 
-  const setPrimary = useCallback((id: string) => { setLocalImages((prev) => { const t = prev.find((img) => img.id === id); if (!t) return prev; const n = [t, ...prev.filter((img) => img.id !== id)].map((img, i) => ({ ...img, sort_order: i, is_primary: i === 0 })); localImgRef.current = n; return n }); setIsDirty(true); schedSync() }, [])
+  const setPrimary = useCallback((id: string) => { setLocalImages((prev) => { const t = prev.find((img) => img.id === id); if (!t) return prev; const n = [t, ...prev.filter((img) => img.id !== id)].map((img, i) => ({ ...img, sort_order: i, is_primary: i === 0 })); localImgRef.current = n; return n }); setIsDirty(true); schedSync() }, [schedSync])
 
   const handlePhotosDrag = useCallback((e: React.DragEvent, enter: boolean) => { e.preventDefault(); e.stopPropagation(); if (enter) { dragC.current += 1; if (dragC.current === 1) setIsDraggingPhotos(true) } else { dragC.current = Math.max(0, dragC.current - 1); if (dragC.current === 0) setIsDraggingPhotos(false) } }, [])
   const handlePhotosDrop = useCallback((e: React.DragEvent) => { e.preventDefault(); e.stopPropagation(); dragC.current = 0; setIsDraggingPhotos(false); if (e.dataTransfer.files?.length) handleImageSelect(e.dataTransfer.files) }, [handleImageSelect])
-
-  async function syncImages(snap: UploadImageItem[] = localImgRef.current) {
-    if (!selected || isUploading) return; setIsUploading(true); setGlobalError(null); setImageError(null)
-    try {
-      const sb = getSupabaseBrowserClient(); const { data: { session } } = await sb.auth.getSession(); if (!session?.access_token || !session.user) throw new Error('Sessão expirada.')
-      const final: any[] = []; for (let i = 0; i < snap.length; i++) { const item = snap[i]; if (item.isExisting && item.originalImage) { final.push({ ...item.originalImage, sort_order: i, is_primary: i === 0 }); continue }; if (!item.file) continue; const nm = item.file.name.replace(/[^a-zA-Z0-9_.-]/g, '-'); const path = `${session.user.id}/${selected.id}/${String(i + 1).padStart(2, '0')}-${Date.now()}-${nm}`; const { error: ue } = await sb.storage.from('vehicle-listings').upload(path, item.file, { upsert: false, contentType: item.file.type }); if (ue) { setLocalImages((p) => p.filter((img) => img.id !== item.id)); throw new Error(`Upload falhou: ${ue.message}`) }; const { data: ud } = sb.storage.from('vehicle-listings').getPublicUrl(path); final.push({ storage_path: path, public_url: ud.publicUrl, sort_order: i, is_primary: i === 0 }); setPendingUploads((p) => Math.max(0, p - 1)) }
-      const res = await fetch(`/api/marketplace/listings/${selected.id}/images`, { method: 'POST', headers: authH(session.access_token), body: JSON.stringify({ images: final }) }); if (!res.ok) { const p = await res.json().catch(() => ({})); throw new Error(p.error || 'Falha ao salvar fotos') }
-      setSaveStatus('saved'); setIsDirty(false); setPendingUploads(0); await loadListings()
-    } catch (err) { const msg = err instanceof Error ? err.message : 'Erro ao atualizar fotos'; setGlobalError(msg); setImageError(msg) } finally { setIsUploading(false) }
-  }
 
   const handleDelete = useCallback(async () => {
     if (!selected) return; if (!window.confirm('Excluir este anúncio permanentemente?')) return; setIsDeleting(true)
@@ -559,7 +578,7 @@ export default function MyListingsDashboard({ vehicleType }: { vehicleType?: 'ca
   }, [selected, listings, selectedId])
 
   if (!sessionReady) return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <div className="h-12 bg-gray-100 rounded-2xl animate-pulse w-48" />
       <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6">
         <div className="space-y-3">
@@ -577,58 +596,28 @@ export default function MyListingsDashboard({ vehicleType }: { vehicleType?: 'ca
   })
 
   return (
-    <div className="space-y-6">
-      {/* Hero Section */}
-      <div className="rounded-2xl p-5 sm:p-8 relative overflow-hidden" style={{ backgroundColor: '#16855C', backgroundImage: 'linear-gradient(135deg, #16855C 0%, #1A7A54 50%, #146B4A 100%)' }}>
-        <div className="absolute inset-0 bg-[radial-gradient(#D4F576_1px,transparent_1px)] [background-size:16px_16px] opacity-15" />
-        <div className="relative z-10">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: '#FFFFFF' }}>Meus anúncios</h1>
-              <p className="mt-2" style={{ color: 'rgba(255,255,255,0.85)' }}>{listings.length} anúncio{listings.length !== 1 ? 's' : ''} encontrado{listings.length !== 1 ? 's' : ''}</p>
-            </div>
-            <button
-              onClick={() => router.push('/anunciar-carro')}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold transition-colors"
-              style={{ backgroundColor: '#D4F576', color: '#1A1A1A' }}
-            >
-              <Plus className="w-5 h-5" />
-              Novo anúncio
-            </button>
-          </div>
-
-          {/* Stats */}
-          <div className="grid grid-cols-3 gap-4 mt-6">
-            <div className="rounded-xl p-4" style={{ backgroundColor: 'rgba(255,255,255,0.15)' }}>
-              <p className="text-2xl font-bold" style={{ color: '#FFFFFF' }}>{listings.length}</p>
-              <p className="text-xs mt-1" style={{ color: 'rgba(255,255,255,0.75)' }}>Total</p>
-            </div>
-            <div className="rounded-xl p-4" style={{ backgroundColor: 'rgba(255,255,255,0.15)' }}>
-              <p className="text-2xl font-bold" style={{ color: '#FFFFFF' }}>{listings.filter(l => l.status === 'active').length}</p>
-              <p className="text-xs mt-1" style={{ color: 'rgba(255,255,255,0.75)' }}>Ativos</p>
-            </div>
-            <div className="rounded-xl p-4" style={{ backgroundColor: 'rgba(255,255,255,0.15)' }}>
-              <p className="text-2xl font-bold" style={{ color: '#FFFFFF' }}>{listings.reduce((sum, l) => sum + (l.view_count || 0), 0)}</p>
-              <p className="text-xs mt-1" style={{ color: 'rgba(255,255,255,0.75)' }}>Visualizações</p>
-            </div>
-          </div>
+    <div className="member-tools-root">
+      <div className="member-tools-toolbar">
+        <div className="member-tools-toolbar-title">
+          <span className="member-tools-eyebrow">sua conta</span>
+          <h2 className="member-tools-heading">Anúncios</h2>
+          <span className="member-tools-count">{listings.length} no total</span>
         </div>
+        <button onClick={() => router.push('/anunciar-carro')} className="member-tools-button member-tools-button-dark">
+          <Plus size={16} /> Anunciar
+        </button>
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-3 sm:p-4">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+      <div className="member-tools-filters">
+        <div className="member-tools-filter-row">
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input className="w-full h-12 pl-12 pr-4 rounded-xl bg-[#F8F9FA] border border-gray-200 text-sm text-[#1A1A1A] placeholder-gray-400 focus:outline-none focus:border-[#16855C] focus:ring-2 focus:ring-[#16855C]/10 transition-all" placeholder="Buscar anúncio..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#5C5C66]" />
+            <input aria-label="Buscar anúncio" className="member-tools-search-input" placeholder="Buscar anúncio..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} />
           </div>
           <div className="flex gap-2 overflow-x-auto">
             {(['all', 'active', 'paused', 'sold'] as const).map((s) => (
-              <button key={s} onClick={() => setStatusFilter(s)} className="px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all border" style={{
-                backgroundColor: statusFilter === s ? '#16855C' : '#F8F9FA',
-                color: statusFilter === s ? '#FFFFFF' : '#4B5563',
-                borderColor: statusFilter === s ? '#16855C' : '#E5E7EB'
-              }}>
+              <button key={s} onClick={() => setStatusFilter(s)} aria-pressed={statusFilter === s} className="member-tools-filter">
                 {s === 'all' ? 'Todos' : s === 'active' ? 'Ativos' : s === 'paused' ? 'Pausados' : 'Vendidos'}
               </button>
             ))}
@@ -636,52 +625,47 @@ export default function MyListingsDashboard({ vehicleType }: { vehicleType?: 'ca
         </div>
       </div>
 
-      <div className="lg:grid lg:grid-cols-[380px_1fr] lg:gap-8 items-start">
+      {!loadingListings && listings.length === 0 ? (
+        <div className="member-tools-empty">
+          <span className="member-tools-empty-label">nenhum anúncio</span>
+          <h3 className="member-tools-empty-title">Comece pelo primeiro</h3>
+          <p className="member-tools-empty-copy">Publique seu carro em poucos minutos, com preço claro e comparação com a FIPE.</p>
+          <button onClick={() => router.push('/anunciar-carro')} className="member-tools-button member-tools-button-dark">
+            <Plus size={16} /> Anunciar carro
+          </button>
+        </div>
+      ) : (
+      <div className="member-tools-listings-layout">
         {/* Listings List */}
-        <div className="space-y-3 lg:sticky lg:top-24 mb-6 lg:mb-0">
+        <aside className="member-tools-listing-sidebar" aria-label="Seus anúncios">
           {loadingListings ? (
             <div className="space-y-3">
-              {[1, 2, 3].map((i) => <div key={i} className="h-28 bg-gray-100 rounded-2xl animate-pulse" />)}
+              {[1, 2, 3].map((i) => <div key={i} className="member-tools-skeleton" />)}
             </div>
           ) : filteredListings.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center">
-              <div className="w-16 h-16 rounded-2xl bg-[#F8F9FA] flex items-center justify-center mx-auto mb-4">
-                <Car className="w-8 h-8 text-gray-300" />
-              </div>
-              <p className="text-lg font-bold text-[#1A1A1A]">Nenhum anúncio</p>
-              <p className="text-sm text-gray-500 mt-2 mb-6">Crie seu primeiro anúncio para começar a vender.</p>
-              <button
-                onClick={() => router.push('/anunciar-carro')}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#1A1A1A] text-[#D4F576] rounded-xl text-sm font-bold hover:bg-[#2D2D2D] transition-colors"
-              >
-                <Plus className="w-4 h-4" /> Criar anúncio
-              </button>
+            <div className="member-tools-empty member-tools-empty--compact">
+              <span className="member-tools-empty-label">nenhum resultado</span>
+              <h3 className="member-tools-empty-title">Nada com esse filtro</h3>
+              <p className="member-tools-empty-copy">Tente outro título ou volte para todos os status.</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="member-tools-list">
               {filteredListings.map((l) => (
                 <ListingCard
                   key={l.id}
                   listing={l}
                   isSelected={selectedId === l.id}
-                  onSelect={() => setSelectedId(l.id)}
+                  onSelect={() => selectListing(l.id)}
                 />
               ))}
             </div>
           )}
-        </div>
+        </aside>
 
         {/* Editor */}
-        <main>
-          <AnimatePresence mode="wait">
+        <section className="member-tools-editor-region" aria-label="Editar anúncio">
             {selected ? (
-              <motion.div
-                key={selected.id}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.3, ease }}
-              >
+              <div key={selected.id}>
                 <ListingEditor
                   listing={selected}
                   formData={formData}
@@ -709,27 +693,21 @@ export default function MyListingsDashboard({ vehicleType }: { vehicleType?: 'ca
                   onDragOver={(e) => { e.preventDefault(); e.stopPropagation() }}
                   onDrop={handlePhotosDrop}
                 />
-              </motion.div>
+              </div>
             ) : (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="bg-white rounded-2xl border border-gray-100 p-16 text-center"
-              >
-                <div className="w-20 h-20 rounded-2xl bg-[#F8F9FA] flex items-center justify-center mx-auto mb-5">
-                  <Car className="w-10 h-10 text-gray-300" />
-                </div>
-                <h2 className="text-xl font-bold text-[#1A1A1A]">Selecione um anúncio</h2>
-                <p className="text-sm text-gray-500 mt-2 max-w-[300px] mx-auto">Escolha um dos seus veículos para editar detalhes, fotos e preço.</p>
-              </motion.div>
+              <div className="member-tools-empty member-tools-empty--compact">
+                <span className="member-tools-empty-label">editor</span>
+                <h3 className="member-tools-empty-title">Selecione um anúncio</h3>
+                <p className="member-tools-empty-copy">Escolha um dos seus veículos para editar detalhes, fotos e preço.</p>
+              </div>
             )}
-          </AnimatePresence>
-        </main>
+        </section>
       </div>
+      )}
 
       {/* Error Toast */}
       {globalError && (
-        <div className="fixed bottom-28 lg:bottom-6 left-1/2 -translate-x-1/2 z-[200] px-6 py-3.5 bg-[#DC2626] text-white text-sm font-semibold rounded-2xl shadow-xl flex items-center gap-3">
+        <div role="alert" aria-live="assertive" className="fixed bottom-28 lg:bottom-6 left-1/2 -translate-x-1/2 z-[200] px-6 py-3.5 bg-[#111110] text-white text-sm rounded-none flex items-center gap-3">
           <AlertCircle className="w-5 h-5" />
           {globalError}
           <button onClick={() => setGlobalError(null)} className="ml-2 opacity-60 hover:opacity-100 transition-opacity" aria-label="Fechar">
@@ -738,7 +716,6 @@ export default function MyListingsDashboard({ vehicleType }: { vehicleType?: 'ca
         </div>
       )}
 
-      <style>{`.custom-scrollbar::-webkit-scrollbar{width:4px;height:4px}.custom-scrollbar::-webkit-scrollbar-track{background:transparent}.custom-scrollbar::-webkit-scrollbar-thumb{background:rgba(0,0,0,.05);border-radius:10px}@media(max-width:1024px){.no-scrollbar-mobile::-webkit-scrollbar{display:none}.no-scrollbar-mobile{-ms-overflow-style:none;scrollbar-width:none}}`}</style>
     </div>
   )
 }

@@ -2,12 +2,12 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { Search, Car, Check, AlertCircle, Loader2, TrendingUp } from 'lucide-react'
+import { Car, MagicStar, Refresh2, SearchNormal, TickCircle, TrendUp, Warning2 } from 'iconsax-react'
+import { IconsaxIcon } from '@/components/ui/iconsax-icon'
 import { lookupPlateClient } from '@/lib/integrations/placaapi/client'
 import { formatBRL } from '@/data/cars'
 
 interface PlateInputProps {
-  onPlateChange?: () => void
   onPlateFound: (data: {
     brand: string
     model: string
@@ -23,8 +23,6 @@ interface PlateInputProps {
     version: string
     fipePrice?: number | null
     fipeReference?: string | null
-    fipeModelName?: string | null
-    fipeCode?: string | null
     truck_type?: string | null
     load_capacity?: number | null
     axles?: number | null
@@ -37,7 +35,7 @@ interface PlateInputProps {
   }) => void
 }
 
-export default function PlateInput({ onPlateFound, onPlateChange }: PlateInputProps) {
+export default function PlateInput({ onPlateFound }: PlateInputProps) {
   const [plate, setPlate] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -88,8 +86,6 @@ export default function PlateInput({ onPlateFound, onPlateChange }: PlateInputPr
         version: data.versao || '',
          fipePrice: data.fipe_price || null,
          fipeReference: data.fipe_reference_month || null,
-         fipeModelName: data.fipe_model_name || null,
-         fipeCode: data.fipe_code || null,
          truck_type: data.tipoVeiculo,
          truck_body_type: data.structured_data.truck_body_type as string | null,
          load_capacity: data.capacidadeCarga,
@@ -106,30 +102,39 @@ export default function PlateInput({ onPlateFound, onPlateChange }: PlateInputPr
   }
 
   return (
-    <div className="listing-flow-plate space-y-3">
-      <div className="listing-flow-plate-card bg-white rounded-2xl border border-gray-100 p-4">
-        <div className="flex items-start gap-2 mb-3 p-2.5 rounded-lg bg-amber-50 border border-amber-200">
-          <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-          <p className="listing-flow-plate-note text-amber-700">A placa é usada apenas para preencher os dados do veículo. Ela <strong>não será publicada</strong> no anúncio.</p>
+    <div className="plate-input space-y-3">
+      <div className="plate-input-head flex items-center gap-2">
+        <div className="plate-input-head-icon w-7 h-7 rounded-full bg-[#F2F2EF] flex items-center justify-center shrink-0">
+          <IconsaxIcon icon={MagicStar} size={14} className="w-3.5 h-3.5 text-[#111110]" />
+        </div>
+        <div>
+          <h4 className="plate-input-title text-xs font-semibold text-[#1A1A1A]">Preencher pela placa</h4>
+        </div>
+      </div>
+
+      <div className="plate-input-box bg-white rounded-none border border-[#E9E9E4] p-4">
+        <div className="plate-input-note flex items-center gap-2 mb-3 p-2.5 rounded-none bg-[#F9F9F9] border border-[#E9E9E4]">
+          <IconsaxIcon icon={Warning2} size={14} className="w-3.5 h-3.5 text-[#3f3f3c] shrink-0" />
+          <p className="text-xs text-[#3f3f3c]" style={{ fontSize: '12px' }}>A placa é usada apenas para preencher os dados do veículo. Ela <strong>não será publicada</strong> no anúncio.</p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch gap-3">
+        <div className="plate-input-row flex flex-col sm:flex-row items-stretch gap-3">
           <div className="relative flex-1">
             <div className="absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none">
-              <Car className="w-4 h-4 text-gray-400" />
-              <span className="text-[10px] font-semibold text-gray-400">BR</span>
+              <IconsaxIcon icon={Car} size={16} className="w-4 h-4 text-[#6b6b68]" />
+              <span className="text-xs font-semibold text-[#6b6b68]">BR</span>
             </div>
             <label htmlFor="listing-plate" className="sr-only">Placa do veículo</label>
             <input
               id="listing-plate"
               type="text"
               value={plate}
-              onChange={(e) => { setPlate(formatPlate(e.target.value)); setError(null); setSuccess(false); setVehicleData(null); onPlateChange?.() }}
+              onChange={(e) => { setPlate(formatPlate(e.target.value)); setError(null); setSuccess(false); setVehicleData(null) }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !loading && plate.length === 7) handleLookup() }}
               placeholder="ABC1D23"
               maxLength={7}
               disabled={loading}
-              className="w-full h-10 pl-16 pr-4 rounded-xl bg-gray-50 border border-gray-200 text-sm font-mono font-semibold tracking-wider text-[#1A1A1A] placeholder:text-gray-300 focus:outline-none focus:border-[#16855C] focus:ring-2 focus:ring-[#16855C]/10 transition-all uppercase"
+              className="plate-input-field w-full h-10 pl-16 pr-4 rounded-none bg-white border border-[#d7d7d2] text-sm font-mono font-semibold tracking-wider text-[#1d1d1f] placeholder:text-[#8a8a86] focus:outline-none focus:border-[#111110] focus:ring-2 focus:ring-[#111110]/10 transition-all uppercase"
             />
           </div>
 
@@ -137,10 +142,9 @@ export default function PlateInput({ onPlateFound, onPlateChange }: PlateInputPr
             type="button"
             onClick={handleLookup}
             disabled={loading || plate.length < 7}
-            className="h-10 px-5 rounded-xl text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-40 shrink-0"
-            style={{ backgroundColor: '#16855C' }}
+            className="plate-input-submit flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-none bg-[#111110] px-5 text-xs font-semibold text-white transition-colors hover:bg-black disabled:cursor-not-allowed disabled:bg-[#F2F2EF] disabled:text-[#8a8a86]"
           >
-            {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <Search className="w-3.5 h-3.5" aria-hidden="true" />}
+            {loading ? <IconsaxIcon icon={Refresh2} size={14} className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : <IconsaxIcon icon={SearchNormal} size={14} className="w-3.5 h-3.5" aria-hidden="true" />}
             {loading ? 'Consultando…' : 'Buscar'}
           </button>
         </div>
@@ -156,7 +160,7 @@ export default function PlateInput({ onPlateFound, onPlateChange }: PlateInputPr
               className="overflow-hidden"
             >
               <div className="flex items-center gap-2 mt-3 p-2.5 rounded-lg bg-red-50 text-red-600 text-xs">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                <IconsaxIcon icon={Warning2} size={14} className="w-3.5 h-3.5 shrink-0" />
                 <span>{error}</span>
               </div>
             </motion.div>
@@ -171,18 +175,18 @@ export default function PlateInput({ onPlateFound, onPlateChange }: PlateInputPr
               role="status"
               aria-live="polite"
             >
-              <div className="mt-3 p-3 rounded-lg bg-emerald-50 space-y-2">
+              <div className="mt-3 p-3 rounded-none bg-[#F2F2EF] space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <IconsaxIcon icon={TickCircle} size={14} className="w-3.5 h-3.5 text-[#111110]" />
                     <span className="text-sm font-semibold text-[#1A1A1A]">{vehicleData.brand} {vehicleData.model}</span>
                   </div>
-                  <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full">
+                  <span className="text-xs font-semibold text-[#111110] bg-[#111110] px-2 py-0.5 rounded-none text-white">
                     Preenchido
                   </span>
                 </div>
 
-<div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-600">
+<div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#3f3f3c]">
                    <span>Ano: <strong>{vehicleData.year}{vehicleData.yearModel ? `/${vehicleData.yearModel}` : ''}</strong></span>
                    {vehicleData.version && <span>Versão: <strong>{vehicleData.version}</strong></span>}
                    <span>Cor: <strong>{vehicleData.color}</strong></span>
@@ -190,13 +194,13 @@ export default function PlateInput({ onPlateFound, onPlateChange }: PlateInputPr
                  </div>
 
                 {vehicleData.fipePrice != null && vehicleData.fipePrice > 0 && (
-                  <div className="flex items-center gap-1.5 pt-2 border-t border-emerald-100 text-emerald-700 text-xs font-semibold">
-                    <TrendingUp className="w-3 h-3" />
+                  <div className="flex items-center gap-1.5 pt-2 border-t border-[#E9E9E4] text-[#111110] text-xs font-semibold">
+                    <IconsaxIcon icon={TrendUp} size={14} className="w-3 h-3" />
                     <span>FIPE: {formatBRL(vehicleData.fipePrice)}</span>
                   </div>
                 )}
 
-                <p className="text-[10px] text-emerald-600 mt-1">
+                <p className="text-xs text-[#111110] mt-1">
                   ✓ Campos vazios foram preenchidos automaticamente
                 </p>
               </div>
